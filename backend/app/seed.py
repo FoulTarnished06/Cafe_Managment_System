@@ -177,9 +177,7 @@ def build_cafe(db, spec: dict) -> None:
             mean = spec["base"] / 11 * shape * WEEKDAY[day.weekday()] * trend * season
             count = sum(1 for _ in range(int(mean * 3)) if rng.random() < 1 / 3)
             weights = dict(DAYPART[_daypart(hour)])
-            for name in list(weights):
-                if raised and name in RAISED:
-                    weights[name] *= 1.1 ** ELASTICITY
+            keep_raised = 1.1 ** ELASTICITY  # after the 10% rise, about 11% fewer of those items sell
             for _ in range(count):
                 at = datetime.combine(day, time(hour % 24, rng.randrange(60), rng.randrange(60)))
                 if hour >= 24:
@@ -196,6 +194,10 @@ def build_cafe(db, spec: dict) -> None:
                 if rng.random() < .2:
                     k = next(iter(basket))
                     basket[k] += 1
+                if raised:
+                    basket = {k: v for k, v in basket.items() if k not in RAISED or rng.random() < keep_raised}
+                    if not basket:
+                        continue
                 age = (now - at).total_seconds() / 60
                 live = age < 45 and back == 0
                 status = ("new" if age < 6 else "preparing" if age < 16 else "ready" if age < 24 else "served") if live else "served"
@@ -243,8 +245,9 @@ def build_cafe(db, spec: dict) -> None:
         g.batch_expires = today + timedelta(days=min(g.shelf_life_days, rng.randint(2, g.shelf_life_days)))
     ingredients["Milk"].stock = round(use["Milk"] / 7 * 1.4, 1)
     ingredients["Paneer"].batch_expires = today + timedelta(days=1)
-    ingredients["Paneer"].stock = round(use["Paneer"] / 7 * 3, 1)
-    ingredients["Buns"].batch_expires = today + timedelta(days=1)
+    ingredients["Paneer"].stock = round(use["Paneer"] / 7 * 1.9, 1)
+    ingredients["Buns"].batch_expires = today + timedelta(days=2)
+    ingredients["Buns"].stock = round(use["Buns"] / 7 * 2.6, 1)
 
     # Shifts for last week and the next two weeks.
     for back in range(-7, 15):
