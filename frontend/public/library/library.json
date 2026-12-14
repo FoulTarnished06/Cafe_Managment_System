@@ -1,0 +1,973 @@
+{
+ "categories": [
+  {
+   "id": "coffee",
+   "name": "Coffee"
+  },
+  {
+   "id": "tea",
+   "name": "Tea and chai"
+  },
+  {
+   "id": "bakes",
+   "name": "Bakes"
+  },
+  {
+   "id": "plates",
+   "name": "Plates"
+  },
+  {
+   "id": "rooms",
+   "name": "Rooms"
+  },
+  {
+   "id": "outside",
+   "name": "Outside"
+  },
+  {
+   "id": "counter",
+   "name": "Behind the counter"
+  },
+  {
+   "id": "roasting",
+   "name": "Roasting and baking"
+  }
+ ],
+ "photos": [
+  {
+   "id": "coffee-01",
+   "category": "coffee",
+   "src": "/library/photos/coffee-01.jpg",
+   "thumb": "/library/thumbs/coffee-01.jpg",
+   "alt": "Cappuccino in a dark cup on a wooden cafe table",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Chai_Latte_-_T_@_The_Dials_2024-02-26.jpg"
+  },
+  {
+   "id": "coffee-02",
+   "category": "coffee",
+   "src": "/library/photos/coffee-02.jpg",
+   "thumb": "/library/thumbs/coffee-02.jpg",
+   "alt": "Latte with a heart in a black cup and saucer",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Chai_Latte_-_The_Flour_Pot_Bakery_2026-05-20.jpg"
+  },
+  {
+   "id": "coffee-03",
+   "category": "coffee",
+   "src": "/library/photos/coffee-03.jpg",
+   "thumb": "/library/thumbs/coffee-03.jpg",
+   "alt": "Cappuccino dusted with cocoa in a grey cup",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Chai_latte_-_Cafe_Coho,_Queens_Road,_Brighton_2024-03-06.jpg"
+  },
+  {
+   "id": "coffee-04",
+   "category": "coffee",
+   "src": "/library/photos/coffee-04.jpg",
+   "thumb": "/library/thumbs/coffee-04.jpg",
+   "alt": "Latte art in a red cup on an orange table",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Choc_chai_-_Laughing_Dog_2026-02-09.jpg"
+  },
+  {
+   "id": "coffee-05",
+   "category": "coffee",
+   "src": "/library/photos/coffee-05.jpg",
+   "thumb": "/library/thumbs/coffee-05.jpg",
+   "alt": "Cappuccino with a cocoa stripe on a wooden table",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Homemade_Chai_Latte_with_Almond_milk_-_Moksha_2025-08-01.jpg"
+  },
+  {
+   "id": "coffee-06",
+   "category": "coffee",
+   "src": "/library/photos/coffee-06.jpg",
+   "thumb": "/library/thumbs/coffee-06.jpg",
+   "alt": "Iced coffee with a straw on a wooden table",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Cacao_Chai_-_R%C3%98ST,_Winchester_2026-07-12.jpg"
+  },
+  {
+   "id": "coffee-07",
+   "category": "coffee",
+   "src": "/library/photos/coffee-07.jpg",
+   "thumb": "/library/thumbs/coffee-07.jpg",
+   "alt": "Iced coffee in a tall glass on a polished wooden table",
+   "by": "Tony Webster",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Iced_Coffee_in_Glass_-_Sunshine_Coffee_-_Laramie_Cafe_(53838344552).jpg"
+  },
+  {
+   "id": "coffee-08",
+   "category": "coffee",
+   "src": "/library/photos/coffee-08.jpg",
+   "thumb": "/library/thumbs/coffee-08.jpg",
+   "alt": "Iced latte topped with cream in a jar glass",
+   "by": "Michael Scialdone",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Iced_White_Mocha_in_a_Glass_Jug.jpg"
+  },
+  {
+   "id": "coffee-09",
+   "category": "coffee",
+   "src": "/library/photos/coffee-09.jpg",
+   "thumb": "/library/thumbs/coffee-09.jpg",
+   "alt": "Hot chocolate with grated chocolate in a glass cup",
+   "by": "Shixugang",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Ice_Cream_(Pixabay-563808).jpg"
+  },
+  {
+   "id": "coffee-10",
+   "category": "coffee",
+   "src": "/library/photos/coffee-10.jpg",
+   "thumb": "/library/thumbs/coffee-10.jpg",
+   "alt": "Espresso running from a bottomless portafilter",
+   "by": "Blake Richard Verdoorn blakeverdoorn",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Latte_in_a_coffee_machine_(Unsplash).jpg"
+  },
+  {
+   "id": "coffee-11",
+   "category": "coffee",
+   "src": "/library/photos/coffee-11.jpg",
+   "thumb": "/library/thumbs/coffee-11.jpg",
+   "alt": "Milk poured into latte art in a dark cup",
+   "by": "Chevanon Photography",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Close-up_of_Woman_Holding_Coffee_Cup_at_Cafe_(28217840617).jpg"
+  },
+  {
+   "id": "coffee-12",
+   "category": "coffee",
+   "src": "/library/photos/coffee-12.jpg",
+   "thumb": "/library/thumbs/coffee-12.jpg",
+   "alt": "A black coffee on a terrace table",
+   "by": "Karl Chor",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Karl_chor_2015-03-13_(Unsplash).jpg"
+  },
+  {
+   "id": "coffee-13",
+   "category": "coffee",
+   "src": "/demo/espresso-shots.jpg",
+   "thumb": "/library/thumbs/coffee-13.jpg",
+   "alt": "Two streams of espresso running into a white cup",
+   "by": "Gold Coast Media Lab",
+   "licence": "CC0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Machine_pouring_coffee_(Unsplash).jpg"
+  },
+  {
+   "id": "coffee-14",
+   "category": "coffee",
+   "src": "/demo/espresso-pour.jpg",
+   "thumb": "/library/thumbs/coffee-14.jpg",
+   "alt": "Espresso poured from a small jug on a wooden bar",
+   "by": "Nathan Dumlao",
+   "licence": "CC0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Nathan_Dumlao_2017-05-27_(Unsplash).jpg"
+  },
+  {
+   "id": "coffee-15",
+   "category": "coffee",
+   "src": "/demo/latte-pour.jpg",
+   "thumb": "/library/thumbs/coffee-15.jpg",
+   "alt": "Milk poured into a latte",
+   "by": "Taylor Franz",
+   "licence": "CC0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Making_a_latte_(Unsplash).jpg"
+  },
+  {
+   "id": "coffee-16",
+   "category": "coffee",
+   "src": "/demo/pour-over.jpg",
+   "thumb": "/library/thumbs/coffee-16.jpg",
+   "alt": "Filter coffee dripping into a glass server",
+   "by": "Thomas Martinsen",
+   "licence": "CC0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Drip_brewing_(Unsplash).jpg"
+  },
+  {
+   "id": "coffee-17",
+   "category": "coffee",
+   "src": "/demo/espresso-portafilter.webp",
+   "thumb": "/library/thumbs/coffee-17.jpg",
+   "alt": "A small cup under a bottomless portafilter",
+   "by": "Takeaway",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Double_ristretto_naked_portafilter.jpg"
+  },
+  {
+   "id": "tea-01",
+   "category": "tea",
+   "src": "/library/photos/tea-01.jpg",
+   "thumb": "/library/thumbs/tea-01.jpg",
+   "alt": "Chai served with a strainer and a small pot on a wooden tray",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Chai_latte_(after_straining)_-_ease_2025-08-29.jpg"
+  },
+  {
+   "id": "tea-03",
+   "category": "tea",
+   "src": "/library/photos/tea-03.jpg",
+   "thumb": "/library/thumbs/tea-03.jpg",
+   "alt": "Three clay cups of kulhad chai",
+   "by": "Mihir0699",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Garam_Chai.jpg"
+  },
+  {
+   "id": "tea-04",
+   "category": "tea",
+   "src": "/library/photos/tea-04.jpg",
+   "thumb": "/library/thumbs/tea-04.jpg",
+   "alt": "Kulhad chai in a clay cup on a stone ledge",
+   "by": "Gannu03",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kulhad_Chai_3.jpg"
+  },
+  {
+   "id": "tea-05",
+   "category": "tea",
+   "src": "/library/photos/tea-05.jpg",
+   "thumb": "/library/thumbs/tea-05.jpg",
+   "alt": "Two clay cups of chai on a tray",
+   "by": "Gkm563",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Masala_chai_served_in_two_earthen_kulhad_cups_on_tray.jpg"
+  },
+  {
+   "id": "tea-06",
+   "category": "tea",
+   "src": "/library/photos/tea-06.jpg",
+   "thumb": "/library/thumbs/tea-06.jpg",
+   "alt": "Tea poured from a flowered teapot into a cup",
+   "by": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Tea_is_poured_into_a_delicate_cup_while_resting_on_a_stack_of_vintage_books_in_a_cozy,_softly_lit_space.jpg"
+  },
+  {
+   "id": "tea-07",
+   "category": "tea",
+   "src": "/library/photos/tea-07.jpg",
+   "thumb": "/library/thumbs/tea-07.jpg",
+   "alt": "A glass of chai beside a plate of poha",
+   "by": "Sucheta pai",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Pudina_poha-1.jpg"
+  },
+  {
+   "id": "tea-08",
+   "category": "tea",
+   "src": "/demo/chai-cup.jpg",
+   "thumb": "/library/thumbs/tea-08.jpg",
+   "alt": "Milk masala tea in a cup",
+   "by": "Gaurav Dhwaj Khadka",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Milk_Masala_Tea.jpg"
+  },
+  {
+   "id": "tea-09",
+   "category": "tea",
+   "src": "/demo/chai-biscuits.jpg",
+   "thumb": "/library/thumbs/tea-09.jpg",
+   "alt": "Masala chai with biscuits",
+   "by": "Miansari66",
+   "licence": "Public domain",
+   "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Masala_Chai.JPG"
+  },
+  {
+   "id": "bakes-01",
+   "category": "bakes",
+   "src": "/library/photos/bakes-01.jpg",
+   "thumb": "/library/thumbs/bakes-01.jpg",
+   "alt": "Almond croissant and a latte on a round wooden table",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Almond_croissant_%2B_chai_latte_-_Heene_Road_Coffee_2026-01-20.jpg"
+  },
+  {
+   "id": "bakes-02",
+   "category": "bakes",
+   "src": "/library/photos/bakes-02.jpg",
+   "thumb": "/library/thumbs/bakes-02.jpg",
+   "alt": "Sponge cake slice and a latte on a wooden board",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Chai_latte,_flat_white,_and_lemon_cake_-_Pelicano_2024-10-19.jpg"
+  },
+  {
+   "id": "bakes-03",
+   "category": "bakes",
+   "src": "/library/photos/bakes-03.jpg",
+   "thumb": "/library/thumbs/bakes-03.jpg",
+   "alt": "Orange cake slice with cream and a cappuccino",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemon_Meringue_Cheesecake_and_chai_latte_-_The_Nest_Coffee_House_2025-12-29.jpg"
+  },
+  {
+   "id": "bakes-04",
+   "category": "bakes",
+   "src": "/library/photos/bakes-04.jpg",
+   "thumb": "/library/thumbs/bakes-04.jpg",
+   "alt": "Chocolate cake topped with nuts, cut in two",
+   "by": "Phadke09",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Brownie_IMG_001.jpg"
+  },
+  {
+   "id": "bakes-05",
+   "category": "bakes",
+   "src": "/library/photos/bakes-05.jpg",
+   "thumb": "/library/thumbs/bakes-05.jpg",
+   "alt": "Blueberry cake slice on a square plate",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Almond,_Lemon_%26_Blueberry_Cake_-_Garden_Caf%C3%A9_Brighton_2025-05-01.jpg"
+  },
+  {
+   "id": "bakes-06",
+   "category": "bakes",
+   "src": "/library/photos/bakes-06.jpg",
+   "thumb": "/library/thumbs/bakes-06.jpg",
+   "alt": "Layered banana cake slice on a plate",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Banoffee_cake_-_Jolliffes_Coffee_Shop_2024-01-07.jpg"
+  },
+  {
+   "id": "bakes-07",
+   "category": "bakes",
+   "src": "/library/photos/bakes-07.jpg",
+   "thumb": "/library/thumbs/bakes-07.jpg",
+   "alt": "Chocolate layer cake beside a bowl of ice cream",
+   "by": "Wiki.cullin",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Chocolate_layer_cake_slice_with_ice_cream.jpg"
+  },
+  {
+   "id": "bakes-08",
+   "category": "bakes",
+   "src": "/library/photos/bakes-08.jpg",
+   "thumb": "/library/thumbs/bakes-08.jpg",
+   "alt": "Chocolate sponge slice dusted with cocoa",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Mocha_cake_-_Jolliffes_Coffee_Shop_2024-01-07.jpg"
+  },
+  {
+   "id": "bakes-09",
+   "category": "bakes",
+   "src": "/library/photos/bakes-09.jpg",
+   "thumb": "/library/thumbs/bakes-09.jpg",
+   "alt": "Slice of layered cake on a plate on a pale wood table",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Pistachio,_Raspberry,_%26_Almond_Cake_-_Garden_Caf%C3%A9_Brighton_2025-09-04.jpg"
+  },
+  {
+   "id": "bakes-10",
+   "category": "bakes",
+   "src": "/library/photos/bakes-10.jpg",
+   "thumb": "/library/thumbs/bakes-10.jpg",
+   "alt": "Carrot cake slice with a raspberry on a dark table",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Pistachio_cake_-_Garden_Caf%C3%A9_Brighton_2023-12-30.jpg"
+  },
+  {
+   "id": "bakes-11",
+   "category": "bakes",
+   "src": "/library/photos/bakes-11.jpg",
+   "thumb": "/library/thumbs/bakes-11.jpg",
+   "alt": "Chocolate mousse cake slice on a marble table",
+   "by": "Ser Amantio di Nicolao",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Slice_of_chocolate_cloud_cake_at_Tous_les_Jours.jpg"
+  },
+  {
+   "id": "bakes-12",
+   "category": "bakes",
+   "src": "/library/photos/bakes-12.jpg",
+   "thumb": "/library/thumbs/bakes-12.jpg",
+   "alt": "Glazed buns with cups of tea",
+   "by": "Oliver5783",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bun_Maska_paired_with_Hot_Chai(tea).jpg"
+  },
+  {
+   "id": "bakes-13",
+   "category": "bakes",
+   "src": "/demo/glazed-bun.jpg",
+   "thumb": "/library/thumbs/bakes-13.jpg",
+   "alt": "Glazed pav buns",
+   "by": "Mokshjuneja",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Pav_-_Bun_Maska.jpg"
+  },
+  {
+   "id": "bakes-14",
+   "category": "bakes",
+   "src": "/demo/buns-chai.jpg",
+   "thumb": "/library/thumbs/bakes-14.jpg",
+   "alt": "Bun maska with chai",
+   "by": "Ankitaojha222",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bun_maska.jpg"
+  },
+  {
+   "id": "bakes-15",
+   "category": "bakes",
+   "src": "/demo/bun-maska.jpg",
+   "thumb": "/library/thumbs/bakes-15.jpg",
+   "alt": "Bun maska, a soft bun with salted butter",
+   "by": "Sanket Oswal",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bun_Maska_Pav.jpg"
+  },
+  {
+   "id": "plates-01",
+   "category": "plates",
+   "src": "/library/photos/plates-01.jpg",
+   "thumb": "/library/thumbs/plates-01.jpg",
+   "alt": "Vada pav with a fried green chilli",
+   "by": "Rutvi Mistry",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Vada_Pav-Indian_street_food.JPG"
+  },
+  {
+   "id": "plates-02",
+   "category": "plates",
+   "src": "/library/photos/plates-02.jpg",
+   "thumb": "/library/thumbs/plates-02.jpg",
+   "alt": "Vada pav with chutneys on a white plate",
+   "by": "Samdhal",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Vada_Pav_-_A_Burger_for_Common_Men_in_India.jpg"
+  },
+  {
+   "id": "plates-03",
+   "category": "plates",
+   "src": "/library/photos/plates-03.jpg",
+   "thumb": "/library/thumbs/plates-03.jpg",
+   "alt": "Poha topped with sev and coriander",
+   "by": "Raxio00",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Indian_Poha.JPG"
+  },
+  {
+   "id": "plates-04",
+   "category": "plates",
+   "src": "/library/photos/plates-04.jpg",
+   "thumb": "/library/thumbs/plates-04.jpg",
+   "alt": "Poha with green chillies and lemon",
+   "by": "Mdsmds0",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Poha_Light_Snack.JPG"
+  },
+  {
+   "id": "plates-05",
+   "category": "plates",
+   "src": "/library/photos/plates-05.jpg",
+   "thumb": "/library/thumbs/plates-05.jpg",
+   "alt": "Plain dosa with chutneys on a steel plate",
+   "by": "Vis M",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ghee_Masala_Dosa.jpg"
+  },
+  {
+   "id": "plates-06",
+   "category": "plates",
+   "src": "/library/photos/plates-06.jpg",
+   "thumb": "/library/thumbs/plates-06.jpg",
+   "alt": "Masala dosa on a banana leaf with sambar",
+   "by": "OdetomyLife",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Masala_Dosa_or_Dosai.JPG"
+  },
+  {
+   "id": "plates-07",
+   "category": "plates",
+   "src": "/library/photos/plates-07.jpg",
+   "thumb": "/library/thumbs/plates-07.jpg",
+   "alt": "Rolled dosa with sambar and chutney",
+   "by": "Marajozkee",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Masala_dosa_01.jpg"
+  },
+  {
+   "id": "plates-08",
+   "category": "plates",
+   "src": "/library/photos/plates-08.jpg",
+   "thumb": "/library/thumbs/plates-08.jpg",
+   "alt": "Shakshuka in a pan with bread",
+   "by": "Soumendrak",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Breakfast_of_bread_and_shakshuka_at_Artjuna_cafe,_Goa.jpg"
+  },
+  {
+   "id": "plates-09",
+   "category": "plates",
+   "src": "/library/photos/plates-09.jpg",
+   "thumb": "/library/thumbs/plates-09.jpg",
+   "alt": "Shakshuka in a black pan with sourdough",
+   "by": "Jarosław Ceborski jarson",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Shakshuka_(Unsplash).jpg"
+  },
+  {
+   "id": "plates-10",
+   "category": "plates",
+   "src": "/library/photos/plates-10.jpg",
+   "thumb": "/library/thumbs/plates-10.jpg",
+   "alt": "Baked eggs with parsley in a pan",
+   "by": "Guilhem Vellut",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Shakshuka_@_Omelegg_@_Amsterdam_(16998011278).jpg"
+  },
+  {
+   "id": "plates-11",
+   "category": "plates",
+   "src": "/library/photos/plates-11.jpg",
+   "thumb": "/library/thumbs/plates-11.jpg",
+   "alt": "Egg and vegetable bowl beside a latte",
+   "by": "David Jackmanson",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Shakshuka_2025.jpg"
+  },
+  {
+   "id": "plates-12",
+   "category": "plates",
+   "src": "/library/photos/plates-12.jpg",
+   "thumb": "/library/thumbs/plates-12.jpg",
+   "alt": "Breakfast of baked eggs, toast and tea",
+   "by": "FranHogan",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Shakshuka_eggs_for_breakfast.jpg"
+  },
+  {
+   "id": "plates-13",
+   "category": "plates",
+   "src": "/library/photos/plates-13.jpg",
+   "thumb": "/library/thumbs/plates-13.jpg",
+   "alt": "Toasted sandwich with a salad of sprouts",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Grilled_Vegan_Sausage_Sandwich_by_Tiger_Eats_Carrot.jpg"
+  },
+  {
+   "id": "plates-14",
+   "category": "plates",
+   "src": "/library/photos/plates-14.jpg",
+   "thumb": "/library/thumbs/plates-14.jpg",
+   "alt": "Toasted wrap with a mango and spinach salad",
+   "by": "HaJunkiyada",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Grilled_Cheese_Sandwich_with_Fresh_Salad.jpg"
+  },
+  {
+   "id": "plates-15",
+   "category": "plates",
+   "src": "/library/photos/plates-15.jpg",
+   "thumb": "/library/thumbs/plates-15.jpg",
+   "alt": "Club sandwich with salad",
+   "by": "Benny's Chop House",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lobster_Grilled_Cheese.jpg"
+  },
+  {
+   "id": "plates-16",
+   "category": "plates",
+   "src": "/library/photos/plates-16.jpg",
+   "thumb": "/library/thumbs/plates-16.jpg",
+   "alt": "Grilled panini on a white plate",
+   "by": "Jari Asselman",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Panini_broodje_2.jpg"
+  },
+  {
+   "id": "plates-17",
+   "category": "plates",
+   "src": "/library/photos/plates-17.jpg",
+   "thumb": "/library/thumbs/plates-17.jpg",
+   "alt": "Grilled cheese sandwich with tomato soup",
+   "by": "Jeffreyw",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Grilled_cheese_sandwich_with_roasted_tomato_soup.jpg"
+  },
+  {
+   "id": "rooms-01",
+   "category": "rooms",
+   "src": "/library/photos/rooms-01.jpg",
+   "thumb": "/library/thumbs/rooms-01.jpg",
+   "alt": "Cafe room with wooden tables, paintings and a stove",
+   "by": "Bob Harvey",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cafe_interior_-_geograph.org.uk_-_4801991.jpg"
+  },
+  {
+   "id": "rooms-02",
+   "category": "rooms",
+   "src": "/library/photos/rooms-02.jpg",
+   "thumb": "/library/thumbs/rooms-02.jpg",
+   "alt": "Window seats in a cafe with plants and a brick wall",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Interior_of_1UP_Cafe_2024-02-18.jpg"
+  },
+  {
+   "id": "rooms-03",
+   "category": "rooms",
+   "src": "/library/photos/rooms-03.jpg",
+   "thumb": "/library/thumbs/rooms-03.jpg",
+   "alt": "Bright cafe with wooden chairs and a cake counter",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Interior_of_Floral_Cafe_2026-02-25.jpg"
+  },
+  {
+   "id": "rooms-04",
+   "category": "rooms",
+   "src": "/library/photos/rooms-04.jpg",
+   "thumb": "/library/thumbs/rooms-04.jpg",
+   "alt": "Wooden tables under paper lamps",
+   "by": "Chicken4War",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Interior_of_Greekery_Cafe,_Blue_Mountains_2026.jpg"
+  },
+  {
+   "id": "rooms-05",
+   "category": "rooms",
+   "src": "/library/photos/rooms-05.jpg",
+   "thumb": "/library/thumbs/rooms-05.jpg",
+   "alt": "Long room with a checked floor and wooden tables",
+   "by": "Andy Li",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Interior_of_Kitchen_Cafe_2025-01-29.jpg"
+  },
+  {
+   "id": "rooms-06",
+   "category": "rooms",
+   "src": "/demo/cafe-room.jpg",
+   "thumb": "/library/thumbs/rooms-06.jpg",
+   "alt": "Empty cafe with wooden tables",
+   "by": "Drew Coffman",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Empty_coffee_shop_interior_with_wooden_table_and_water_skis.jpg"
+  },
+  {
+   "id": "outside-01",
+   "category": "outside",
+   "src": "/library/photos/outside-01.jpg",
+   "thumb": "/library/thumbs/outside-01.jpg",
+   "alt": "Corner cafe building with black-and-yellow taxis outside",
+   "by": "Urbzoo",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Irani_cafe_on_the_ground_floor_of_the_building_was_typical_of_such_neighbourhoods._Most_of_them_have_shut_shop_in_the_city_due_to_tempting_real-estate_prices_and_internal_family_differences_on_(3995162874).jpg"
+  },
+  {
+   "id": "outside-02",
+   "category": "outside",
+   "src": "/library/photos/outside-02.jpg",
+   "thumb": "/library/thumbs/outside-02.jpg",
+   "alt": "Terrace with sail shades at dusk",
+   "by": "PattayaPatrol",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:DFC_4594_Empty_seaside_terrace_at_dusk_shaded_by_triangular_sail_canopies_as_the_sun_sets.jpg"
+  },
+  {
+   "id": "outside-03",
+   "category": "outside",
+   "src": "/library/photos/outside-03.jpg",
+   "thumb": "/library/thumbs/outside-03.jpg",
+   "alt": "Garden deck with tables and flowers",
+   "by": "PattayaPatrol",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:DSC_8598_A_charming_wooden_terrace_cafe_lined_with_colorful_potted_flowers_vintage_lanterns_and_cozy_tables_under_a_clear_blue_sky.jpg"
+  },
+  {
+   "id": "outside-04",
+   "category": "outside",
+   "src": "/library/photos/outside-04.jpg",
+   "thumb": "/library/thumbs/outside-04.jpg",
+   "alt": "Cafe tables under umbrellas in a stone square",
+   "by": "Elliott Brown",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lourmarin_-_cafe_-_hidden_fountain_(5829946387).jpg"
+  },
+  {
+   "id": "outside-05",
+   "category": "outside",
+   "src": "/library/photos/outside-05.jpg",
+   "thumb": "/library/thumbs/outside-05.jpg",
+   "alt": "Terrace with white umbrellas and red geraniums",
+   "by": "Elliott Brown",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lourmarin_-_fountain_behind_the_tables_and_chairs_(5829943695).jpg"
+  },
+  {
+   "id": "outside-06",
+   "category": "outside",
+   "src": "/library/photos/outside-06.jpg",
+   "thumb": "/library/thumbs/outside-06.jpg",
+   "alt": "Hillside terrace with red umbrellas",
+   "by": "Rémih",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Refuge_du_Plan_de_l%27Aiguille_terrasse.jpg"
+  },
+  {
+   "id": "outside-07",
+   "category": "outside",
+   "src": "/library/photos/outside-07.jpg",
+   "thumb": "/library/thumbs/outside-07.jpg",
+   "alt": "Round cafe tables seen from above, long shadows",
+   "by": "Mervyn Chan mervynckw",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Where_is_my_seat%3F_(Unsplash).jpg"
+  },
+  {
+   "id": "counter-01",
+   "category": "counter",
+   "src": "/library/photos/counter-01.jpg",
+   "thumb": "/library/thumbs/counter-01.jpg",
+   "alt": "Espresso machine on a cafe counter",
+   "by": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolfo",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:-2019-11-08_Coffee_barista_inside_Cafe_Main,_Church_Street,_Cromer.JPG"
+  },
+  {
+   "id": "counter-03",
+   "category": "counter",
+   "src": "/library/photos/counter-03.jpg",
+   "thumb": "/library/thumbs/counter-03.jpg",
+   "alt": "Espresso machine in warm light",
+   "by": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Barista_preparing_espresso_in_a_cozy_coffee_shop_during_afternoon_rush_hour_with_warm_lighting_and_relaxed_ambiance.jpg"
+  },
+  {
+   "id": "counter-04",
+   "category": "counter",
+   "src": "/library/photos/counter-04.jpg",
+   "thumb": "/library/thumbs/counter-04.jpg",
+   "alt": "Steam rising from an espresso machine",
+   "by": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Coffee_preparation_in_a_modern_cafe_with_steaming_equipment_and_skilled_barista_at_work_during_the_morning_rush_hour.jpg"
+  },
+  {
+   "id": "counter-05",
+   "category": "counter",
+   "src": "/library/photos/counter-05.jpg",
+   "thumb": "/library/thumbs/counter-05.jpg",
+   "alt": "Milk steamed into a red pitcher",
+   "by": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Barista_pours_steamed_milk_into_a_red_pitcher_during_coffee_preparation_in_a_cafe.jpg"
+  },
+  {
+   "id": "counter-06",
+   "category": "counter",
+   "src": "/library/photos/counter-06.jpg",
+   "thumb": "/library/thumbs/counter-06.jpg",
+   "alt": "Water poured from a copper kettle into a pour-over",
+   "by": "Kim Sanso",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Manual_drip_(pour-over)_coffee.jpg"
+  },
+  {
+   "id": "counter-07",
+   "category": "counter",
+   "src": "/demo/tamping.webp",
+   "thumb": "/library/thumbs/counter-07.jpg",
+   "alt": "A barista tamping coffee",
+   "by": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Barista_prepares_espresso_at_coffee_shop.jpg"
+  },
+  {
+   "id": "counter-08",
+   "category": "counter",
+   "src": "/demo/tray.jpg",
+   "thumb": "/library/thumbs/counter-08.jpg",
+   "alt": "A tray of coffees carried along the bar",
+   "by": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Serving_coffee_in_a_cafe_during_the_morning_hours_with_a_waiter_carrying_a_tray_of_drinks_for_customers.jpg"
+  },
+  {
+   "id": "counter-09",
+   "category": "counter",
+   "src": "/library/photos/counter-09.jpg",
+   "thumb": "/library/thumbs/counter-09.jpg",
+   "alt": "A cup of coffee, flowers and photographs on a dark table",
+   "by": "Annie Spratt",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Coffee,_flowers_and_photos_(Unsplash).jpg"
+  },
+  {
+   "id": "roasting-01",
+   "category": "roasting",
+   "src": "/library/photos/roasting-01.jpg",
+   "thumb": "/library/thumbs/roasting-01.jpg",
+   "alt": "Roasted beans pouring into the cooling tray",
+   "by": "Jameswasswa",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Fresh_hot_roasted_coffee_beans.jpg"
+  },
+  {
+   "id": "roasting-02",
+   "category": "roasting",
+   "src": "/library/photos/roasting-02.jpg",
+   "thumb": "/library/thumbs/roasting-02.jpg",
+   "alt": "Dough rising in proving baskets",
+   "by": "Wald1siedel",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bread_dough_in_baskets_01.JPG"
+  },
+  {
+   "id": "roasting-03",
+   "category": "roasting",
+   "src": "/library/photos/roasting-03.jpg",
+   "thumb": "/library/thumbs/roasting-03.jpg",
+   "alt": "Loaves on the floor of a bread oven",
+   "by": "Johann Jaritz",
+   "licence": "CC BY-SA 3.0 at",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/at/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Stabentheiner_Hof_Brotbackstube_Brotbacken_12062014_224.JPG"
+  },
+  {
+   "id": "roasting-04",
+   "category": "roasting",
+   "src": "/library/photos/roasting-04.jpg",
+   "thumb": "/library/thumbs/roasting-04.jpg",
+   "alt": "Bread oven door with a wooden peel",
+   "by": "Chmee2",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:%C4%8Ci%C5%A1t%C4%9Bn%C3%AD_pece_po_pe%C4%8Den%C3%AD_chleba.JPG"
+  },
+  {
+   "id": "roasting-05",
+   "category": "roasting",
+   "src": "/demo/roaster-trier.webp",
+   "thumb": "/library/thumbs/roasting-05.jpg",
+   "alt": "A sample trier pulled from a coffee roaster",
+   "by": "Jameswasswa",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Closer_look_at_the_coffee_beans_from_the_coffee_roasting_machine_looking_at_their_progress.jpg"
+  },
+  {
+   "id": "roasting-06",
+   "category": "roasting",
+   "src": "/demo/beans-cooling.jpg",
+   "thumb": "/library/thumbs/roasting-06.jpg",
+   "alt": "Roasted beans cooling",
+   "by": "Alex Jones",
+   "licence": "CC0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Alex_Jones_2014_(Unsplash).jpg"
+  },
+  {
+   "id": "roasting-07",
+   "category": "roasting",
+   "src": "/demo/beans-sorting.jpg",
+   "thumb": "/library/thumbs/roasting-07.jpg",
+   "alt": "A hand sorting green coffee beans",
+   "by": "Joshua Newton",
+   "licence": "CC0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Joshua_Newton_2016-10-01_(Unsplash_XpyD7z6AP4g).jpg"
+  }
+ ]
+}
