@@ -66,7 +66,7 @@ def plan(db: Session, cafe: Cafe) -> dict:
         if g.stock < three_days or g.stock <= g.reorder_level:
             order = max(0.0, sum(need[:4]) - g.stock)
             if order > 0:
-                result["reorder"].append({"name": g.name, "unit": g.unit, "stock": _q(g.stock, g.unit),
+                result["reorder"].append({"ingredient_id": g.id, "name": g.name, "unit": g.unit, "stock": _q(g.stock, g.unit),
                                           "need_3_days": _q(three_days, g.unit), "order": _q(order, g.unit),
                                           "cost": round(order * g.cost_per_unit, 2)})
     result["at_risk"].sort(key=lambda r: -r["value"])

@@ -6,6 +6,7 @@ import AppShell, { Notice, Panel } from '../../components/AppShell'
 import { fmtDay, fmtTime, minutesSince, useApi, useLive, useTick } from '../../hooks'
 import type { Order, OrderStatus } from '../../types'
 import { ClockBar, MyAccount, MyPay, TimeOff } from './People'
+import { StockWork } from './StockWork'
 
 const NEXT: Record<OrderStatus, OrderStatus | null> = { new: 'preparing', preparing: 'ready', ready: 'served', served: null }
 const ACTION: Record<OrderStatus, string> = { new: 'Start preparing', preparing: 'Mark ready', ready: 'Mark served', served: '' }
@@ -16,19 +17,41 @@ export const STAFF_NAV = [
   { to: '/staff', label: 'Kitchen', end: true },
   { to: '/staff/tables', label: 'Tables and bills' },
   { to: '/staff/bookings', label: 'Bookings' },
+  { to: '/staff/stock', label: 'Waste and stock count' },
   { to: '/staff/shifts', label: 'My shifts' },
   { to: '/staff/pay', label: 'My pay' },
   { to: '/staff/time-off', label: 'Time off and swaps' },
   { to: '/staff/account', label: 'My account' },
 ]
 
+/** A short two-note chime for a new order, made in the browser so there's no sound file to load. */
+function chime() {
+  try {
+    const ctx = new AudioContext()
+    ;[880, 1320].forEach((f, i) => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain()
+      osc.frequency.value = f
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.18)
+      gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + i * 0.18 + 0.02)
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.18 + 0.3)
+      osc.connect(gain).connect(ctx.destination)
+      osc.start(ctx.currentTime + i * 0.18)
+      osc.stop(ctx.currentTime + i * 0.18 + 0.32)
+    })
+  } catch { /* no sound available */ }
+}
+
 export function Kitchen() {
   const { data, setData, error, reload } = useApi<Order[]>('/api/staff/orders')
+  const times = useApi<{ count: number; average: number | null; slowest: number | null }>('/api/staff/kitchen-times')
   const [fail, setFail] = useState('')
+  const [sound, setSound] = useState(() => localStorage.getItem('dopamine.kitchen-sound') !== 'off')
   useTick()
   const live = useLive((event, payload) => {
     if (event === 'order' && payload) {
       const o = payload as Order
+      if (o.status === 'new' && sound && !(data || []).some(x => x.id === o.id)) chime()
+      if (o.status === 'ready') times.reload()
       setData(list => {
         const rest = (list || []).filter(x => x.id !== o.id)
         return o.status === 'served' ? rest : [...rest, o].sort((a, b) => a.created_at.localeCompare(b.created_at))
@@ -48,7 +71,11 @@ export function Kitchen() {
   const orders = data || []
   return (
     <>
-      <p className="muted">{live ? 'New orders appear here as soon as they are sent.' : 'Reconnecting… the list refreshes every 20 seconds meanwhile.'} Longest wait first.</p>
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <p className="muted">{live ? 'New orders appear here as soon as they are sent.' : 'Reconnecting… the list refreshes every 20 seconds meanwhile.'} Longest wait first.
+          {times.data?.count ? ` Today orders took ${times.data.average} min on average to be ready, the slowest ${times.data.slowest} min.` : ''}</p>
+        <button className="btn" aria-pressed={sound} onClick={() => { const next = !sound; setSound(next); localStorage.setItem('dopamine.kitchen-sound', next ? 'on' : 'off'); if (next) chime() }}>{sound ? 'Sound on for new orders' : 'Sound off'}</button>
+      </div>
       {(error || fail) && <Notice kind="error">{error || fail}</Notice>}
       <div className="kitchen">
         {COLUMNS.map(([status, label]) => {
@@ -63,7 +90,9 @@ export function Kitchen() {
                 return (
                   <article className={`ticket ${late ? 'late' : ''}`} key={o.id}>
                     <header><b>{o.table ? `Table ${o.table}` : o.kind === 'takeaway' ? `Pickup: ${o.customer_name}` : 'Counter'}</b><span className="small muted">{o.kind === 'takeaway' && o.pickup_at ? `For ${fmtTime(o.pickup_at)}` : `Order ${o.id}`}</span></header>
-                    <p className="small">{late ? <span className="tag warn">Waiting {waited} min</span> : `Waiting ${waited} min`}</p>
+                    <p className="small">{status === 'ready' && o.ready_at
+                      ? `Ready after ${Math.max(0, Math.round((new Date(o.ready_at).getTime() - new Date(o.created_at).getTime()) / 60000))} min`
+                      : late ? <span className="tag warn">Waiting {waited} min</span> : `Waiting ${waited} min`}</p>
                     <ul>{o.lines.map((l, i) => <li key={i}>{l.quantity} × {l.name}</li>)}</ul>
                     {o.note && <p className="small"><b>Note:</b> {o.note}</p>}
                     <button className={`btn ${status === 'new' ? 'primary' : ''}`} onClick={() => advance(o)}>{ACTION[o.status]}</button>
@@ -246,6 +275,7 @@ export default function StaffPortal() {
       <Route path="tables" element={<AppShell nav={nav} title="Tables and bills"><Floor /></AppShell>} />
       <Route path="bookings" element={<AppShell nav={nav} title="Bookings"><Bookings /></AppShell>} />
       <Route path="shifts" element={<AppShell nav={nav} title="My shifts"><ClockBar /><MyShifts /></AppShell>} />
+      <Route path="stock" element={<AppShell nav={nav} title="Waste and stock count"><StockWork /></AppShell>} />
       <Route path="pay" element={<AppShell nav={nav} title="My pay"><MyPay /></AppShell>} />
       <Route path="time-off" element={<AppShell nav={nav} title="Time off and swaps"><TimeOff /></AppShell>} />
       <Route path="account" element={<AppShell nav={nav} title="My account"><MyAccount /></AppShell>} />

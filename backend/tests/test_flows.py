@@ -200,3 +200,27 @@ def test_options_gst_discount_split_void_refund_move_and_takeaway():
     assert client.get("/api/staff/takeaway", headers=h).json()[0]["customer_name"] == "Kim"
     assert client.post(f"/api/public/takeaway/{t['token']}/pay", json={"method": "upi"}).json()["paid"] == 200
     assert client.get(f"/api/public/takeaway/{t['token']}").json()["receipt"]
+
+
+def test_waste_counts_sold_out_and_purchase_orders():
+    h = signup("Stock Cafe", "owner@stock.example")
+    buns = client.post("/api/admin/ingredients", headers=h, json={"name": "Buns", "unit": "pcs", "stock": 10, "reorder_level": 4,
+                                                                  "cost_per_unit": 12, "shelf_life_days": 3}).json()
+    item = client.post("/api/admin/menu", headers=h, json={"name": "Bun maska", "price": 80,
+                                                           "recipe": [{"ingredient_id": buns["id"], "quantity": 2}]}).json()
+    assert client.post("/api/staff/waste", headers=h, json={"ingredient_id": buns["id"], "quantity": 3, "reason": "expired"}).json()["stock"] == 7
+    count = client.post("/api/staff/stock-count", headers=h, json={"counts": [{"ingredient_id": buns["id"], "counted": 1}]}).json()
+    assert count["lines"][0]["difference"] == -6 and count["value"] == -72
+    assert client.get("/api/admin/stock-counts", headers=h).json()[0]["counted"] == 1
+    menu = client.get("/api/public/cafes/stock-cafe").json()["menu"]
+    assert next(m for m in menu if m["id"] == item["id"])["sold_out"] is True  # one bun left, two needed
+
+    sup = client.post("/api/admin/suppliers", headers=h, json={"name": "Daily Bakery", "phone": "020 0000"}).json()
+    po = client.post("/api/admin/purchase-orders", headers=h, json={"supplier_id": sup["id"], "lines": [{"ingredient_id": buns["id"], "quantity": 30}]}).json()
+    assert po["total"] == 360 and po["status"] == "draft"
+    assert client.post(f"/api/admin/purchase-orders/{po['id']}/status", headers=h, json={"status": "sent"}).json()["status"] == "sent"
+    client.post(f"/api/admin/purchase-orders/{po['id']}/status", headers=h, json={"status": "received"})
+    assert client.get("/api/staff/ingredients", headers=h).json()[0]["stock"] == 31
+    menu = client.get("/api/public/cafes/stock-cafe").json()["menu"]
+    assert next(m for m in menu if m["id"] == item["id"])["sold_out"] is False
+    assert client.get("/api/staff/kitchen-times", headers=h).json()["count"] == 0

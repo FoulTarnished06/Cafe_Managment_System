@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from .billing import choose, open_orders, recompute, take_payment
-from .models import Cafe, CafeTable, MenuItem, Order, OrderLine, Payment, RecipeLine, Reservation
+from .models import Cafe, CafeTable, Ingredient, MenuItem, Order, OrderLine, Payment, RecipeLine, Reservation
 
 
 def _hm(text: str) -> time:
@@ -53,6 +53,14 @@ def book(db: Session, cafe: Cafe, name: str, phone: str, guests: int, starts: da
     return r
 
 
+def sold_out_ids(db: Session, cafe_id: int) -> set[int]:
+    """Dishes that can't be made: one of their ingredients has less in stock than one serving needs."""
+    rows = db.execute(select(RecipeLine.item_id, RecipeLine.quantity, Ingredient.stock)
+                      .join(Ingredient, Ingredient.id == RecipeLine.ingredient_id)
+                      .where(Ingredient.cafe_id == cafe_id)).all()
+    return {item_id for item_id, qty, stock in rows if stock < qty}
+
+
 def place_order(db: Session, cafe_id: int, table: CafeTable | None, lines: list[dict], note: str = "",
                 kind: str = "table", customer: tuple[str, str] = ("", ""), pickup_at: datetime | None = None) -> Order:
     """An order from a table or for pickup. Each line is {item_id, quantity, options}; options are choice names."""
@@ -69,6 +77,8 @@ def place_order(db: Session, cafe_id: int, table: CafeTable | None, lines: list[
         item = items.get(line["item_id"])
         if not item or not item.available:
             raise HTTPException(422, "Something in your order is no longer on the menu. Remove it and try again.")
+        if item.id in sold_out_ids(db, cafe_id):
+            raise HTTPException(422, f"{item.name} has just sold out. Remove it and try again.")
         price, chosen = choose(item, line.get("options") or [])
         cost = sum(r.quantity * r.ingredient.cost_per_unit for r in item.recipe)
         order.lines.append(OrderLine(item_id=item.id, name=item.name, quantity=line["quantity"], unit_price=price,

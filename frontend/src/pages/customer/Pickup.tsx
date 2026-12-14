@@ -76,7 +76,7 @@ export function PickupOrder() {
                 {m.photo && <img src={m.photo} alt="" loading="lazy" />}
                 <ItemText m={m} />
                 <em>{money(m.price, c)}</em>
-                <button className="t-add" onClick={() => (m.options?.length ? setPicking(m) : put(m, []))} aria-label={`Add ${m.name}`} disabled={!cafe.takeaway}>{m.options?.length ? 'Choose' : 'Add'}</button>
+                {m.sold_out ? <span className="t-soldout">Sold out</span> : <button className="t-add" onClick={() => (m.options?.length ? setPicking(m) : put(m, []))} aria-label={`Add ${m.name}`} disabled={!cafe.takeaway}>{m.options?.length ? 'Choose' : 'Add'}</button>}
               </li>))}</ul>
           </section>
           <aside className="t-side">

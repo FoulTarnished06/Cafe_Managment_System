@@ -11,7 +11,7 @@ from ..billing import bill, open_orders, receipt, take_payment
 from ..models import Cafe, CafeTable, MenuItem, Order, Payment
 from ..realtime import hub
 from ..serialize import cafe_public, item_public, order_out, reservation_out
-from ..services import book, is_open_at, pay_table, place_order
+from ..services import book, is_open_at, pay_table, place_order, sold_out_ids
 
 router = APIRouter(prefix="/api/public", tags=["public"])
 
@@ -33,7 +33,8 @@ def table_by_token(db: Session, token: str) -> CafeTable:
 def menu_for(db: Session, cafe_id: int) -> list[dict]:
     rows = db.scalars(select(MenuItem).where(MenuItem.cafe_id == cafe_id, MenuItem.available.is_(True))
                       .order_by(MenuItem.sort, MenuItem.id))
-    return [item_public(i) for i in rows]
+    gone = sold_out_ids(db, cafe_id)
+    return [{**item_public(i), "sold_out": i.id in gone} for i in rows]
 
 
 def page_payload(db: Session, cafe: Cafe, draft: bool = False) -> dict:

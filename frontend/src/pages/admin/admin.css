@@ -90,3 +90,5 @@
 .style-card .ts-name { font-size: min(24px, 13cqi) }
 .style-card [data-theme='irani'] .ts-name { font-size: 16px }
 .opt-group { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--app-line); border-radius: var(--app-radius); margin-bottom: 8px }
+.po-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px }
+.po { border: 1px solid var(--app-line); border-radius: var(--app-radius); padding: 16px; display: grid; gap: 12px; align-content: start }

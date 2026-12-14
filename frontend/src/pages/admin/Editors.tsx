@@ -152,12 +152,14 @@ const UNITS = { g: 'grams', ml: 'millilitres', pcs: 'pieces' }
 
 function IngredientForm({ g, onDone }: { g?: Ingredient; onDone: () => void }) {
   const [error, setError] = useState('')
+  const sups = useApi<{ id: number; name: string }[]>('/api/admin/suppliers')
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     const body = {
       name: f.get('name'), unit: f.get('unit'), stock: +(f.get('stock') || 0), reorder_level: +(f.get('reorder') || 0),
       cost_per_unit: +(f.get('cost') || 0), shelf_life_days: +(f.get('life') || 1), batch_expires: f.get('expires') || null,
+      supplier_id: f.get('supplier') ? +(f.get('supplier') as string) : null,
     }
     try { await api(g ? `/api/admin/ingredients/${g.id}` : '/api/admin/ingredients', { method: g ? 'PUT' : 'POST', body }); onDone() }
     catch (err) { setError((err as ApiError).message) }
@@ -171,6 +173,7 @@ function IngredientForm({ g, onDone }: { g?: Ingredient; onDone: () => void }) {
       <div className="field"><label htmlFor={p + 'reorder'}>Reorder below</label><input id={p + 'reorder'} name="reorder" type="number" step="any" min={0} defaultValue={g?.reorder_level ?? 0} /></div>
       <div className="field"><label htmlFor={p + 'cost'}>Cost per unit</label><input id={p + 'cost'} name="cost" type="number" step="any" min={0} defaultValue={g?.cost_per_unit ?? 0} /></div>
       <div className="field"><label htmlFor={p + 'life'}>Keeps for (days)</label><input id={p + 'life'} name="life" type="number" min={1} defaultValue={g?.shelf_life_days ?? 7} /></div>
+      <div className="field"><label htmlFor={p + 'sup'}>Supplier</label><select id={p + 'sup'} name="supplier" defaultValue={g?.supplier_id ?? ''}><option value="">None</option>{(sups.data || []).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
       <div className="field"><label htmlFor={p + 'expires'}>Current batch use-by</label><input id={p + 'expires'} name="expires" type="date" defaultValue={g?.batch_expires ?? ''} /></div>
       <div className="row" style={{ alignSelf: 'end' }}><button className="btn primary">{g ? 'Save' : 'Add ingredient'}</button></div>
       {error && <Notice kind="error">{error}</Notice>}

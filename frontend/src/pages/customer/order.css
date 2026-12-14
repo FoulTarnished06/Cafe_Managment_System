@@ -49,3 +49,4 @@
 .t-picker .t-methods label { justify-content: flex-start }
 .t-picker .t-methods label .s-muted { margin-left: auto }
 .t-narrow { max-width: 720px; padding-block: 40px 96px; display: grid; gap: 24px }
+.t-soldout { min-height: 44px; display: inline-flex; align-items: center; padding: 8px 12px; color: var(--muted); font-size: 14px }

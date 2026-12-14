@@ -147,6 +147,7 @@ class Ingredient(Base):
     cost_per_unit: Mapped[float] = mapped_column(Float, default=0)
     shelf_life_days: Mapped[int] = mapped_column(Integer, default=30)
     batch_expires: Mapped[date | None] = mapped_column(Date, nullable=True)
+    supplier_id: Mapped[int | None] = mapped_column(ForeignKey("suppliers.id", ondelete="SET NULL"), nullable=True)
 
 
 class RecipeLine(Base):
@@ -206,6 +207,7 @@ class Order(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
     paid_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    ready_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)  # when the kitchen marked it ready
     lines: Mapped[list["OrderLine"]] = relationship(cascade="all, delete-orphan", back_populates="order")
     table: Mapped[CafeTable | None] = relationship()
 
@@ -252,3 +254,44 @@ class WasteLog(Base):
     cost: Mapped[float] = mapped_column(Float)
     reason: Mapped[str] = mapped_column(String(60), default="expired")
     day: Mapped[date] = mapped_column(Date, index=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
+
+class Supplier(Base):
+    __tablename__ = "suppliers"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    phone: Mapped[str] = mapped_column(String(40), default="")
+    email: Mapped[str] = mapped_column(String(160), default="")
+    notes: Mapped[str] = mapped_column(String(240), default="")
+
+
+class PurchaseOrder(Base):
+    """An order to a supplier. Receiving it adds its quantities to stock."""
+    __tablename__ = "purchase_orders"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    supplier_id: Mapped[int | None] = mapped_column(ForeignKey("suppliers.id", ondelete="SET NULL"), nullable=True)
+    status: Mapped[str] = mapped_column(String(20), default="draft")  # draft, sent, received, cancelled
+    lines: Mapped[list] = mapped_column(JSON, default=list)  # [{"ingredient_id", "name", "unit", "quantity", "cost"}]
+    total: Mapped[float] = mapped_column(Float, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    received_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    supplier: Mapped[Supplier | None] = relationship()
+
+
+class StockCount(Base):
+    """A counted quantity compared with what the system expected. The count replaces the stock figure."""
+    __tablename__ = "stock_counts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    ingredient_id: Mapped[int] = mapped_column(ForeignKey("ingredients.id", ondelete="CASCADE"))
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    expected: Mapped[float] = mapped_column(Float)
+    counted: Mapped[float] = mapped_column(Float)
+    value: Mapped[float] = mapped_column(Float, default=0)  # the difference in money; negative means missing stock
+    counted_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, index=True)
+    ingredient: Mapped[Ingredient] = relationship()
+    user: Mapped[User | None] = relationship()

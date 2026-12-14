@@ -116,6 +116,7 @@ export function ItemText({ m }: { m: MenuItem }) {
       <b>{m.diet && <i className={`diet ${m.diet}`} role="img" aria-label={DIET_LABEL[m.diet]} />}{m.name}</b>
       {m.description && <span>{m.description}</span>}
       {m.allergens?.length > 0 && <span className="s-allergens">Contains {m.allergens.join(', ')}</span>}
+      {m.sold_out && <span className="s-allergens">Sold out today</span>}
     </div>
   )
 }

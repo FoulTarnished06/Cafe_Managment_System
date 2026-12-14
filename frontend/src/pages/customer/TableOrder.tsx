@@ -151,7 +151,7 @@ export default function TableOrder() {
                   {m.photo && <img src={m.photo} alt="" loading="lazy" />}
                   <ItemText m={m} />
                   <em>{money(m.price, c)}</em>
-                  <button className="t-add" onClick={() => add(m)} aria-label={`Add ${m.name}`}>{countOf(m.id) ? `Add (${countOf(m.id)})` : m.options?.length ? 'Choose' : 'Add'}</button>
+                  {m.sold_out ? <span className="t-soldout">Sold out</span> : <button className="t-add" onClick={() => add(m)} aria-label={`Add ${m.name}`}>{countOf(m.id) ? `Add (${countOf(m.id)})` : m.options?.length ? 'Choose' : 'Add'}</button>}
                 </li>
               ))}
             </ul>

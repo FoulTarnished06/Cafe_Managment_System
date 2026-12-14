@@ -41,6 +41,8 @@ def set_status(order_id: int, data: StatusIn, user: User = Depends(any_staff), d
     if not o or o.cafe_id != user.cafe_id:
         raise HTTPException(404, "That order isn't in your cafe.")
     o.status, o.updated_at = data.status, datetime.now()
+    if data.status == "ready" and not o.ready_at:
+        o.ready_at = o.updated_at
     db.commit()
     out = order_out(o)
     hub.publish(user.cafe_id, "order", out)

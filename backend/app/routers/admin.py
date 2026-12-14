@@ -274,6 +274,7 @@ class IngredientIn(BaseModel):
     cost_per_unit: float = Field(ge=0)
     shelf_life_days: int = Field(ge=1, le=3650)
     batch_expires: date | None = None
+    supplier_id: int | None = None
 
 
 @router.get("/ingredients")

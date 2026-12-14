@@ -8,6 +8,7 @@ import { CafePage, StylePage, TablesPage, TeamPage } from './Setup'
 import SetupWizard from './Wizard'
 import TableCards from './TableCards'
 import { ApprovalsPage, PayrollPage } from './Payroll'
+import { SuppliersPage } from './Suppliers'
 import { Bookings } from '../staff/Staff'
 import './admin.css'
 
@@ -18,6 +19,7 @@ export const ADMIN_NAV = [
   { to: '/admin/what-if', label: 'Profit what-if' },
   { to: '/admin/menu', label: 'Menu and recipes' },
   { to: '/admin/stock', label: 'Stock' },
+  { to: '/admin/suppliers', label: 'Suppliers and orders' },
   { to: '/admin/tables', label: 'Tables and codes' },
   { to: '/admin/team', label: 'Staff and shifts' },
   { to: '/admin/approvals', label: 'Approvals' },
@@ -39,6 +41,7 @@ export default function AdminPortal() {
       <Route path="what-if" element={page('Profit what-if', <WhatIfPage />)} />
       <Route path="menu" element={page('Menu and recipes', <MenuPage />)} />
       <Route path="stock" element={page('Stock', <StockPage />)} />
+      <Route path="suppliers" element={page('Suppliers and orders', <SuppliersPage />)} />
       <Route path="setup" element={<SetupWizard />} />
       <Route path="tables" element={page('Tables and codes', <TablesPage />)} />
       <Route path="tables/print" element={<TableCards />} />

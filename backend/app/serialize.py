@@ -55,7 +55,7 @@ def ingredient_out(g: Ingredient) -> dict:
         "reorder_level": g.reorder_level, "cost_per_unit": g.cost_per_unit,
         "shelf_life_days": g.shelf_life_days,
         "batch_expires": g.batch_expires.isoformat() if g.batch_expires else None,
-        "low": g.stock <= g.reorder_level,
+        "low": g.stock <= g.reorder_level, "supplier_id": g.supplier_id,
     }
 
 
@@ -87,6 +87,7 @@ def order_out(o: Order) -> dict:
         "created_at": o.created_at.isoformat(), "updated_at": o.updated_at.isoformat(),
         "kind": o.kind or "table", "customer_name": o.customer_name or "",
         "pickup_at": o.pickup_at.isoformat() if o.pickup_at else None,
+        "ready_at": o.ready_at.isoformat() if o.ready_at else None,
         "discount": round(o.discount or 0, 2), "discount_note": o.discount_note or "", "tax": round(o.tax or 0, 2),
         "amount_paid": round(o.amount_paid or 0, 2), "due": round(max(0, o.total - (o.amount_paid or 0)), 2),
         "lines": [{"id": l.id, "item_id": l.item_id, "name": l.name, "quantity": l.quantity, "unit_price": l.unit_price,

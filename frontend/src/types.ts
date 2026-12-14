@@ -54,6 +54,7 @@ export interface MenuItem {
   diet: Diet
   allergens: string[]
   options: OptionGroup[]
+  sold_out?: boolean
 }
 
 export interface OptionGroup { name: string; required?: boolean; choices: { name: string; price: number }[] }
@@ -84,6 +85,7 @@ export interface Ingredient {
   shelf_life_days: number
   batch_expires: string | null
   low: boolean
+  supplier_id: number | null
 }
 
 export interface OrderLine { id: number; item_id: number | null; name: string; quantity: number; unit_price: number; options: string[]; voided: boolean; void_reason: string }
@@ -102,6 +104,7 @@ export interface Order {
   kind: 'table' | 'takeaway'
   customer_name: string
   pickup_at: string | null
+  ready_at: string | null
   discount: number
   discount_note: string
   tax: number

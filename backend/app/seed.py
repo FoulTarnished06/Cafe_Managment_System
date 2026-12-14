@@ -18,8 +18,8 @@ from sqlalchemy import delete, insert, select, text
 from .db import Base, SessionLocal, engine
 from .library import photo as library_photo
 from .migrate import upgrade
-from .models import (DEFAULT_SECTIONS, Cafe, CafeTable, Ingredient, LeaveRequest, MenuItem, Order, OrderLine, RecipeLine,
-                     Reservation, Shift, SwapRequest, TimeEntry, User, WasteLog)
+from .models import (DEFAULT_SECTIONS, Cafe, CafeTable, Ingredient, LeaveRequest, MenuItem, Order, OrderLine, PurchaseOrder,
+                     Payment, RecipeLine, Reservation, Shift, StockCount, Supplier, SwapRequest, TimeEntry, User, WasteLog)
 from .security import hash_password
 
 HISTORY_DAYS = 120
@@ -60,6 +60,11 @@ DIET = {
     "Egg bhurji pav": ("egg", ["egg", "gluten", "milk"]), "Cinnamon bun": ("veg", ["gluten", "milk"]),
     "Walnut brownie": ("egg", ["gluten", "milk", "egg", "nuts"]), "Butter croissant": ("veg", ["gluten", "milk"]),
 }
+SUPPLIERS = [("Hill Estate Coffee", "080 4000 1100", ["Coffee beans"]),
+             ("Morning Dairy", "020 4000 2200", ["Milk", "Butter", "Paneer", "Eggs"]),
+             ("Corner Bakery Supplies", "022 4000 3300", ["Buns", "Sourdough", "Flour", "Dark chocolate", "Walnuts", "Sugar", "Cinnamon"]),
+             ("Fresh Greens Market", "020 4000 4400", ["Lemons", "Green chutney", "Tea leaves", "Chai spices"])]
+
 # Choices guests make, with extra prices. Historical orders are at the base price.
 SIZE = {"name": "Size", "required": True, "choices": [{"name": "Regular", "price": 0}, {"name": "Large", "price": 40}]}
 MILK = {"name": "Milk", "choices": [{"name": "Oat milk", "price": 40}, {"name": "Almond milk", "price": 50}]}
@@ -158,9 +163,18 @@ def build_cafe(db, spec: dict) -> None:
         db.add(u)
         staff.append(u)
 
+    # Made-up suppliers, each delivering some of the ingredients.
+    suppliers = {}
+    for sname, phone, goods in SUPPLIERS:
+        sup = Supplier(cafe_id=cafe.id, name=sname, phone=phone, email=f"orders@{sname.lower().replace(' ', '')}.example")
+        db.add(sup)
+        for good in goods:
+            suppliers[good] = sup
+    db.flush()
     ingredients = {}
     for name, (unit, cost, life) in INGREDIENTS.items():
-        g = Ingredient(cafe_id=cafe.id, name=name, unit=unit, cost_per_unit=cost, shelf_life_days=life)
+        g = Ingredient(cafe_id=cafe.id, name=name, unit=unit, cost_per_unit=cost, shelf_life_days=life,
+                       supplier_id=suppliers[name].id if name in suppliers else None)
         db.add(g)
         ingredients[name] = g
     db.flush()
@@ -241,6 +255,7 @@ def build_cafe(db, spec: dict) -> None:
                 orders.append({"id": order_id, "cafe_id": cafe.id, "table_id": table.id, "status": status,
                                "total": round(total, 2), "cost": round(cost, 2), "paid": paid,
                                "tax": round(total * 0.05 / 1.05, 2), "amount_paid": round(total, 2) if paid else 0,
+                               "ready_at": at + timedelta(minutes=rng.randint(6, 17)) if status in ("ready", "served") else None,
                                "kind": "table", "discount": 0, "discount_note": "", "customer_name": "", "customer_phone": "",
                                "payment_method": rng.choice(["upi", "upi", "upi", "card", "cash"]) if paid else "",
                                "note": "", "created_at": at, "updated_at": at + timedelta(minutes=12),
@@ -251,6 +266,8 @@ def build_cafe(db, spec: dict) -> None:
         if back > 0:
             for name, base_qty in (("Milk", 600), ("Buns", 3), ("Paneer", 120), ("Flour", 160)):
                 qty = max(0, rng.gauss(base_qty * (0.6 + back / HISTORY_DAYS * 0.5), base_qty * .3))
+                if INGREDIENTS[name][0] == "pcs":
+                    qty = round(qty)  # buns are thrown away whole
                 if qty > 0:
                     unit, cost_u, _ = INGREDIENTS[name]
                     db.add(WasteLog(cafe_id=cafe.id, ingredient_id=ingredients[name].id, name=name,
@@ -330,8 +347,8 @@ def run(reset: bool = False) -> None:
             if existing:
                 for model in (OrderLine,):
                     db.execute(delete(model).where(model.order_id.in_(select(Order.id).where(Order.cafe_id == existing.id))))
-                for model in (SwapRequest, LeaveRequest, TimeEntry, Order, WasteLog, Reservation, Shift, User, CafeTable,
-                              MenuItem, Ingredient):
+                for model in (SwapRequest, LeaveRequest, TimeEntry, Payment, Order, WasteLog, StockCount, PurchaseOrder, Reservation,
+                              Shift, User, CafeTable, MenuItem, Ingredient, Supplier):
                     db.execute(delete(model).where(model.cafe_id == existing.id))
                 db.delete(existing)
                 db.commit()
