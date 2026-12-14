@@ -1,0 +1,160 @@
+"""Database tables. Every row that belongs to a cafe carries its cafe_id, so cafes never see each other's data."""
+from datetime import date, datetime
+
+from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from .db import Base
+
+# Opening hours: one entry per weekday, Monday first.
+DEFAULT_HOURS = [{"open": "", "close": "", "closed": True} for _ in range(7)]
+
+
+class Cafe(Base):
+    __tablename__ = "cafes"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(String(60), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    tagline: Mapped[str] = mapped_column(String(240), default="")
+    about: Mapped[str] = mapped_column(Text, default="")
+    story_title: Mapped[str] = mapped_column(String(120), default="")
+    story_text: Mapped[str] = mapped_column(Text, default="")
+    address: Mapped[str] = mapped_column(String(240), default="")
+    email: Mapped[str] = mapped_column(String(160), default="")
+    phone: Mapped[str] = mapped_column(String(40), default="")
+    currency: Mapped[str] = mapped_column(String(8), default="₹")
+    hours: Mapped[list] = mapped_column(JSON, default=lambda: [dict(d) for d in DEFAULT_HOURS])
+    theme: Mapped[str] = mapped_column(String(40), default="editorial-motion")
+    hero_photos: Mapped[list] = mapped_column(JSON, default=list)
+    story_photos: Mapped[list] = mapped_column(JSON, default=list)
+    photo_credits: Mapped[str] = mapped_column(Text, default="")
+    booking_minutes: Mapped[int] = mapped_column(Integer, default=90)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(160), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(String(20))  # admin, kitchen or floor
+    job_title: Mapped[str] = mapped_column(String(60), default="")
+    hourly_wage: Mapped[float] = mapped_column(Float, default=0)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class Shift(Base):
+    __tablename__ = "shifts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    starts_at: Mapped[datetime] = mapped_column(DateTime)
+    ends_at: Mapped[datetime] = mapped_column(DateTime)
+    user: Mapped[User] = relationship()
+
+
+class MenuItem(Base):
+    __tablename__ = "menu_items"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    description: Mapped[str] = mapped_column(String(240), default="")
+    category: Mapped[str] = mapped_column(String(60), default="")
+    price: Mapped[float] = mapped_column(Float)
+    photo: Mapped[str] = mapped_column(String(300), default="")
+    available: Mapped[bool] = mapped_column(Boolean, default=True)
+    batch_baked: Mapped[bool] = mapped_column(Boolean, default=False)  # made ahead in batches, so prep can be planned
+    sort: Mapped[int] = mapped_column(Integer, default=0)
+    recipe: Mapped[list["RecipeLine"]] = relationship(cascade="all, delete-orphan", back_populates="item")
+
+
+class Ingredient(Base):
+    __tablename__ = "ingredients"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    unit: Mapped[str] = mapped_column(String(20))  # g, ml or pcs
+    stock: Mapped[float] = mapped_column(Float, default=0)
+    reorder_level: Mapped[float] = mapped_column(Float, default=0)
+    cost_per_unit: Mapped[float] = mapped_column(Float, default=0)
+    shelf_life_days: Mapped[int] = mapped_column(Integer, default=30)
+    batch_expires: Mapped[date | None] = mapped_column(Date, nullable=True)
+
+
+class RecipeLine(Base):
+    __tablename__ = "recipe_lines"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    item_id: Mapped[int] = mapped_column(ForeignKey("menu_items.id", ondelete="CASCADE"), index=True)
+    ingredient_id: Mapped[int] = mapped_column(ForeignKey("ingredients.id", ondelete="CASCADE"))
+    quantity: Mapped[float] = mapped_column(Float)
+    item: Mapped[MenuItem] = relationship(back_populates="recipe")
+    ingredient: Mapped[Ingredient] = relationship()
+
+
+class CafeTable(Base):
+    __tablename__ = "cafe_tables"
+    __table_args__ = (UniqueConstraint("cafe_id", "number"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    number: Mapped[int] = mapped_column(Integer)
+    seats: Mapped[int] = mapped_column(Integer, default=2)
+    token: Mapped[str] = mapped_column(String(40), unique=True, index=True)
+
+
+class Reservation(Base):
+    __tablename__ = "reservations"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    table_id: Mapped[int | None] = mapped_column(ForeignKey("cafe_tables.id", ondelete="SET NULL"), nullable=True)
+    name: Mapped[str] = mapped_column(String(120))
+    phone: Mapped[str] = mapped_column(String(40), default="")
+    guests: Mapped[int] = mapped_column(Integer)
+    starts_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    status: Mapped[str] = mapped_column(String(20), default="booked")  # booked, seated, cancelled
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    table: Mapped[CafeTable | None] = relationship()
+
+
+class Order(Base):
+    __tablename__ = "orders"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    table_id: Mapped[int | None] = mapped_column(ForeignKey("cafe_tables.id", ondelete="SET NULL"), nullable=True)
+    status: Mapped[str] = mapped_column(String(20), default="new")  # new, preparing, ready, served
+    total: Mapped[float] = mapped_column(Float, default=0)
+    cost: Mapped[float] = mapped_column(Float, default=0)
+    paid: Mapped[bool] = mapped_column(Boolean, default=False)
+    payment_method: Mapped[str] = mapped_column(String(20), default="")
+    note: Mapped[str] = mapped_column(String(240), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    lines: Mapped[list["OrderLine"]] = relationship(cascade="all, delete-orphan", back_populates="order")
+    table: Mapped[CafeTable | None] = relationship()
+
+
+class OrderLine(Base):
+    __tablename__ = "order_lines"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), index=True)
+    item_id: Mapped[int | None] = mapped_column(ForeignKey("menu_items.id", ondelete="SET NULL"), nullable=True, index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    quantity: Mapped[int] = mapped_column(Integer)
+    unit_price: Mapped[float] = mapped_column(Float)
+    unit_cost: Mapped[float] = mapped_column(Float, default=0)
+    order: Mapped[Order] = relationship(back_populates="lines")
+
+
+class WasteLog(Base):
+    __tablename__ = "waste_logs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    ingredient_id: Mapped[int | None] = mapped_column(ForeignKey("ingredients.id", ondelete="SET NULL"), nullable=True)
+    name: Mapped[str] = mapped_column(String(120))
+    quantity: Mapped[float] = mapped_column(Float)
+    unit: Mapped[str] = mapped_column(String(20))
+    cost: Mapped[float] = mapped_column(Float)
+    reason: Mapped[str] = mapped_column(String(60), default="expired")
+    day: Mapped[date] = mapped_column(Date, index=True)
