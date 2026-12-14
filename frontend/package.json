@@ -1,0 +1,35 @@
+{
+  "name": "dopamine-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/figtree": "^5.1.1",
+    "@fontsource/gilda-display": "^5.1.0",
+    "@fontsource/gloock": "^5.1.0",
+    "@fontsource/hind": "^5.1.0",
+    "@fontsource/jost": "^5.1.1",
+    "@fontsource/league-gothic": "^5.1.0",
+    "@fontsource/libre-caslon-text": "^5.1.0",
+    "@fontsource/martian-mono": "^5.1.0",
+    "@fontsource/rozha-one": "^5.1.0",
+    "@fontsource/vt323": "^5.1.0",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "~5.6.3",
+    "vite": "^5.4.11"
+  }
+}

@@ -1,0 +1,73 @@
+export type ThemeId = 'editorial-motion' | 'editorial' | 'editorial-green' | 'green' | 'homely' | 'irani' | 'terminal'
+
+export interface DayHours { open: string; close: string; closed: boolean }
+
+export interface Cafe {
+  id: number
+  slug: string
+  name: string
+  tagline: string
+  about: string
+  story_title: string
+  story_text: string
+  address: string
+  email: string
+  phone: string
+  currency: string
+  hours: DayHours[]
+  theme: ThemeId
+  hero_photos: string[]
+  story_photos: string[]
+  photo_credits: string
+  booking_minutes: number
+}
+
+export interface MenuItem {
+  id: number
+  name: string
+  description: string
+  category: string
+  price: number
+  photo: string
+  available: boolean
+  sort: number
+}
+
+export interface AdminMenuItem extends MenuItem {
+  batch_baked: boolean
+  cost: number
+  recipe: { ingredient_id: number; name: string; unit: string; quantity: number }[]
+}
+
+export interface Ingredient {
+  id: number
+  name: string
+  unit: 'g' | 'ml' | 'pcs'
+  stock: number
+  reorder_level: number
+  cost_per_unit: number
+  shelf_life_days: number
+  batch_expires: string | null
+  low: boolean
+}
+
+export interface OrderLine { item_id: number | null; name: string; quantity: number; unit_price: number }
+export type OrderStatus = 'new' | 'preparing' | 'ready' | 'served'
+export interface Order {
+  id: number
+  table: number | null
+  status: OrderStatus
+  total: number
+  paid: boolean
+  payment_method: string
+  note: string
+  created_at: string
+  updated_at: string
+  lines: OrderLine[]
+}
+
+export interface Session {
+  token: string
+  user: { id: number; name: string; email: string; role: 'admin' | 'kitchen' | 'floor' }
+  cafe: { id: number; name: string; slug: string; theme: ThemeId }
+}

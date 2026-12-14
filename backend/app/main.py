@@ -1,7 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
-from .db import Base, database_kind, engine
 from . import models  # noqa: F401  (registers the tables)
+from .config import FRONTEND_DIST, UPLOAD_DIR
+from .db import Base, database_kind, engine
 from .routers import admin, auth, insights, public, staff
 
 Base.metadata.create_all(engine)
@@ -14,3 +17,19 @@ for r in (auth, admin, public, staff, insights):
 @app.get("/api/health")
 def health() -> dict:
     return {"ok": True, "database": database_kind()}
+
+
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
+
+# The built frontend. Any path that isn't a file or the API gets index.html, so the app's own routes work on reload.
+if FRONTEND_DIST.exists():
+    app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def frontend(path: str) -> FileResponse:
+        if path.startswith("api/"):
+            raise HTTPException(404, "Not found.")
+        file = (FRONTEND_DIST / path).resolve()
+        if path and file.is_file() and FRONTEND_DIST.resolve() in file.parents:
+            return FileResponse(file)
+        return FileResponse(FRONTEND_DIST / "index.html")
