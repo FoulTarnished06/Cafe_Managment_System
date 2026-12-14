@@ -1,0 +1,200 @@
+/* Customer pages: one structure, styled by the cafe's chosen theme (tokens in themes/tokens.css). */
+.site { background: var(--bg); color: var(--ink); font: 400 17px/1.65 var(--body); min-height: 100vh }
+.site ::selection { background: var(--accent); color: var(--accent-ink) }
+.site .wrap > * { min-width: 0 }
+.s-muted { color: var(--muted) }
+.s-h1 { font: 400 clamp(56px, 7.2vw, 112px)/var(--display-lh) var(--display); text-transform: var(--upper); margin-bottom: 24px; overflow-wrap: anywhere }
+.s-giant { font-size: clamp(80px, 18vw, 300px); white-space: nowrap; overflow: hidden; padding-top: .04em; position: relative; z-index: 2; pointer-events: none }
+.s-giant span { display: block; animation: s-rise 1.1s var(--ease) .1s both }
+@keyframes s-rise { from { transform: translateY(100%) } }
+.s-h2 { font: 400 clamp(48px, 6.4vw, 104px)/var(--display-lh) var(--display); text-transform: var(--upper); margin-bottom: 24px }
+.s-h3 { font: 400 clamp(28px, 2.6vw, 36px)/1.1 var(--display); text-transform: var(--upper); margin-bottom: 16px }
+.s-lede { font-size: 20px; max-width: 40ch }
+.s-link { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
+.s-link:hover { text-decoration-thickness: 2px }
+.s-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 28px; border: 0; text-decoration: none;
+  background: var(--accent); color: var(--accent-ink); font: 600 18px/1 var(--body); border-radius: min(var(--radius), 8px);
+  transition: transform .2s ease-out, filter .2s }
+.s-btn:hover { transform: translateY(-2px); filter: brightness(1.08) }
+.s-btn:active { transform: none }
+.s-btn:disabled { opacity: .6; cursor: default; transform: none }
+.s-act { display: flex; gap: 32px; align-items: center; flex-wrap: wrap }
+
+.s-top-bar { position: relative; z-index: 30 }
+.s-top { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-block: 24px }
+.s-top a { text-decoration: none }
+.s-mark { font: 400 30px/1.1 var(--display); text-transform: var(--upper) }
+.s-top nav { display: flex; gap: 32px }
+.s-top nav a:hover { text-decoration: underline; text-underline-offset: 4px }
+
+.s-frame { overflow: hidden; height: 100% }
+.s-frame img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease) }
+.s-photo:hover .s-frame img { transform: scale(1.03) }
+.s-photo { min-width: 0 }
+
+/* Heroes */
+.hero-stack { position: relative; min-height: calc(100vh - 80px); display: grid; align-content: end; padding: 48px 0; overflow: hidden }
+.s-stack { position: absolute; right: max(24px, calc((100vw - 1200px) / 2)); top: 16px; width: min(34vw, 440px); aspect-ratio: 4 / 5; z-index: 1 }
+.s-paper { position: absolute; inset: 0; background: var(--frame); padding: 12px 12px 16px }
+.s-paper img { width: 100%; height: calc(100% - 4px); object-fit: cover }
+.s-paper:nth-child(1) { transform: translateZ(-120px) translate(-28%, 10%) rotate(-6deg) }
+.s-paper:nth-child(2) { transform: translateZ(-60px) translate(-10%, -4%) rotate(4deg) }
+.s-paper:last-child { transform: rotate(-1.5deg) }
+.s-hero-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: end; position: relative; z-index: 2 }
+.hero-bleed { padding-top: 24px }
+.hero-bleed .s-hero-foot { padding-bottom: 48px }
+.s-bleed { height: min(70vh, 720px) }
+.s-bleed img { width: 100%; height: 100%; object-fit: cover }
+.hero-split { padding-block: 48px 96px }
+.s-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 64px; align-items: center; min-height: calc(100vh - 200px) }
+.s-split .s-lede { margin-bottom: 40px }
+.s-hero-photo .s-frame { aspect-ratio: 4 / 5; max-height: 76vh }
+.hero-wide { padding-block: 32px 48px }
+.s-hero-head { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 48px; align-items: end; margin-bottom: 40px }
+.s-hero-head .s-lede { color: var(--muted); margin-bottom: 24px }
+.s-wide { height: min(56vh, 560px); border-radius: var(--radius); overflow: hidden }
+.s-wide img { width: 100%; height: 100%; object-fit: cover }
+
+/* Sections */
+.s-section { padding-block: 112px; border-top: 1px solid var(--line) }
+.s-wide-text { font-size: 19px; max-width: 44ch }
+.s-order-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 64px; align-items: center }
+.s-steps { display: grid; gap: 16px }
+.s-card { background: var(--surface); border: 1px solid var(--line); padding: 32px; display: grid; grid-template-columns: 72px 1fr; gap: 24px; align-items: start; border-radius: var(--radius) }
+.s-card b { font: 400 64px/.85 var(--display); color: var(--accent) }
+.s-card h3 { font: 400 28px/1.1 var(--display); text-transform: var(--upper); margin-bottom: 8px }
+.s-card p { color: var(--muted) }
+.motion-on .s-order { padding: 0; border: 0 }
+.motion-on .s-card { background: var(--frame); color: #111; border: 0; grid-template-columns: 1fr; align-content: space-between; padding: 40px }
+.motion-on .s-card b { font-size: 120px; color: #111 }
+.motion-on .s-card h3 { font-size: 56px; line-height: .9 }
+.motion-on .s-card p { color: #3b3833; font-size: 18px }
+
+.s-menu-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 80px; align-items: start }
+.s-menu-photo { position: sticky; top: 32px }
+.s-menu-photo .s-frame { aspect-ratio: 4 / 5; position: relative }
+.s-swap img { position: absolute; inset: 0; opacity: 0; transition: opacity .5s var(--ease), transform .6s var(--ease) }
+.s-swap img.on { opacity: 1 }
+.s-menu-group + .s-menu-group { margin-top: 40px }
+.s-menu-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; padding-block: 16px; border-bottom: 1px solid var(--line) }
+.s-item { display: grid; gap: 2px }
+.s-item b { font-size: 20px; font-weight: 600 }
+.s-item span { color: var(--muted); font-size: 15px }
+.s-menu-list em { font: 400 28px/1 var(--display); font-style: normal; font-variant-numeric: tabular-nums }
+
+.s-story-head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: end }
+.s-story-head p { font-size: 19px }
+.s-rail { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-top: 48px }
+.s-rail .s-frame { aspect-ratio: 4 / 5 }
+.motion-on .s-story { padding: 0; border: 0 }
+.motion-on .s-rail { display: flex; margin: 0; padding-left: max(24px, calc((100vw - 1200px) / 2)) }
+.motion-on .s-rail .s-photo { flex: 0 0 min(28vw, 340px) }
+
+.s-visit-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 80px; align-items: start }
+.s-hours { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; margin-top: 24px }
+.s-hours dt { color: var(--muted) }
+.s-contact { margin-top: 24px }
+.s-booking { display: grid; gap: 24px; background: var(--surface); border: 1px solid var(--line); padding: 32px; border-radius: var(--radius) }
+.s-booking .s-h3 { margin: 0 }
+.s-form-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
+.s-form-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.s-field { display: grid; gap: 4px; min-width: 0 }
+.s-field label { font-weight: 600; font-size: 15px }
+.s-field input, .s-field select, .s-field textarea { min-height: 48px; padding: 8px 12px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: min(var(--radius), 8px); width: 100% }
+.s-field input:focus, .s-field select:focus, .s-field textarea:focus { border-color: var(--accent); outline: 0 }
+.s-field select option { background: var(--bg); color: var(--ink) }
+.s-booking .s-btn { justify-self: start }
+.s-error { color: #e0563f }
+.s-sent { font-weight: 600 }
+
+.s-foot { border-top: 1px solid var(--line); padding-block: 32px 48px; font-size: 14px; display: grid; gap: 8px }
+.s-credits { font-size: 13px }
+.s-tiles { display: none }
+
+/* ---------- Editorial family: paper frames ---------- */
+[data-theme^='editorial'] .s-photo { background: var(--frame); padding: 12px 12px 16px }
+[data-theme^='editorial'] .s-frame img { filter: saturate(.85) contrast(1.06) }
+[data-theme^='editorial'] .s-btn, [data-theme='editorial-green'] .s-btn { font: 400 26px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; padding: 16px 32px }
+[data-theme^='editorial'] .s-item b { font-weight: 400; font-style: italic; font-size: 21px }
+[data-theme^='editorial'] .s-card { background: transparent; border: 0; border-top: 1px solid var(--line); padding: 24px 0 }
+[data-theme^='editorial'] .s-booking { background: transparent; border: 0; padding: 0 }
+[data-theme^='editorial'] .s-field input, [data-theme^='editorial'] .s-field select { background: transparent; border: 0; border-bottom: 1px solid var(--muted); padding-inline: 0; border-radius: 0 }
+[data-theme='editorial-motion'] .s-btn:hover, [data-theme='editorial'] .s-btn:hover { filter: none; background: #fff }
+[data-theme='editorial-green'] .s-photo { transform: rotate(1.5deg) }
+[data-theme='editorial-green'] .s-menu-photo { transform: rotate(-1.5deg) }
+[data-theme='editorial-green'] .s-mark, [data-theme='editorial-green'] .s-hours dt { color: var(--brass) }
+[data-theme='editorial-green'] .s-order { background: var(--surface) }
+
+/* ---------- Green coffee house: brass frames ---------- */
+[data-theme='green'] .s-photo { padding: 8px; border: 1px solid var(--brass) }
+[data-theme='green'] .s-hours dt, [data-theme='green'] .s-field label, [data-theme='green'] .s-card b { color: var(--brass) }
+[data-theme='green'] .s-order, [data-theme='green'] .s-story { background: var(--surface) }
+[data-theme='green'] .s-booking { border-color: var(--brass) }
+[data-theme='green'] .s-item b { font: 400 22px/1.3 var(--display) }
+
+/* ---------- Warm and homely: chai frame around a cream sheet ---------- */
+[data-theme='homely'].site { background: var(--chai); padding: 16px }
+[data-theme='homely'] .s-sheet { background: var(--bg); border-radius: 24px; overflow: hidden }
+[data-theme='homely'] .s-frame, [data-theme='homely'] .s-photo { border-radius: 16px }
+[data-theme='homely'] .s-order, [data-theme='homely'] .s-story { background: var(--surface) }
+[data-theme='homely'] .s-section { border: 0 }
+[data-theme='homely'] .s-card { background: var(--bg) }
+[data-theme='homely'] .s-card b { color: #b8560b }
+[data-theme='homely'] .s-menu-list li { border-bottom-style: dotted; border-color: #c9ae86 }
+[data-theme='homely'] .s-btn:hover { filter: none; background: #ffb424 }
+
+/* ---------- Irani cafe: teal walls, signboard, tiles ---------- */
+[data-theme='irani'] .s-top-bar, [data-theme='irani'] .s-hero { background: var(--teal); color: #fff }
+[data-theme='irani'] .s-mark { background: #1a1a1a; color: var(--gold); padding: 8px 20px 4px; border: 3px solid var(--gold); outline: 4px solid #1a1a1a; font-size: 26px }
+[data-theme='irani'] .s-top nav { color: #fff }
+[data-theme='irani'] .s-hero .s-lede { color: #d5ecea }
+[data-theme='irani'] .s-hero-photo { border: 12px solid #1a1a1a; outline: 2px solid var(--gold); outline-offset: -20px }
+[data-theme='irani'] .s-hero-photo .s-frame { aspect-ratio: 4 / 3 }
+[data-theme='irani'] .s-tiles { display: block; height: 48px; background: conic-gradient(#1a1a1a 25%, #fff 0 50%, #1a1a1a 0 75%, #fff 0) 0 0 / 48px 48px }
+[data-theme='irani'] .s-section { border: 0 }
+[data-theme='irani'] .s-order .s-steps { background: #1a1a1a; color: #f5f0dc; padding: 40px; border: 3px solid var(--gold); outline: 6px solid #1a1a1a; gap: 24px }
+[data-theme='irani'] .s-order .s-card { background: transparent; border: 0; padding: 0; grid-template-columns: 40px 1fr; gap: 8px }
+[data-theme='irani'] .s-order .s-card b { color: var(--gold); font-size: 28px }
+[data-theme='irani'] .s-order .s-card h3 { font: 500 19px/1.4 var(--body) }
+[data-theme='irani'] .s-order .s-card p { color: #bdb8a6; font-size: 16px }
+[data-theme='irani'] .s-menu { background: #fff }
+[data-theme='irani'] .s-visit { background: var(--teal-d); color: #fff }
+[data-theme='irani'] .s-visit .s-lede, [data-theme='irani'] .s-visit .s-muted { color: #cfe3e1 }
+[data-theme='irani'] .s-visit .s-hours dt { color: var(--gold) }
+[data-theme='irani'] .s-booking { background: var(--bg); color: var(--ink) }
+[data-theme='irani'] .s-booking .s-field input, [data-theme='irani'] .s-booking .s-field select { background: #fff }
+
+/* ---------- Amber terminal ---------- */
+[data-theme='terminal'].site { font-size: 15px; font-weight: 300 }
+[data-theme='terminal'].site::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 40; background: repeating-linear-gradient(0deg, #0000 0 2px, #00000038 2px 4px) }
+[data-theme='terminal'] .s-h1, [data-theme='terminal'] .s-h2, [data-theme='terminal'] .s-mark { text-shadow: 0 0 12px #ff9d2a66 }
+[data-theme='terminal'] .s-h1::after { content: ''; display: inline-block; width: .42em; height: .72em; background: var(--ink); margin-left: 8px; vertical-align: -.04em }
+[data-theme='terminal'] .s-lede::before { content: '> '; color: var(--muted) }
+[data-theme='terminal'] .s-photo { border: 1px solid var(--line); padding: 8px; background: var(--surface) }
+[data-theme='terminal'] .s-frame img { filter: grayscale(1) sepia(1) saturate(2.4) hue-rotate(-8deg) contrast(1.15) brightness(.9) }
+[data-theme='terminal'] .s-section, [data-theme='terminal'] .s-menu-list li, [data-theme='terminal'] .s-foot { border-style: dashed }
+[data-theme='terminal'] .s-btn { font: 400 28px/1 var(--display) }
+[data-theme='terminal'] .s-item b { font-weight: 400; font-size: 16px }
+[data-theme='terminal'] .s-booking { border-color: var(--ink) }
+
+@media (max-width: 900px) {
+  .s-split, .s-order-grid, .s-menu-grid, .s-story-head, .s-visit-grid, .s-hero-head, .s-hero-foot { grid-template-columns: 1fr; gap: 40px }
+  .s-split { min-height: 0 }
+  .s-stack { position: relative; right: auto; top: auto; width: min(72vw, 360px); margin: 0 0 32px 24px }
+  .hero-stack { align-content: start; min-height: 0 }
+  .s-menu-photo { position: static; max-width: 420px }
+  .motion-on .s-rail .s-photo { flex-basis: 64vw }
+  .motion-on .js-pin .cards { height: 48vh }
+}
+@media (max-width: 640px) {
+  .s-top nav { gap: 16px }
+  .s-top nav a:not(:last-child) { display: none }
+  .s-section { padding-block: 72px }
+  .s-form-row, .s-form-row.two { grid-template-columns: 1fr }
+  .s-booking { padding: 24px }
+  [data-theme='homely'].site { padding: 8px }
+  [data-theme='irani'] .s-order .s-steps { padding: 24px }
+  .motion-on .s-card { padding: 24px }
+  .motion-on .s-card b { font-size: 80px }
+  .motion-on .s-card h3 { font-size: 40px }
+}

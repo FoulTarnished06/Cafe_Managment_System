@@ -3,6 +3,8 @@ import { homeFor, useAuth } from './auth'
 import type { ReactNode } from 'react'
 import Landing from './pages/Landing'
 import { Login, Signup } from './pages/Auth'
+import Site from './pages/customer/Site'
+import './themes/themes'
 
 function NotFound() {
   return (
@@ -27,6 +29,7 @@ export default function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
+      <Route path="/c/:slug" element={<Site />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   )
