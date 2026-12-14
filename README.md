@@ -3,15 +3,33 @@
 Dopamine is software that runs a cafe. Each cafe that signs up gets three things:
 
 - **A customer page** at its own address, with the menu, opening hours and table booking. Every table has a printed code: guests scan it, order and pay from their phone (UPI, card or cash), and follow their order from the kitchen to the table. Dishes carry Indian veg, egg and non-veg marks and their allergens.
-- **A staff portal**: a live kitchen queue, tables and open bills, today's bookings and each person's shifts.
-- **An admin portal**: the day's sales, a forecast of the coming week, waste warnings and reorders, a profit what-if tool, and editors for the menu, recipes, stock, tables, staff, shifts and the cafe's page.
+- **A staff portal**: a live kitchen queue with a new-order sound, tables and open bills (split, discount, move, void), pickup orders, bookings and the waitlist, waste logging and stock counts, closing the day, and each person's own shifts, clocked hours, pay, time off, shift swaps and account.
+- **An admin portal**: the day's sales, a sales report and profit and loss, a forecast of the coming week, waste warnings and reorders, purchase orders to suppliers, payroll and approvals, expenses, guest feedback and the loyalty card, a profit what-if tool, and editors for the menu, recipes, stock, tables, staff, shifts and the cafe's page.
+
+This is version 2. See [CHANGELOG.md](CHANGELOG.md) for what each version added.
 
 ### The customer page
 
-- **Seven styles and five layouts.** The style sets colour, type and photo frames; the layout sets the page's shape: photo first, menu first, magazine, split, or one screen. Any style works with any layout. The chosen style also dresses the staff and admin portals, in a calmer version.
+- **Sixteen styles and five layouts.** The style sets colour, type and photo frames; the layout sets the page's shape: photo first, menu first, magazine, split, or one screen. Any style works with any layout. The chosen style also dresses the staff and admin portals, in a calmer version. The styles: Editorial in motion, Editorial black, Editorial green, Green coffee house, Warm and homely, Irani cafe, Amber terminal, Minimalism, Brutalism & Neobrutalism, Constructivism, Swiss Style, Editorial Style, Hand-Drawn Style, Retro, Flat and Bento Style.
 - **Sections.** The admin picks which sections show (ordering, menu, story, visit and booking) and in what order.
 - **A photo library** of 85 freely licensed photographs (coffee, tea and chai, bakes, plates, rooms, outside, the counter, roasting and baking). Admins pick from it or upload their own. The page credits the photographers of the library photos it shows.
 - **Draft and publish.** Changes to the page wait as a draft, with a live preview at computer and phone sizes, until the admin publishes them.
+
+### Ordering and paying
+
+- **Options on dishes**, such as size, milk or sugar, each with its own extra price.
+- **Pickup orders** from the cafe's page, with a tracking page for the guest.
+- **GST** at the cafe's rate, included in prices or added on top, shown as CGST and SGST on every receipt. Receipts print or save as a PDF.
+- **Split bills**, so each person pays their own share by any method, plus discounts, voids before paying, refunds after, and moving or merging tables.
+- **Indian menu marks**: veg, egg and non-veg, with allergens. Dishes show as sold out when an ingredient runs short.
+
+### For the team
+
+Staff log in with an invite link the admin shares, then clock in and out, see their hours and pay for the week or month, ask for time off, offer shifts to colleagues, and say when they can work. The admin approves timesheets, leave and swaps in one place, and downloads payroll as a CSV. Pay is clocked hours times each person's hourly rate, before deductions.
+
+### For guests
+
+Each booking has its own link to confirm or cancel. When a time is full, guests can join a waitlist, and a cancellation books the first one who fits automatically. After paying, guests can collect a loyalty stamp by phone number and leave a rating and note, which only the admin sees.
 
 ### Getting started
 
@@ -28,11 +46,15 @@ All four are trained on each cafe's own sales; nothing is hard-coded.
 | Waste and reorders | Compares stock, use-by dates and recipes with the forecast: what will spoil before it's used, what won't last three days, and how many of each baked item to make in the morning and afternoon batches. |
 | Profit what-if | Next week's profit if prices, staff per shift or the stock order change. Price sensitivity is estimated from the cafe's own past price changes by regression, with unchanged items as a comparison group. |
 
-When a bill is paid, each dish's recipe is taken out of stock, so the stock list stays current.
+When a bill is paid, each dish's recipe is taken out of stock, so the stock list stays current. Staff log what's thrown away and count the shelves, and the admin turns reorder suggestions into purchase orders. Receiving an order puts it back in stock.
 
 ## Run it
 
 You need **Python 3.11+** and **Node.js 20+**.
+
+### Upgrading from v1
+
+Just start Dopamine as usual. On start it adds the new tables and columns to your existing database and keeps all its data. To get the v2 demo data (dish options, suppliers, clocked hours and payments), rebuild it: `backend/.venv/Scripts/python -m app.seed --reset`, run from the `backend` folder.
 
 ### Windows
 
@@ -92,6 +114,9 @@ backend/
     services.py      bookings, orders, payments and stock rules
     seed.py          demo cafes and their sales history
     library.py       the photo library, its credits, and the starter menus
+    billing.py       option prices, GST, split payments, discounts, voids, refunds and receipts
+    migrate.py       adds new tables and columns to an older database on start
+    routers/         also people (pay and time off), kitchen (stock work), guests, reports
   tests/             end-to-end checks of the main flows
 frontend/
   public/

@@ -1,0 +1,47 @@
+# Changelog
+
+## v2.0
+
+**Look**
+- Nine new styles: Minimalism, Brutalism & Neobrutalism, Constructivism, Swiss Style, Editorial Style, Hand-Drawn Style, Retro, Flat and Bento Style, for sixteen in all. Each comes with a quiet version for the staff and admin screens and its own table cards.
+- The landing page has a second look, Green coffee house, with a switch in the header. Its screenshots are bigger, its spacing tighter, and the photo stack stays clear of the title.
+
+**Staff and pay**
+- Clock in and out, with hours and pay for the week or month on each person's own screen.
+- Time off requests, shift swaps between colleagues, and availability.
+- Invite links, so new staff set their own password.
+- Approvals for timesheets, leave and swaps, and payroll for any period with a CSV download.
+
+**Ordering and bills**
+- Options on dishes with extra prices.
+- Pickup orders from the cafe's page, with a tracking page.
+- GST on every bill, and receipts that print or save as a PDF.
+- Split bills, discounts, voids, refunds, and moving or merging tables.
+
+**Kitchen and stock**
+- A sound for new orders, and how long orders take to be ready.
+- Dishes show as sold out when an ingredient runs short.
+- Waste logging and stock counts from the staff screens.
+- Suppliers, and purchase orders drafted from the reorder suggestions.
+
+**Guests**
+- A link for each booking to confirm or cancel it.
+- A waitlist that books guests in when a table frees up.
+- A loyalty stamp card, and private feedback after paying.
+
+**Reports**
+- Closing the day: takings by cash, UPI and card, against the cash counted.
+- Expenses, and profit and loss.
+- A sales report with best sellers, busiest hours and sales per staff hour, with CSV downloads.
+- A payments list where paid items can be refunded.
+
+**Under the hood**
+- The admin menu is grouped under headings.
+- An existing v1 database is upgraded automatically on start, keeping its data.
+
+## v1.0
+
+- Three portals: the customer page with table ordering and booking, the staff portal and the admin portal.
+- Seven styles and five page layouts, a photo library of 85 photographs, draft and publish, and setup steps after sign-up.
+- Add-on suggestions, an hourly demand forecast, waste warnings and reorders, and a profit what-if, all learned from each cafe's own sales.
+- Demo cafes with four months of generated sales, one-command install and start, and `start.bat`.
