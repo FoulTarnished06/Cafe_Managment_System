@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { homeFor, useAuth } from './auth'
 import type { ReactNode } from 'react'
+import Landing from './pages/Landing'
+import { Login, Signup } from './pages/Auth'
 
 function NotFound() {
   return (
@@ -22,6 +24,9 @@ export function RequireRole({ roles, children }: { roles: string[]; children: Re
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<Landing />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   )

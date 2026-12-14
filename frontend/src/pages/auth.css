@@ -1,0 +1,13 @@
+.a-main { padding-block: 144px 96px }
+.a-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: 80px; align-items: start; margin-top: 24px }
+.a-form { display: grid; gap: 24px; max-width: 480px }
+.a-field { display: grid; gap: 4px }
+.a-field label { font-weight: 700 }
+.a-field input { min-height: 48px; background: transparent; border: 0; border-bottom: 1px solid var(--muted); color: var(--ink); padding: 8px 0; border-radius: 0 }
+.a-field input:focus { border-color: var(--ink); outline: 0 }
+.a-hint { font-size: 14px; color: var(--muted) }
+.a-error { color: #ffb4a0 }
+.a-form .btn-main { justify-self: start }
+.a-form .btn-main:disabled { opacity: .6; cursor: default; transform: none }
+.a-aside { font-size: 18px; padding-top: 24px; border-top: 1px solid var(--line) }
+@media (max-width: 900px) { .a-body { grid-template-columns: 1fr; gap: 48px } }
