@@ -98,7 +98,6 @@
 .s-wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(140px, 16vw, 240px); gap: 12px }
 .s-wall .s-photo, .s-wall .s-frame { height: 100% }
 .s-wall .s-photo:first-child { grid-column: span 2; grid-row: span 2 }
-.s-wall .s-photo:nth-child(4) { grid-row: span 2 }
 
 /* Booking first: the form at the top */
 .hero-booking { padding-block: 32px 72px }

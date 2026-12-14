@@ -93,6 +93,96 @@ WEEKDAY = [.82, .8, .86, .9, 1.05, 1.32, 1.22]
 RAISED = {"Cappuccino", "Cold brew", "Walnut brownie"}  # 10% dearer from 60 days ago
 ELASTICITY = -1.2
 
+STAFF = [("Priya", "floor", "Barista", 140), ("Arjun", "kitchen", "Cook", 150), ("Sana", "kitchen", "Baker", 145),
+         ("Rohan", "floor", "Server", 120), ("Nisha", "floor", "Server", 120)]
+
+# Everything about a cafe's menu and team that the generator needs. Each demo cafe uses a kit.
+COFFEE_BAR = {
+    "ingredients": INGREDIENTS, "menu": MENU, "diet": DIET, "suppliers": SUPPLIERS, "options": ITEM_OPTIONS,
+    "photos": ITEM_PHOTOS, "pairs": PAIRS, "daypart": DAYPART, "raised": RAISED, "staff": STAFF, "hourly": HOURLY,
+    # (ingredient, typical daily amount, reason) thrown away each day
+    "waste": [("Milk", 600, "expired"), ("Buns", 3, "expired"), ("Paneer", 120, "expired"), ("Flour", 160, "unsold bake")],
+    # ingredient: (days until its batch expires or None, days of stock on hand) to make the waste page interesting
+    "tight": {"Milk": (None, 1.4), "Paneer": (1, 1.9), "Buns": (2, 2.6)},
+    "reward": "A free masala chai",
+}
+
+# ---------- Mayuri: a South Indian tiffin and Bombay snacks cafe ----------
+
+MAYURI_INGREDIENTS = {
+    "Filter coffee powder": ("g", 0.9, 90), "Milk": ("ml", 0.06, 5), "Sugar": ("g", 0.05, 365), "Tea leaves": ("g", 0.8, 180),
+    "Chai spices": ("g", 2.0, 120), "Dosa batter": ("g", 0.08, 2), "Idli batter": ("g", 0.07, 2), "Urad dal batter": ("g", 0.1, 2),
+    "Potato masala": ("g", 0.12, 1), "Sambar": ("ml", 0.05, 1), "Coconut chutney": ("g", 0.15, 1), "Poha flakes": ("g", 0.07, 120),
+    "Peanuts": ("g", 0.16, 120), "Pav buns": ("pcs", 5, 3), "Butter": ("g", 0.55, 30), "Ghee": ("g", 0.7, 120),
+    "Besan": ("g", 0.09, 180), "Cooking oil": ("ml", 0.15, 180), "Ice cream": ("g", 0.3, 60), "Flour": ("g", 0.05, 180),
+    "Cocoa": ("g", 1.0, 365), "Bananas": ("pcs", 6, 5), "Walnuts": ("g", 1.4, 90), "Eggs": ("pcs", 7, 14),
+}
+# name, category, price, description, recipe, photo (a library photo id, or none), batch made
+MAYURI_MENU = [
+    ("Filter coffee", "Coffee and chai", 60, "Strong decoction and frothed milk, served in a steel tumbler",
+     {"Filter coffee powder": 12, "Milk": 110, "Sugar": 10}, "coffee-18", False),
+    ("Masala chai", "Coffee and chai", 50, "Ginger, cardamom and a little pepper", {"Tea leaves": 5, "Milk": 110, "Sugar": 10, "Chai spices": 2}, "tea-09", False),
+    ("Kulhad chai", "Coffee and chai", 70, "Slow-boiled chai in a clay cup", {"Tea leaves": 6, "Milk": 130, "Sugar": 12, "Chai spices": 2}, "tea-03", False),
+    ("Cold coffee", "Coffee and chai", 140, "Filter coffee shaken with milk, a scoop of ice cream on top",
+     {"Filter coffee powder": 14, "Milk": 200, "Sugar": 15, "Ice cream": 40}, "coffee-08", False),
+    ("Idli sambar", "Tiffin", 80, "Three soft idlis, sambar and coconut chutney", {"Idli batter": 180, "Sambar": 150, "Coconut chutney": 40}, "plates-18", False),
+    ("Medu vada", "Tiffin", 70, "Two crisp lentil vadas, sambar and chutney",
+     {"Urad dal batter": 120, "Cooking oil": 25, "Sambar": 120, "Coconut chutney": 30}, "plates-19", False),
+    ("Plain dosa", "Tiffin", 100, "Thin and crisp, with sambar and chutney",
+     {"Dosa batter": 160, "Ghee": 8, "Sambar": 150, "Coconut chutney": 40}, "plates-05", False),
+    ("Masala dosa", "Tiffin", 130, "Potato masala inside, sambar and chutney on the side",
+     {"Dosa batter": 170, "Potato masala": 120, "Ghee": 10, "Sambar": 150, "Coconut chutney": 40}, "plates-06", False),
+    ("Ghee roast dosa", "Tiffin", 160, "Roasted in ghee until golden, rolled long",
+     {"Dosa batter": 180, "Ghee": 25, "Sambar": 150, "Coconut chutney": 40}, "plates-07", False),
+    ("Poha", "Bombay snacks", 70, "Flattened rice, peanuts, curry leaves and lemon",
+     {"Poha flakes": 90, "Peanuts": 15, "Cooking oil": 10}, "plates-04", False),
+    ("Vada pav", "Bombay snacks", 40, "Potato vada in a soft pav, garlic and green chutney",
+     {"Pav buns": 1, "Potato masala": 90, "Besan": 30, "Cooking oil": 20}, "plates-02", False),
+    ("Bun maska", "Bombay snacks", 50, "Soft bun, salted butter", {"Pav buns": 1, "Butter": 20}, "bakes-15", False),
+    ("Banana walnut cake", "Bakes", 90, "Baked every morning",
+     {"Flour": 50, "Bananas": 0.5, "Walnuts": 12, "Sugar": 20, "Butter": 20, "Eggs": 0.5}, "bakes-06", True),
+    ("Chocolate cake", "Bakes", 120, "Dark and moist, baked twice a day",
+     {"Flour": 50, "Cocoa": 15, "Sugar": 30, "Butter": 30, "Eggs": 0.5, "Milk": 40}, "bakes-04", True),
+]
+MAYURI_DIET = {
+    "Filter coffee": ("veg", ["milk"]), "Masala chai": ("veg", ["milk"]), "Kulhad chai": ("veg", ["milk"]),
+    "Cold coffee": ("veg", ["milk"]), "Idli sambar": ("veg", []), "Medu vada": ("veg", []), "Plain dosa": ("veg", ["milk"]),
+    "Masala dosa": ("veg", ["milk", "mustard"]), "Ghee roast dosa": ("veg", ["milk"]), "Poha": ("veg", ["peanuts"]),
+    "Vada pav": ("veg", ["gluten"]), "Bun maska": ("veg", ["gluten", "milk"]),
+    "Banana walnut cake": ("egg", ["gluten", "milk", "egg", "nuts"]), "Chocolate cake": ("egg", ["gluten", "milk", "egg"]),
+}
+MAYURI = {
+    "ingredients": MAYURI_INGREDIENTS, "menu": MAYURI_MENU, "diet": MAYURI_DIET, "photos": {},
+    "suppliers": [("Hillside Coffee Curers", "080 4100 1100", ["Filter coffee powder", "Tea leaves", "Chai spices"]),
+                  ("Basavanagudi Dairy", "080 4100 2200", ["Milk", "Butter", "Ghee", "Ice cream", "Eggs"]),
+                  ("Sri Lakshmi Provisions", "080 4100 3300", ["Poha flakes", "Peanuts", "Besan", "Cooking oil", "Flour", "Cocoa", "Sugar", "Walnuts"]),
+                  ("Gandhi Bazaar Greens", "080 4100 4400", ["Bananas"]),
+                  ("Fourth Block Bakehouse", "080 4100 5500", ["Pav buns"])],
+    "options": {"Filter coffee": [SUGAR], "Masala chai": [SUGAR], "Kulhad chai": [SUGAR],
+                "Cold coffee": [{"name": "Topping", "choices": [{"name": "Extra ice cream", "price": 30}]}],
+                "Masala dosa": [{"name": "Extra", "choices": [{"name": "Butter", "price": 20}, {"name": "Cheese", "price": 40}]}],
+                "Vada pav": [{"name": "Spice", "required": True, "choices": [{"name": "Mild", "price": 0}, {"name": "Spicy", "price": 0}]}]},
+    "pairs": {"Masala dosa": [("Filter coffee", .55)], "Plain dosa": [("Filter coffee", .45)], "Ghee roast dosa": [("Filter coffee", .4)],
+              "Idli sambar": [("Medu vada", .45), ("Filter coffee", .4)], "Medu vada": [("Filter coffee", .35)],
+              "Vada pav": [("Masala chai", .5)], "Poha": [("Masala chai", .45)], "Bun maska": [("Kulhad chai", .5)],
+              "Chocolate cake": [("Cold coffee", .35)]},
+    "daypart": {
+        "morning": {"Idli sambar": 5, "Filter coffee": 5, "Masala dosa": 4, "Poha": 3, "Medu vada": 2, "Plain dosa": 2, "Masala chai": 2},
+        "midday": {"Masala dosa": 4, "Ghee roast dosa": 3, "Cold coffee": 3, "Vada pav": 3, "Filter coffee": 2, "Plain dosa": 2},
+        "evening": {"Vada pav": 4, "Masala chai": 4, "Kulhad chai": 3, "Bun maska": 3, "Filter coffee": 3, "Chocolate cake": 2,
+                    "Banana walnut cake": 1.5, "Cold coffee": 1.5},
+    },
+    "raised": {"Masala dosa", "Cold coffee", "Chocolate cake"},
+    "staff": [("Lakshmi", "floor", "Floor manager", 170), ("Ravi", "kitchen", "Dosa master", 165), ("Meena", "kitchen", "Cook", 150),
+              ("Suresh", "floor", "Server", 120), ("Divya", "floor", "Coffee and chai", 130), ("Kiran", "floor", "Server", 120)],
+    # a tiffin place: busiest at breakfast, again in the evening
+    "hourly": {7: .75, 8: 1.0, 9: 1.0, 10: .8, 11: .5, 12: .65, 13: .8, 14: .5, 15: .4, 16: .6, 17: .85, 18: .95, 19: .8, 20: .6, 21: .4, 22: .2},
+    "waste": [("Milk", 500, "expired"), ("Dosa batter", 700, "expired"), ("Idli batter", 450, "expired"), ("Pav buns", 4, "expired"),
+              ("Sambar", 900, "expired")],
+    "tight": {"Milk": (None, 1.4), "Dosa batter": (1, 1.6), "Pav buns": (2, 2.4)},
+    "reward": "A free filter coffee",
+}
+
 DEMO_CAFES = [
     {"slug": "kettle-theory", "name": "Kettle Theory", "theme": "editorial-motion", "base": 150, "seed": 11,
      "tagline": "A late-night coffee and chai bar. Order from your phone at the table.",
@@ -121,14 +211,24 @@ DEMO_CAFES = [
      "hero": ["/demo/espresso-shots.jpg", "counter-03", "coffee-11"],
      "story": ["/demo/beans-cooling.jpg", "/demo/espresso-portafilter.webp", "counter-04", "/demo/roaster-trier.webp"],
      "owner": ("Kabir Rao", "owner@nightshift.example")},
+    {"slug": "mayuri", "name": "Mayuri", "theme": "retro", "base": 170, "seed": 53, "kit": MAYURI,
+     "tagline": "South Indian tiffin, filter coffee and Bombay snacks, from seven in the morning.",
+     "address": "4th Block, Jayanagar, Bengaluru", "open": "07:00", "close": "22:30",
+     "story_title": "Batter ground every morning", "layout": "gallery",
+     "story_text": ("The dosa and idli batter is ground at five every morning and left to rise until seven. "
+                    "Whatever isn't used by closing goes, so the next day starts fresh.\n\n"
+                    "The coffee is a chicory blend from the hills near Chikmagalur, brewed in brass filters and "
+                    "poured high so it froths.\n\n"
+                    "In the evening the counter turns to Bombay snacks: vada pav, poha and bun maska with kulhad chai."),
+     "hero": ["plates-06", "tea-03", "plates-18"],
+     "story": ["plates-04", "coffee-18", "plates-07", "plates-19", "bakes-15", "rooms-03"],
+     "owner": ("Mayuri Kulkarni", "owner@mayuri.example")},
 ]
 
-STAFF = [("Priya", "floor", "Barista", 140), ("Arjun", "kitchen", "Cook", 150), ("Sana", "kitchen", "Baker", 145),
-         ("Rohan", "floor", "Server", 120), ("Nisha", "floor", "Server", 120)]
 
 
-def _hours(close: str) -> list[dict]:
-    return [{"open": "08:00" if d < 5 else "09:00", "close": close, "closed": False} for d in range(7)]
+def _hours(close: str, opens: str | None = None) -> list[dict]:
+    return [{"open": opens or ("08:00" if d < 5 else "09:00"), "close": close, "closed": False} for d in range(7)]
 
 
 def _daypart(hour: int) -> str:
@@ -143,12 +243,16 @@ def _pick(rng: random.Random, weights: dict[str, float]) -> str:
 def build_cafe(db, spec: dict) -> None:
     rng = random.Random(spec["seed"])
     today = date.today()
+    kit = spec.get("kit", COFFEE_BAR)
+    INGREDIENTS, MENU, DIET, SUPPLIERS = kit["ingredients"], kit["menu"], kit["diet"], kit["suppliers"]
+    ITEM_OPTIONS, ITEM_PHOTOS, PAIRS, DAYPART, RAISED = kit["options"], kit["photos"], kit["pairs"], kit["daypart"], kit["raised"]
+    STAFF, HOURLY = kit["staff"], kit["hourly"]
     resolve = lambda refs: [r if r.startswith("/") else library_photo(r) for r in refs]  # noqa: E731
     cafe = Cafe(slug=spec["slug"], name=spec["name"], theme=spec["theme"], tagline=spec["tagline"],
                 address=spec["address"], email=f"hello@{spec['slug'].replace('-', '')}.example",
-                hours=_hours(spec["close"]), story_title=spec["story_title"], story_text=spec["story_text"],
+                hours=_hours(spec["close"], spec.get("open")), story_title=spec["story_title"], story_text=spec["story_text"],
                 hero_photos=resolve(spec["hero"]), story_photos=resolve(spec["story"]), layout=spec["layout"],
-                sections=list(DEFAULT_SECTIONS), setup_done=True, loyalty_stamps=6, loyalty_reward="A free masala chai",
+                sections=list(DEFAULT_SECTIONS), setup_done=True, loyalty_stamps=6, loyalty_reward=kit["reward"],
                 about="Every table has a code. Scan it, order from your phone, and the kitchen sees it straight away.")
     db.add(cafe)
     db.flush()
@@ -183,7 +287,8 @@ def build_cafe(db, spec: dict) -> None:
     for n, (name, cat, price, desc, recipe, photo, baked) in enumerate(MENU):
         diet, allergens = DIET[name]
         item = MenuItem(cafe_id=cafe.id, name=name, category=cat, price=price, description=desc,
-                        photo=photo or library_photo(ITEM_PHOTOS.get(name, "")), batch_baked=baked, sort=n,
+                        photo=(photo if photo.startswith("/") else library_photo(photo)) if photo else library_photo(ITEM_PHOTOS.get(name, "")),
+                        batch_baked=baked, sort=n,
                         diet=diet, allergens=allergens, options=ITEM_OPTIONS.get(name, []))
         for ing, qty in recipe.items():
             item.recipe.append(RecipeLine(ingredient=ingredients[ing], quantity=qty))
@@ -208,7 +313,7 @@ def build_cafe(db, spec: dict) -> None:
         trend = 1 + (HISTORY_DAYS - back) * 0.0012
         season = 1 + 0.05 * math.sin((day.timetuple().tm_yday / 365) * 2 * math.pi)
         raised = back < 60
-        first_hour = 8 if day.weekday() < 5 else 9
+        first_hour = int(spec["open"][:2]) if spec.get("open") else (8 if day.weekday() < 5 else 9)
         for hour in range(first_hour, max(close_hour, 23)):
             shape = HOURLY.get(hour, .3 if hour < 24 else .2)
             mean = spec["base"] / 11 * shape * WEEKDAY[day.weekday()] * trend * season
@@ -264,7 +369,7 @@ def build_cafe(db, spec: dict) -> None:
 
         # Some waste every day: milk and buns past their date, a bake left at closing.
         if back > 0:
-            for name, base_qty in (("Milk", 600), ("Buns", 3), ("Paneer", 120), ("Flour", 160)):
+            for name, base_qty, reason in kit["waste"]:
                 qty = max(0, rng.gauss(base_qty * (0.6 + back / HISTORY_DAYS * 0.5), base_qty * .3))
                 if INGREDIENTS[name][0] == "pcs":
                     qty = round(qty)  # buns are thrown away whole
@@ -272,7 +377,7 @@ def build_cafe(db, spec: dict) -> None:
                     unit, cost_u, _ = INGREDIENTS[name]
                     db.add(WasteLog(cafe_id=cafe.id, ingredient_id=ingredients[name].id, name=name,
                                     quantity=round(qty, 1), unit=unit, cost=round(qty * cost_u, 2),
-                                    reason="expired" if name != "Flour" else "unsold bake", day=day))
+                                    reason=reason, day=day))
 
     for chunk in range(0, len(orders), 5000):
         db.execute(insert(Order), orders[chunk:chunk + 5000])
@@ -306,12 +411,12 @@ def build_cafe(db, spec: dict) -> None:
         per_day = use[name] / 7
         g.stock = round(per_day * rng.uniform(2.5, 5.5), 1)
         g.reorder_level = round(per_day * 2, 1)
-        g.batch_expires = today + timedelta(days=min(g.shelf_life_days, rng.randint(2, g.shelf_life_days)))
-    ingredients["Milk"].stock = round(use["Milk"] / 7 * 1.4, 1)
-    ingredients["Paneer"].batch_expires = today + timedelta(days=1)
-    ingredients["Paneer"].stock = round(use["Paneer"] / 7 * 1.9, 1)
-    ingredients["Buns"].batch_expires = today + timedelta(days=2)
-    ingredients["Buns"].stock = round(use["Buns"] / 7 * 2.6, 1)
+        life = g.shelf_life_days  # things that keep a day or two (batter, sambar) are made fresh
+        g.batch_expires = today + timedelta(days=min(life, rng.randint(2, life)) if life >= 2 else life)
+    for name, (expires_in, days_on_hand) in kit["tight"].items():
+        ingredients[name].stock = round(use[name] / 7 * days_on_hand, 1)
+        if expires_in is not None:
+            ingredients[name].batch_expires = today + timedelta(days=expires_in)
 
     # Shifts for the last four weeks and the next two, and the clocked hours for the ones already worked:
     # people clock in a few minutes either side of the shift. All but the last three days are approved.

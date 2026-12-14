@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.2
+
+- A fourth demo cafe, Mayuri: South Indian tiffin, filter coffee and Bombay snacks in Jayanagar, Bengaluru, with its own menu of 14 dishes and photos, its own staff and suppliers, a breakfast-heavy day, and four months of sales.
+- Demo cafes can each have their own menu, ingredients, staff, suppliers and opening time.
+- Three photos added to the library: idli with sambar, medu vada, and filter coffee in steel tumblers.
+- The gallery wall layout shows five photos, one large and four small, so the block is a full rectangle.
+
 ## v2.1
 
 - Four more page layouts: Gallery wall, Booking first, Story first and Broadsheet, for nine in all.

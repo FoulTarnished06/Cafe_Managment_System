@@ -141,7 +141,7 @@ function ShortTop({ cafe, plain = false }: { cafe: Cafe; plain?: boolean }) {
 
 /** Gallery wall: the name, then a mosaic of the cafe's own photos before anything else. */
 function GalleryTop({ cafe }: { cafe: Cafe }) {
-  const photos = [...cafe.hero_photos, ...cafe.story_photos].slice(0, 7)
+  const photos = [...cafe.hero_photos, ...cafe.story_photos].slice(0, 5)  // one large and four small make a full rectangle
   return (
     <div className="s-hero hero-gallery">
       <div className="wrap">

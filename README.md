@@ -82,15 +82,16 @@ This uses PostgreSQL if `initdb` and `pg_ctl` are installed (`brew install postg
 
 ## Demo cafes
 
-Setup adds three cafes, each with four months of generated sales so the forecasts have something to learn from.
+Setup adds four cafes, each with four months of generated sales so the forecasts have something to learn from.
 
 | Cafe | Style | Layout | Customer page | Owner login |
 |---|---|---|---|---|
 | Kettle Theory | Editorial in motion | Photo first | `/c/kettle-theory` | owner@kettletheory.example |
 | The Marble Table | Irani cafe | Menu first | `/c/marble-table` | owner@marbletable.example |
 | Night Shift Coffee | Amber terminal | Magazine | `/c/night-shift` | owner@nightshift.example |
+| Mayuri | Retro | Gallery wall | `/c/mayuri` | owner@mayuri.example |
 
-The password for every demo account is `dopamine123`. Each cafe also has kitchen and floor staff, such as `arjun@kettletheory.example` (kitchen) and `priya@kettletheory.example` (floor). To try ordering from a table, open **Tables and codes** in the admin portal and follow a table's link.
+The password for every demo account is `dopamine123`. Each cafe also has kitchen and floor staff, such as `arjun@kettletheory.example` (kitchen) and `priya@kettletheory.example` (floor). Mayuri, a South Indian tiffin and Bombay snacks cafe, has its own menu of 14 dishes and its own team: `ravi@mayuri.example` and `meena@mayuri.example` in the kitchen, and `lakshmi@`, `divya@`, `suresh@` and `kiran@mayuri.example` on the floor. To try ordering from a table, open **Tables and codes** in the admin portal and follow a table's link.
 
 To build the demo data again from scratch: `backend/.venv/Scripts/python -m app.seed --reset` (on macOS and Linux, `backend/.venv/bin/python`), run from the `backend` folder.
 
