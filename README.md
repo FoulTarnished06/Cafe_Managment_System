@@ -36,12 +36,18 @@ You need **Python 3.11+** and **Node.js 20+**.
 
 ### Windows
 
+Double-click **`start.bat`**. The first time, it installs everything Dopamine needs, which takes a few minutes; after that it starts straight away. It opens http://localhost:8000 in your browser. Keep its window open while you use Dopamine, and press Ctrl+C in it to stop.
+
+To install again from scratch, double-click **`setup.bat`**.
+
+What they run, if you prefer a terminal:
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File setup.ps1
 powershell -ExecutionPolicy Bypass -File start.ps1
 ```
 
-`setup.ps1` installs everything once: the Python packages, a portable PostgreSQL inside the project folder (no admin rights needed), the demo data and the built frontend. Add `-SQLite` to skip PostgreSQL. `start.ps1` starts the database and the app and opens http://localhost:8000.
+`setup.ps1` installs everything once: the Python packages, a portable PostgreSQL inside the project folder (no admin rights needed), the demo data and the built frontend. Add `-SQLite` to skip PostgreSQL. `start.ps1` starts the database and the app; add `-Port 8080` to use another port or `-NoBrowser` to not open the browser. The .bat files accept the same options.
 
 ### macOS and Linux
 
