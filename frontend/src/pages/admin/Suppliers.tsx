@@ -40,8 +40,9 @@ export function SuppliersPage() {
   }
   async function addSupplier(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
-    try { await api('/api/admin/suppliers', { body: { name: f.get('name'), phone: f.get('phone'), email: f.get('email') } }); e.currentTarget.reset(); sups.reload() }
+    const form = e.currentTarget  // the event lets go of the form once the request is awaited
+    const f = new FormData(form)
+    try { await api('/api/admin/suppliers', { body: { name: f.get('name'), phone: f.get('phone'), email: f.get('email') } }); form.reset(); sups.reload() }
     catch (err) { fail(err) }
   }
 

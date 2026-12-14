@@ -94,8 +94,9 @@ export function TimeOff() {
 
   async function ask(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
-    try { await api('/api/staff/leave', { body: { start: f.get('start'), end: f.get('end'), reason: f.get('reason') } }); e.currentTarget.reset(); setError(''); leave.reload() }
+    const form = e.currentTarget  // the event lets go of the form once the request is awaited
+    const f = new FormData(form)
+    try { await api('/api/staff/leave', { body: { start: f.get('start'), end: f.get('end'), reason: f.get('reason') } }); form.reset(); setError(''); leave.reload() }
     catch (err) { setError((err as ApiError).message) }
   }
   const run = async (fn: () => Promise<unknown>) => { try { await fn(); setError(''); swaps.reload(); leave.reload() } catch (err) { setError((err as ApiError).message) } }
@@ -174,8 +175,9 @@ export function MyAccount() {
   }
   async function savePassword(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
-    try { await api('/api/staff/me/password', { body: { current: f.get('current'), new: f.get('new') } }); e.currentTarget.reset(); done('Your password is changed.') } catch (err) { fail(err) }
+    const form = e.currentTarget  // the event lets go of the form once the request is awaited
+    const f = new FormData(form)
+    try { await api('/api/staff/me/password', { body: { current: f.get('current'), new: f.get('new') } }); form.reset(); done('Your password is changed.') } catch (err) { fail(err) }
   }
   async function saveDays() {
     try { setData(await api<Me>('/api/staff/me/availability', { method: 'PUT', body: avail })); setDays(null); done('Your availability is saved. Your manager sees it when planning shifts.') } catch (err) { fail(err) }

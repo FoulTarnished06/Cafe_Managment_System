@@ -21,11 +21,12 @@ export function StockWork() {
 
   async function logWaste(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
+    const form = e.currentTarget  // the event lets go of the form once the request is awaited
+    const f = new FormData(form)
     try {
       const r = await api<{ name: string; quantity: number; unit: string; cost: number }>('/api/staff/waste', { body: { ingredient_id: +(f.get('ing') || 0), quantity: +(f.get('qty') || 0), reason: f.get('reason') } })
       setMsg({ kind: 'ok', text: `Logged ${fmtQty(r.quantity, r.unit)} of ${r.name}, worth ${money(r.cost)}. It's off the stock list.` })
-      e.currentTarget.reset(); waste.reload(); ings.reload()
+      form.reset(); waste.reload(); ings.reload()
     } catch (err) { setMsg({ kind: 'error', text: (err as ApiError).message }) }
   }
 

@@ -137,8 +137,9 @@ export function ExpensesPage() {
   const [error, setError] = useState('')
   async function add(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
-    try { await api('/api/admin/expenses', { body: { day: f.get('day'), category: f.get('cat'), amount: +(f.get('amount') || 0), note: f.get('note') } }); e.currentTarget.reset(); setError(''); ex.reload() }
+    const form = e.currentTarget  // the event lets go of the form once the request is awaited
+    const f = new FormData(form)
+    try { await api('/api/admin/expenses', { body: { day: f.get('day'), category: f.get('cat'), amount: +(f.get('amount') || 0), note: f.get('note') } }); form.reset(); setError(''); ex.reload() }
     catch (err) { setError((err as ApiError).message) }
   }
   return (
