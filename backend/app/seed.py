@@ -19,7 +19,7 @@ from .db import Base, SessionLocal, engine
 from .library import photo as library_photo
 from .migrate import upgrade
 from .models import (DEFAULT_SECTIONS, Cafe, CafeTable, Ingredient, LeaveRequest, MenuItem, Order, OrderLine, PurchaseOrder,
-                     Payment, RecipeLine, Reservation, Shift, StockCount, Supplier, SwapRequest, TimeEntry, User, WasteLog)
+                     Payment, RecipeLine, Reservation, Shift, StockCount, Supplier, SwapRequest, TimeEntry, User, WasteLog, Expense, CloseOut)
 from .security import hash_password
 
 HISTORY_DAYS = 120
@@ -276,6 +276,28 @@ def build_cafe(db, spec: dict) -> None:
 
     for chunk in range(0, len(orders), 5000):
         db.execute(insert(Order), orders[chunk:chunk + 5000])
+    # A payment record for each paid order in the last week, so the day close-out and payments list have figures.
+    week_ago = datetime.combine(today - timedelta(days=7), time.min)
+    pays, counter = [], {}
+    for o in orders:
+        if o["paid"] and o["paid_at"] and o["paid_at"] >= week_ago:
+            key = o["paid_at"].date()
+            counter[key] = counter.get(key, 0) + 1
+            pays.append({"cafe_id": cafe.id, "table_id": o["table_id"], "order_ids": [o["id"]], "amount": o["total"], "tax": o["tax"],
+                         "method": o["payment_method"], "note": "", "receipt_no": f"{key:%y%m%d}-{counter[key]:03d}",
+                         "receipt_token": secrets.token_urlsafe(16), "created_at": o["paid_at"], "stamped": False})
+    for chunk in range(0, len(pays), 5000):
+        db.execute(insert(Payment), pays[chunk:chunk + 5000])
+    # Running costs that aren't stock: rent on the 1st, power mid-month, the odd repair.
+    for back in range(HISTORY_DAYS, -1, -1):
+        day = today - timedelta(days=back)
+        if day.day == 1:
+            db.add(Expense(cafe_id=cafe.id, day=day, category="rent", amount=spec["base"] * 600, note="Monthly rent"))
+        if day.day == 15:
+            db.add(Expense(cafe_id=cafe.id, day=day, category="utilities", amount=round(spec["base"] * 95 * rng.uniform(.9, 1.2)), note="Electricity and water"))
+        if rng.random() < .03:
+            db.add(Expense(cafe_id=cafe.id, day=day, category=rng.choice(["repairs", "supplies", "marketing"]),
+                           amount=round(rng.uniform(800, 4500)), note=""))
     for chunk in range(0, len(lines), 5000):
         db.execute(insert(OrderLine), lines[chunk:chunk + 5000])
 
@@ -347,7 +369,7 @@ def run(reset: bool = False) -> None:
             if existing:
                 for model in (OrderLine,):
                     db.execute(delete(model).where(model.order_id.in_(select(Order.id).where(Order.cafe_id == existing.id))))
-                for model in (SwapRequest, LeaveRequest, TimeEntry, Payment, Order, WasteLog, StockCount, PurchaseOrder, Reservation,
+                for model in (Expense, CloseOut, SwapRequest, LeaveRequest, TimeEntry, Payment, Order, WasteLog, StockCount, PurchaseOrder, Reservation,
                               Shift, User, CafeTable, MenuItem, Ingredient, Supplier):
                     db.execute(delete(model).where(model.cafe_id == existing.id))
                 db.delete(existing)

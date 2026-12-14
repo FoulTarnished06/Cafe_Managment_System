@@ -8,6 +8,7 @@ import type { Order, OrderStatus } from '../../types'
 import { ClockBar, MyAccount, MyPay, TimeOff } from './People'
 import { StockWork } from './StockWork'
 import { LoyaltyLookup, WaitlistPanel } from './GuestTools'
+import { CloseDay } from './CloseDay'
 
 const NEXT: Record<OrderStatus, OrderStatus | null> = { new: 'preparing', preparing: 'ready', ready: 'served', served: null }
 const ACTION: Record<OrderStatus, string> = { new: 'Start preparing', preparing: 'Mark ready', ready: 'Mark served', served: '' }
@@ -19,6 +20,7 @@ export const STAFF_NAV = [
   { to: '/staff/tables', label: 'Tables and bills' },
   { to: '/staff/bookings', label: 'Bookings' },
   { to: '/staff/stock', label: 'Waste and stock count' },
+  { to: '/staff/close', label: 'Close the day' },
   { to: '/staff/shifts', label: 'My shifts' },
   { to: '/staff/pay', label: 'My pay' },
   { to: '/staff/time-off', label: 'Time off and swaps' },
@@ -158,7 +160,7 @@ function BillPanel({ t, tables, onDone }: { t: FloorTable; tables: FloorTable[];
           return (r.left > 0 ? `Table ${t.number} paid ${money(r.paid, c)}, ${money(r.left, c)} left.` : `Table ${t.number} paid in full. Its stock use is recorded.`) + receiptLink(r.receipt)
         })}>Take {money(share, c)}{people > 1 ? ` (share ${paidShares + 1} of ${people})` : ''}</button>
       </div>
-      {session?.user.role === 'admin' && <p className="muted small">Refund a paid item from the receipt list under Reports.</p>}
+      {session?.user.role === 'admin' && <p className="muted small">To refund an item that's already paid, use Payments and refunds under Reports.</p>}
       {error && <Notice kind="error">{error}</Notice>}
     </div>
   )
@@ -277,6 +279,7 @@ export default function StaffPortal() {
       <Route path="tables" element={<AppShell nav={nav} title="Tables and bills"><Floor /></AppShell>} />
       <Route path="bookings" element={<AppShell nav={nav} title="Bookings"><WaitlistPanel /><Bookings /></AppShell>} />
       <Route path="shifts" element={<AppShell nav={nav} title="My shifts"><ClockBar /><MyShifts /></AppShell>} />
+      <Route path="close" element={<AppShell nav={nav} title="Close the day"><CloseDay /></AppShell>} />
       <Route path="stock" element={<AppShell nav={nav} title="Waste and stock count"><StockWork /></AppShell>} />
       <Route path="pay" element={<AppShell nav={nav} title="My pay"><MyPay /></AppShell>} />
       <Route path="time-off" element={<AppShell nav={nav} title="Time off and swaps"><TimeOff /></AppShell>} />

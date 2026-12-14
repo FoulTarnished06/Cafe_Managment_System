@@ -4,7 +4,7 @@ import { useAuth } from '../auth'
 import '../themes/themes'
 import './app.css'
 
-export interface NavItem { to: string; label: string; end?: boolean }
+export interface NavItem { to: string; label: string; end?: boolean; group?: string }
 
 /** The staff and admin frame. It wears the quiet version of the style the cafe picked. */
 export default function AppShell({ nav, children, title }: { nav: NavItem[]; children: ReactNode; title: string }) {
@@ -21,7 +21,12 @@ export default function AppShell({ nav, children, title }: { nav: NavItem[]; chi
           <a className="app-page-link" href={`/c/${session.cafe.slug}`} target="_blank" rel="noreferrer">Open your customer page</a>
         </div>
         <nav aria-label="Sections">
-          {nav.map(n => <NavLink key={n.to} to={n.to} end={n.end}>{n.label}</NavLink>)}
+          {nav.map((n, i) => (
+            <div key={n.to} style={{ display: 'contents' }}>
+              {n.group && n.group !== nav[i - 1]?.group && <span className="app-group">{n.group}</span>}
+              <NavLink to={n.to} end={n.end}>{n.label}</NavLink>
+            </div>
+          ))}
         </nav>
         <div className="app-user">
           <span>{session.user.name}</span>

@@ -102,7 +102,7 @@ export function AfterPay({ cafe, receipt }: { cafe: Cafe; receipt: string }) {
       {sent ? <p className="s-sent">Thanks. The cafe reads every note.</p> : (
         <form className="t-feedback" onSubmit={feedback}>
           <fieldset className="t-stars"><legend>How was it?</legend>
-            {[1, 2, 3, 4, 5].map(n => <label key={n}><input type="radio" name="stars" checked={rating === n} onChange={() => setRating(n)} /><span>{n}</span></label>)}
+            {[1, 2, 3, 4, 5].map(n => <label key={n}><input type="radio" name="stars" aria-label={`${n} out of 5`} checked={rating === n} onChange={() => setRating(n)} /><span aria-hidden="true">{n}</span></label>)}
           </fieldset>
           <div className="s-field"><label htmlFor="fb-c">Anything to tell the cafe? (optional)</label><textarea id="fb-c" name="comment" maxLength={1000} rows={2} /></div>
           <button className="t-add">Send to the cafe</button>

@@ -261,3 +261,32 @@ def test_booking_link_waitlist_loyalty_and_feedback():
     assert client.post(f"/api/public/receipts/{receipts[0]}/feedback", json={"rating": 5}).status_code == 409
     fb = client.get("/api/admin/feedback", headers=h).json()
     assert fb["count"] == 1 and fb["average"] == 4
+
+
+def test_close_out_expenses_report_and_csv():
+    h = signup("Report Cafe", "owner@report.example")
+    milk = client.post("/api/admin/ingredients", headers=h, json={"name": "Milk", "unit": "ml", "stock": 9000, "reorder_level": 0,
+                                                                  "cost_per_unit": 0.1, "shelf_life_days": 5}).json()
+    tea = client.post("/api/admin/menu", headers=h, json={"name": "Tea", "price": 105, "recipe": [{"ingredient_id": milk["id"], "quantity": 100}]}).json()
+    t = client.post("/api/admin/tables", headers=h, json={"number": 1, "seats": 2}).json()
+    for method in ("cash", "upi"):
+        o = client.post(f"/api/public/tables/{t['token']}/orders", json={"lines": [{"item_id": tea["id"], "quantity": 2}]}).json()
+        client.post(f"/api/public/tables/{t['token']}/pay", json={"method": method})
+    client.post(f"/api/staff/lines/{o['lines'][0]['id']}/void", headers=h, json={"reason": "Cold", "method": "upi"})
+
+    day = client.get("/api/staff/close-out", headers=h).json()
+    assert day["expected"]["cash"] == 210 and day["expected"]["upi"] == 0 and day["expected"]["refunds"] == 210
+    closed = client.post("/api/staff/close-out", headers=h, json={"counted_cash": 200, "note": "Ten short"}).json()
+    assert closed["closed"]["difference"] == -10
+    assert client.post("/api/staff/close-out", headers=h, json={"counted_cash": 200}).status_code == 409
+
+    client.post("/api/admin/expenses", headers=h, json={"day": date.today().isoformat(), "category": "rent", "amount": 1000})
+    r = client.get("/api/admin/report", headers=h).json()
+    assert r["orders"] == 2 and r["items"][0]["name"] == "Tea" and r["items"][0]["quantity"] == 2
+    assert r["profit"]["expenses"] == {"rent": 1000} and r["refunds"] == 210
+    assert r["profit"]["ingredients"] == 20  # two teas still on the bill, 100 ml at 0.1 each
+    csv_days = client.get("/api/admin/report.csv", headers=h)
+    assert csv_days.headers["content-type"].startswith("text/csv") and "Day,Orders,Sales" in csv_days.text
+    assert "Tea,2" in client.get("/api/admin/report.csv?kind=items", headers=h).text
+    pays = client.get("/api/admin/payments", headers=h).json()
+    assert len(pays) == 3 and any(p["amount"] < 0 for p in pays)

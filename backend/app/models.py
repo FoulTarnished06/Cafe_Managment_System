@@ -339,3 +339,30 @@ class StockCount(Base):
     counted_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, index=True)
     ingredient: Mapped[Ingredient] = relationship()
     user: Mapped[User | None] = relationship()
+
+
+class Expense(Base):
+    """Money out that isn't stock: rent, power, repairs and the like. Counted in profit."""
+    __tablename__ = "expenses"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    day: Mapped[date] = mapped_column(Date, index=True)
+    category: Mapped[str] = mapped_column(String(30))
+    amount: Mapped[float] = mapped_column(Float)
+    note: Mapped[str] = mapped_column(String(240), default="")
+
+
+class CloseOut(Base):
+    """The end of a day: what should be in the till by method, what was counted, and the difference."""
+    __tablename__ = "close_outs"
+    __table_args__ = (UniqueConstraint("cafe_id", "day"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    day: Mapped[date] = mapped_column(Date, index=True)
+    expected: Mapped[dict] = mapped_column(JSON, default=dict)  # {"cash": .., "upi": .., "card": .., "refunds": ..}
+    counted_cash: Mapped[float] = mapped_column(Float)
+    difference: Mapped[float] = mapped_column(Float)
+    note: Mapped[str] = mapped_column(String(240), default="")
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+    user: Mapped[User | None] = relationship()

@@ -92,3 +92,5 @@
 .opt-group { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--app-line); border-radius: var(--app-radius); margin-bottom: 8px }
 .po-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px }
 .po { border: 1px solid var(--app-line); border-radius: var(--app-radius); padding: 16px; display: grid; gap: 12px; align-content: start }
+.pl td { padding: 6px 8px }
+.pl tr.sub td { border-top: 2px solid var(--app-ink); font-weight: 600 }

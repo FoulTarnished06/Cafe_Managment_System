@@ -10,27 +10,30 @@ import TableCards from './TableCards'
 import { ApprovalsPage, PayrollPage } from './Payroll'
 import { SuppliersPage } from './Suppliers'
 import { GuestsPage } from './Guests'
+import { ExpensesPage, ReportsPage } from './Reports'
 import { WaitlistPanel } from '../staff/GuestTools'
 import { Bookings } from '../staff/Staff'
 import './admin.css'
 
 export const ADMIN_NAV = [
-  { to: '/admin', label: 'Today', end: true },
-  { to: '/admin/forecast', label: 'Forecast' },
-  { to: '/admin/waste', label: 'Waste and reorders' },
-  { to: '/admin/what-if', label: 'Profit what-if' },
-  { to: '/admin/menu', label: 'Menu and recipes' },
-  { to: '/admin/stock', label: 'Stock' },
-  { to: '/admin/suppliers', label: 'Suppliers and orders' },
-  { to: '/admin/tables', label: 'Tables and codes' },
-  { to: '/admin/team', label: 'Staff and shifts' },
-  { to: '/admin/approvals', label: 'Approvals' },
-  { to: '/admin/payroll', label: 'Payroll' },
-  { to: '/admin/bookings', label: 'Bookings' },
-  { to: '/admin/guests', label: 'Guests and feedback' },
-  { to: '/admin/cafe', label: 'Your cafe page' },
-  { to: '/admin/style', label: 'Style and layout' },
-  { to: '/staff', label: 'Kitchen screen' },
+  { to: '/admin', label: 'Today', end: true, group: 'Today' },
+  { to: '/admin/approvals', label: 'Approvals', group: 'Today' },
+  { to: '/admin/bookings', label: 'Bookings', group: 'Today' },
+  { to: '/staff', label: 'Kitchen screen', group: 'Today' },
+  { to: '/admin/reports', label: 'Reports', group: 'Money' },
+  { to: '/admin/forecast', label: 'Forecast', group: 'Money' },
+  { to: '/admin/what-if', label: 'Profit what-if', group: 'Money' },
+  { to: '/admin/payroll', label: 'Payroll', group: 'Money' },
+  { to: '/admin/expenses', label: 'Expenses and closing', group: 'Money' },
+  { to: '/admin/menu', label: 'Menu and recipes', group: 'Kitchen and stock' },
+  { to: '/admin/stock', label: 'Stock', group: 'Kitchen and stock' },
+  { to: '/admin/waste', label: 'Waste and reorders', group: 'Kitchen and stock' },
+  { to: '/admin/suppliers', label: 'Suppliers and orders', group: 'Kitchen and stock' },
+  { to: '/admin/team', label: 'Staff and shifts', group: 'People and guests' },
+  { to: '/admin/guests', label: 'Guests and feedback', group: 'People and guests' },
+  { to: '/admin/tables', label: 'Tables and codes', group: 'Your page' },
+  { to: '/admin/cafe', label: 'Your cafe page', group: 'Your page' },
+  { to: '/admin/style', label: 'Style and layout', group: 'Your page' },
 ]
 
 export const page = (title: string, el: ReactNode) => <AppShell nav={ADMIN_NAV} title={title}>{el}</AppShell>
@@ -52,6 +55,8 @@ export default function AdminPortal() {
       <Route path="approvals" element={page('Approvals', <ApprovalsPage />)} />
       <Route path="payroll" element={page('Payroll', <PayrollPage />)} />
       <Route path="bookings" element={page('Bookings', <><WaitlistPanel /><Bookings /></>)} />
+      <Route path="reports" element={page('Reports', <ReportsPage />)} />
+      <Route path="expenses" element={page('Expenses and closing', <ExpensesPage />)} />
       <Route path="guests" element={page('Guests and feedback', <GuestsPage />)} />
       <Route path="cafe" element={page('Your cafe page', <CafePage />)} />
       <Route path="style" element={page('Style and layout', <StylePage />)} />

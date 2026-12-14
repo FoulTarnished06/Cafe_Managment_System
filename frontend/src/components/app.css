@@ -142,3 +142,6 @@
 .t-bill dd { text-align: right }
 @media (max-width: 900px) { .tbl.open { grid-column: auto } }
 .loyalty { padding: 12px 16px; border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-surface) }
+.app-group { font-size: 12px; font-weight: 600; opacity: .6; padding: 12px 8px 2px }
+.app-side nav .app-group:first-child { padding-top: 0 }
+@media (max-width: 900px) { .app-group { display: none } }
