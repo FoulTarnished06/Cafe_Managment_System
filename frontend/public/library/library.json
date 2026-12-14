@@ -222,6 +222,17 @@
    "page": "https://commons.wikimedia.org/wiki/File:Double_ristretto_naked_portafilter.jpg"
   },
   {
+   "id": "coffee-18",
+   "category": "coffee",
+   "src": "/library/photos/coffee-18.jpg",
+   "thumb": "/library/thumbs/coffee-18.jpg",
+   "alt": "Filter coffee in steel tumblers and davaras",
+   "by": "Dev Jadiya",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:South_Indian_filter_coffee_served_in_traditional_stainless_steel_davara_and_tumbler_at_Rameshwaram_Cafe_in_Bengaluru_Airport%2C_India.jpg"
+  },
+  {
    "id": "tea-01",
    "category": "tea",
    "src": "/library/photos/tea-01.jpg",
@@ -660,6 +671,28 @@
    "licence": "CC BY 2.0",
    "licence_url": "https://creativecommons.org/licenses/by/2.0",
    "page": "https://commons.wikimedia.org/wiki/File:Grilled_cheese_sandwich_with_roasted_tomato_soup.jpg"
+  },
+  {
+   "id": "plates-18",
+   "category": "plates",
+   "src": "/library/photos/plates-18.jpg",
+   "thumb": "/library/thumbs/plates-18.jpg",
+   "alt": "Idlis on a banana leaf with sambar and coconut chutney",
+   "by": "Sutapa Pal",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Idli_Sambar-Noida-UP-SP004.jpg"
+  },
+  {
+   "id": "plates-19",
+   "category": "plates",
+   "src": "/library/photos/plates-19.jpg",
+   "thumb": "/library/thumbs/plates-19.jpg",
+   "alt": "Four medu vadas on a banana leaf with sambar and chutneys",
+   "by": "Ravi Talwar",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Medu_Vada_with_chutnies.jpg"
   },
   {
    "id": "rooms-01",

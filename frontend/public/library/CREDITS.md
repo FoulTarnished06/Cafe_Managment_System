@@ -23,6 +23,7 @@ Cafes pick from these photographs for their pages. All come from Wikimedia Commo
 | latte-pour.jpg | Milk poured into a latte | Taylor Franz | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Making_a_latte_(Unsplash).jpg) |
 | pour-over.jpg | Filter coffee dripping into a glass server | Thomas Martinsen | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Drip_brewing_(Unsplash).jpg) |
 | espresso-portafilter.webp | A small cup under a bottomless portafilter | Takeaway | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Double_ristretto_naked_portafilter.jpg) |
+| coffee-18.jpg | Filter coffee in steel tumblers and davaras | Dev Jadiya | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:South_Indian_filter_coffee_served_in_traditional_stainless_steel_davara_and_tumbler_at_Rameshwaram_Cafe_in_Bengaluru_Airport%2C_India.jpg) |
 
 ## Tea and chai
 
@@ -78,6 +79,8 @@ Cafes pick from these photographs for their pages. All come from Wikimedia Commo
 | plates-15.jpg | Club sandwich with salad | Benny's Chop House | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lobster_Grilled_Cheese.jpg) |
 | plates-16.jpg | Grilled panini on a white plate | Jari Asselman | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Panini_broodje_2.jpg) |
 | plates-17.jpg | Grilled cheese sandwich with tomato soup | Jeffreyw | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Grilled_cheese_sandwich_with_roasted_tomato_soup.jpg) |
+| plates-18.jpg | Idlis on a banana leaf with sambar and coconut chutney | Sutapa Pal | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Idli_Sambar-Noida-UP-SP004.jpg) |
+| plates-19.jpg | Four medu vadas on a banana leaf with sambar and chutneys | Ravi Talwar | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Medu_Vada_with_chutnies.jpg) |
 
 ## Rooms
 
