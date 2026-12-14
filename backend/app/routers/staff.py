@@ -8,7 +8,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from ..db import get_db
-from ..models import CafeTable, Order, Reservation, Shift, User
+from ..billing import apply_discount, bill, move_bill, open_orders, take_payment, void_line
+from ..models import Cafe, CafeTable, Order, OrderLine, Reservation, Shift, User
 from ..realtime import hub
 from ..security import any_staff, decode_token
 from ..serialize import order_out, reservation_out, shift_out
@@ -61,12 +62,16 @@ def floor(user: User = Depends(any_staff), db: Session = Depends(get_db)) -> lis
     for t in tables:
         orders = [o for o in open_orders if o.table_id == t.id]
         booking = next((r for r in soon if r.table_id == t.id), None)
+        summary = bill(orders)
         out.append({
             "id": t.id, "number": t.number, "seats": t.seats, "token": t.token,
             "state": "eating" if orders else ("booked" if booking else "free"),
-            "bill": round(sum(o.total for o in orders), 2),
+            "bill": summary["due"], **{f"bill_{k}": v for k, v in summary.items()},
             "orders": [{"id": o.id, "status": o.status, "total": o.total,
-                        "items": [f"{l.quantity} × {l.name}" for l in o.lines]} for o in orders],
+                        "items": [f"{l.quantity} × {l.name}" for l in o.lines if not l.voided],
+                        "lines": [{"id": l.id, "name": l.name, "quantity": l.quantity, "options": l.options or [],
+                                   "amount": round(l.unit_price * l.quantity, 2), "voided": bool(l.voided)} for l in o.lines]}
+                       for o in orders],
             "booking": {"name": booking.name, "guests": booking.guests, "at": booking.starts_at.isoformat()} if booking else None,
         })
     return out
@@ -74,17 +79,90 @@ def floor(user: User = Depends(any_staff), db: Session = Depends(get_db)) -> lis
 
 class PayIn(BaseModel):
     method: str = Field(pattern="^(upi|card|cash)$")
+    amount: float | None = Field(default=None, gt=0)  # one share of a split bill
+
+
+def own_table(db: Session, user: User, table_id: int) -> CafeTable:
+    t = db.get(CafeTable, table_id)
+    if not t or t.cafe_id != user.cafe_id:
+        raise HTTPException(404, "That table isn't in your cafe.")
+    return t
 
 
 @router.post("/tables/{table_id}/pay")
 def close_bill(table_id: int, data: PayIn, user: User = Depends(any_staff), db: Session = Depends(get_db)) -> dict:
-    t = db.get(CafeTable, table_id)
-    if not t or t.cafe_id != user.cafe_id:
-        raise HTTPException(404, "That table isn't in your cafe.")
-    orders = pay_table(db, user.cafe_id, t.id, data.method)
-    total = round(sum(o.total for o in orders), 2)
-    hub.publish(user.cafe_id, "paid", {"table": t.number, "total": total})
-    return {"paid": total}
+    t = own_table(db, user, table_id)
+    orders, p = pay_table(db, user.cafe_id, t.id, data.method, data.amount)
+    hub.publish(user.cafe_id, "paid", {"table": t.number, "total": p.amount})
+    return {"paid": p.amount, "left": bill(orders)["due"], "receipt": p.receipt_token}
+
+
+class DiscountIn(BaseModel):
+    percent: float = Field(default=0, ge=0, le=100)
+    amount: float = Field(default=0, ge=0)
+    note: str = Field(min_length=1, max_length=120)
+
+
+@router.post("/tables/{table_id}/discount")
+def discount(table_id: int, data: DiscountIn, user: User = Depends(any_staff), db: Session = Depends(get_db)) -> dict:
+    t = own_table(db, user, table_id)
+    orders = open_orders(db, user.cafe_id, t.id)
+    apply_discount(db, db.get(Cafe, user.cafe_id), orders, data.percent, data.amount, f"{data.note} ({user.name})")
+    hub.publish(user.cafe_id, "bill", {"table": t.number})
+    return bill(orders)
+
+
+class MoveIn(BaseModel):
+    to_table_id: int
+
+
+@router.post("/tables/{table_id}/move")
+def move(table_id: int, data: MoveIn, user: User = Depends(any_staff), db: Session = Depends(get_db)) -> dict:
+    a, b = own_table(db, user, table_id), own_table(db, user, data.to_table_id)
+    if a.id == b.id:
+        raise HTTPException(422, "Pick a different table.")
+    n = move_bill(db, user.cafe_id, a.id, b.id)
+    hub.publish(user.cafe_id, "bill", {"table": b.number})
+    return {"moved": n, "to": b.number}
+
+
+class VoidIn(BaseModel):
+    reason: str = Field(min_length=1, max_length=120)
+    method: str = Field(default="cash", pattern="^(upi|card|cash)$")  # how a refund goes back, if it was paid
+
+
+@router.post("/lines/{line_id}/void")
+def void(line_id: int, data: VoidIn, user: User = Depends(any_staff), db: Session = Depends(get_db)) -> dict:
+    line = db.get(OrderLine, line_id)
+    if not line or line.order.cafe_id != user.cafe_id:
+        raise HTTPException(404, "That item isn't in your cafe.")
+    if line.order.paid and user.role != "admin":
+        raise HTTPException(403, "Only an admin can refund a paid item.")
+    p = void_line(db, db.get(Cafe, user.cafe_id), line, f"{data.reason} ({user.name})", data.method)
+    hub.publish(user.cafe_id, "bill", {})
+    return {"refunded": -p.amount if p else 0, "receipt": p.receipt_token if p else None}
+
+
+@router.get("/takeaway")
+def takeaway_orders(user: User = Depends(any_staff), db: Session = Depends(get_db)) -> list[dict]:
+    """Today's pickup orders that haven't been collected and paid for."""
+    rows = db.scalars(select(Order).where(Order.cafe_id == user.cafe_id, Order.kind == "takeaway",
+                                          Order.created_at >= today_start() - timedelta(hours=12))
+                      .options(selectinload(Order.lines), selectinload(Order.table)).order_by(Order.pickup_at)).all()
+    return [order_out(o) for o in rows if not (o.paid and o.status == "served")]
+
+
+class TakeawayPayIn(BaseModel):
+    method: str = Field(pattern="^(upi|card|cash)$")
+
+
+@router.post("/takeaway/{order_id}/pay")
+def pay_pickup(order_id: int, data: TakeawayPayIn, user: User = Depends(any_staff), db: Session = Depends(get_db)) -> dict:
+    o = db.get(Order, order_id)
+    if not o or o.cafe_id != user.cafe_id:
+        raise HTTPException(404, "That order isn't in your cafe.")
+    p = take_payment(db, db.get(Cafe, user.cafe_id), [o], data.method)
+    return {"paid": p.amount, "receipt": p.receipt_token}
 
 
 @router.get("/reservations")

@@ -5,6 +5,8 @@ import Landing from './pages/Landing'
 import { Invite, Login, Signup } from './pages/Auth'
 import Site from './pages/customer/Site'
 import TableOrder from './pages/customer/TableOrder'
+import { PickupOrder, PickupStatus } from './pages/customer/Pickup'
+import Receipt from './pages/customer/Receipt'
 import StaffPortal from './pages/staff/Staff'
 import AdminPortal from './pages/admin/Admin'
 import './themes/themes'
@@ -35,6 +37,9 @@ export default function App() {
       <Route path="/invite/:token" element={<Invite />} />
       <Route path="/c/:slug" element={<Site />} />
       <Route path="/t/:token" element={<TableOrder />} />
+      <Route path="/c/:slug/pickup" element={<PickupOrder />} />
+      <Route path="/pickup/:token" element={<PickupStatus />} />
+      <Route path="/receipt/:token" element={<Receipt />} />
       <Route path="/admin/*" element={<RequireRole roles={['admin']}><AdminPortal /></RequireRole>} />
       <Route path="/staff/*" element={<RequireRole roles={['admin', 'kitchen', 'floor']}><StaffPortal /></RequireRole>} />
       <Route path="*" element={<NotFound />} />

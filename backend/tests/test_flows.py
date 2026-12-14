@@ -151,3 +151,52 @@ def test_staff_invite_clock_pay_leave_and_swap():
     client.post(f"/api/admin/swaps/{offer['id']}", headers=h, json={"approve": True})
     assert [s["id"] for s in client.get("/api/staff/shifts", headers=b).json()["mine"]] == [shift["id"]]
     assert b_user["invite_path"] is None
+
+
+def test_options_gst_discount_split_void_refund_move_and_takeaway():
+    h = signup("Bill Cafe", "owner@bill.example")
+    cafe = client.get("/api/admin/cafe", headers=h).json()
+    cafe["hours"] = [{"open": "00:00", "close": "23:59", "closed": False}] * 7
+    client.put("/api/admin/cafe", headers=h, json=cafe)
+    latte = client.post("/api/admin/menu", headers=h, json={"name": "Latte", "price": 200, "options": [
+        {"name": "Size", "required": True, "choices": [{"name": "Regular", "price": 0}, {"name": "Large", "price": 50}]},
+        {"name": "Milk", "choices": [{"name": "Oat milk", "price": 30}]}]}).json()
+    t1 = client.post("/api/admin/tables", headers=h, json={"number": 1, "seats": 4}).json()
+    t2 = client.post("/api/admin/tables", headers=h, json={"number": 2, "seats": 4}).json()
+
+    bad = client.post(f"/api/public/tables/{t1['token']}/orders", json={"lines": [{"item_id": latte["id"], "quantity": 1}]})
+    assert bad.status_code == 422  # size is required
+    o = client.post(f"/api/public/tables/{t1['token']}/orders", json={"lines": [
+        {"item_id": latte["id"], "quantity": 2, "options": ["Large", "Oat milk"]},
+        {"item_id": latte["id"], "quantity": 1, "options": ["Regular"]}]}).json()
+    assert o["total"] == 2 * 280 + 200  # GST is inside the prices by default
+    assert o["tax"] == round(760 * 0.05 / 1.05, 2)
+
+    # Void the regular latte before paying, then take 10% off.
+    regular = next(l for l in o["lines"] if l["options"] == ["Regular"])
+    client.post(f"/api/staff/lines/{regular['id']}/void", headers=h, json={"reason": "Sent by mistake"})
+    after = client.post(f"/api/staff/tables/{t1['id']}/discount", headers=h, json={"percent": 10, "note": "Regulars"}).json()
+    assert after["total"] == 504
+
+    # Move the bill to table 2, then split it between two people.
+    assert client.post(f"/api/staff/tables/{t1['id']}/move", headers=h, json={"to_table_id": t2["id"]}).json()["to"] == 2
+    first = client.post(f"/api/public/tables/{t2['token']}/pay", json={"method": "upi", "amount": 252}).json()
+    assert first["left"] == 252
+    second = client.post(f"/api/public/tables/{t2['token']}/pay", json={"method": "card", "amount": 252}).json()
+    assert second["left"] == 0
+    r = client.get(f"/api/public/receipts/{second['receipt']}").json()
+    assert r["amount"] == 252 and r["split"] is True and r["receipt_no"]
+
+    # Refund one large latte after paying: admin only.
+    line = next(l for l in o["lines"] if l["options"] == ["Large", "Oat milk"])
+    refund = client.post(f"/api/staff/lines/{line['id']}/void", headers=h, json={"reason": "Spilled", "method": "upi"}).json()
+    assert refund["refunded"] > 0 and refund["receipt"]
+
+    # Takeaway from the cafe page.
+    when = (datetime.now() + timedelta(hours=1)).replace(second=0, microsecond=0).isoformat()
+    t = client.post("/api/public/cafes/bill-cafe/takeaway", json={"name": "Kim", "phone": "9876500000", "pickup_at": when,
+                                                                  "lines": [{"item_id": latte["id"], "quantity": 1, "options": ["Regular"]}]}).json()
+    assert t["kind"] == "takeaway" and t["token"]
+    assert client.get("/api/staff/takeaway", headers=h).json()[0]["customer_name"] == "Kim"
+    assert client.post(f"/api/public/takeaway/{t['token']}/pay", json={"method": "upi"}).json()["paid"] == 200
+    assert client.get(f"/api/public/takeaway/{t['token']}").json()["receipt"]

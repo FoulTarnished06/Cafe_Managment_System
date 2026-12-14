@@ -38,6 +38,11 @@ class Cafe(Base):
     # Page changes the admin has saved but not published yet: the same keys as PAGE_FIELDS.
     draft: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     setup_done: Mapped[bool] = mapped_column(Boolean, default=False)
+    # GST: the rate, whether menu prices already include it, and the cafe's GST number for receipts.
+    gst_rate: Mapped[float] = mapped_column(Float, default=5.0)
+    gst_included: Mapped[bool] = mapped_column(Boolean, default=True)
+    gstin: Mapped[str] = mapped_column(String(20), default="")
+    takeaway: Mapped[bool] = mapped_column(Boolean, default=True)  # guests can order for pickup from the page
     booking_minutes: Mapped[int] = mapped_column(Integer, default=90)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
 
@@ -124,6 +129,8 @@ class MenuItem(Base):
     available: Mapped[bool] = mapped_column(Boolean, default=True)
     batch_baked: Mapped[bool] = mapped_column(Boolean, default=False)  # made ahead in batches, so prep can be planned
     diet: Mapped[str] = mapped_column(String(10), default="")  # veg, egg, non-veg, or not said
+    # Choices guests make: [{"name": "Size", "required": true, "choices": [{"name": "Large", "price": 40}]}]
+    options: Mapped[list] = mapped_column(JSON, default=list)
     allergens: Mapped[list] = mapped_column(JSON, default=list)
     sort: Mapped[int] = mapped_column(Integer, default=0)
     recipe: Mapped[list["RecipeLine"]] = relationship(cascade="all, delete-orphan", back_populates="item")
@@ -187,6 +194,15 @@ class Order(Base):
     paid: Mapped[bool] = mapped_column(Boolean, default=False)
     payment_method: Mapped[str] = mapped_column(String(20), default="")
     note: Mapped[str] = mapped_column(String(240), default="")
+    kind: Mapped[str] = mapped_column(String(20), default="table")  # table or takeaway
+    customer_name: Mapped[str] = mapped_column(String(120), default="")
+    customer_phone: Mapped[str] = mapped_column(String(40), default="")
+    pickup_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    token: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)  # a takeaway guest's tracking link
+    discount: Mapped[float] = mapped_column(Float, default=0)
+    discount_note: Mapped[str] = mapped_column(String(120), default="")
+    tax: Mapped[float] = mapped_column(Float, default=0)
+    amount_paid: Mapped[float] = mapped_column(Float, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
     paid_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
@@ -203,7 +219,26 @@ class OrderLine(Base):
     quantity: Mapped[int] = mapped_column(Integer)
     unit_price: Mapped[float] = mapped_column(Float)
     unit_cost: Mapped[float] = mapped_column(Float, default=0)
+    options: Mapped[list] = mapped_column(JSON, default=list)  # the choices made, such as ["Large", "Oat milk"]
+    voided: Mapped[bool] = mapped_column(Boolean, default=False)  # taken off the bill before paying, or refunded
+    void_reason: Mapped[str] = mapped_column(String(120), default="")
     order: Mapped[Order] = relationship(back_populates="lines")
+
+
+class Payment(Base):
+    """Money in, or a refund out (a negative amount). A bill split between people gets one payment each."""
+    __tablename__ = "payments"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    table_id: Mapped[int | None] = mapped_column(ForeignKey("cafe_tables.id", ondelete="SET NULL"), nullable=True)
+    order_ids: Mapped[list] = mapped_column(JSON, default=list)
+    amount: Mapped[float] = mapped_column(Float)
+    tax: Mapped[float] = mapped_column(Float, default=0)
+    method: Mapped[str] = mapped_column(String(20))
+    note: Mapped[str] = mapped_column(String(160), default="")
+    receipt_no: Mapped[str] = mapped_column(String(30), index=True)
+    receipt_token: Mapped[str] = mapped_column(String(40), unique=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, index=True)
 
 
 class WasteLog(Base):

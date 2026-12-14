@@ -3,12 +3,44 @@ import { api, ApiError, money } from '../../api'
 import { Notice, Panel } from '../../components/AppShell'
 import PhotoInput from '../../components/PhotoInput'
 import { fmtDay, useApi } from '../../hooks'
-import type { AdminMenuItem, Diet, Ingredient } from '../../types'
+import type { AdminMenuItem, Diet, Ingredient, OptionGroup } from '../../types'
 
 type Draft = Omit<AdminMenuItem, 'id' | 'cost'> & { id?: number }
-const blank: Draft = { name: '', description: '', category: '', price: 0, photo: '', available: true, batch_baked: false, sort: 0, recipe: [], diet: '', allergens: [] }
+const blank: Draft = { name: '', description: '', category: '', price: 0, photo: '', available: true, batch_baked: false, sort: 0, recipe: [], diet: '', allergens: [], options: [] }
 export const DIETS: [Diet, string][] = [['veg', 'Vegetarian'], ['egg', 'Contains egg'], ['non-veg', 'Non-vegetarian'], ['', 'Not marked']]
 export const ALLERGENS = ['milk', 'gluten', 'nuts', 'peanuts', 'egg', 'soy', 'sesame', 'mustard']
+
+/** Choices guests make for a dish, such as size or milk, each with an extra price. One choice per group. */
+function OptionsEditor({ value, onChange }: { value: OptionGroup[]; onChange: (v: OptionGroup[]) => void }) {
+  const setGroup = (i: number, g: Partial<OptionGroup>) => onChange(value.map((x, k) => (k === i ? { ...x, ...g } : x)))
+  return (
+    <fieldset className="field" style={{ border: 0 }}>
+      <legend className="label">Options guests choose</legend>
+      <p className="hint">For example a Size group with Regular and Large (+40). Guests pick one choice in each group.</p>
+      {value.map((g, i) => (
+        <div className="opt-group" key={i}>
+          <div className="row">
+            <label className="sr-only" htmlFor={`og-${i}`}>Group name</label>
+            <input id={`og-${i}`} className="btn" value={g.name} placeholder="Size" onChange={e => setGroup(i, { name: e.target.value })} />
+            <label className="check"><input type="checkbox" checked={!!g.required} onChange={e => setGroup(i, { required: e.target.checked })} /> Must choose</label>
+            <button type="button" className="btn quiet" onClick={() => onChange(value.filter((_, k) => k !== i))}>Remove group</button>
+          </div>
+          {g.choices.map((c, j) => (
+            <div className="row" key={j}>
+              <label className="sr-only" htmlFor={`oc-${i}-${j}`}>Choice</label>
+              <input id={`oc-${i}-${j}`} className="btn" value={c.name} placeholder="Large" onChange={e => setGroup(i, { choices: g.choices.map((x, k) => (k === j ? { ...x, name: e.target.value } : x)) })} />
+              <label className="sr-only" htmlFor={`op-${i}-${j}`}>Extra price</label>
+              <input id={`op-${i}-${j}`} className="btn" type="number" min={0} step="any" style={{ width: 96 }} value={c.price} onChange={e => setGroup(i, { choices: g.choices.map((x, k) => (k === j ? { ...x, price: +e.target.value } : x)) })} />
+              <button type="button" className="btn quiet" onClick={() => setGroup(i, { choices: g.choices.filter((_, k) => k !== j) })} disabled={g.choices.length === 1}>Remove</button>
+            </div>
+          ))}
+          <button type="button" className="btn quiet" onClick={() => setGroup(i, { choices: [...g.choices, { name: '', price: 0 }] })}>Add a choice</button>
+        </div>
+      ))}
+      <button type="button" className="btn" onClick={() => onChange([...value, { name: '', required: false, choices: [{ name: '', price: 0 }] }])}>Add an option group</button>
+    </fieldset>
+  )
+}
 
 function ItemForm({ draft, ingredients, onSaved, onCancel }: { draft: Draft; ingredients: Ingredient[]; onSaved: () => void; onCancel: () => void }) {
   const [d, setD] = useState<Draft>(draft)
@@ -47,6 +79,7 @@ function ItemForm({ draft, ingredients, onSaved, onCancel }: { draft: Draft; ing
             <label className="check" key={v || 'none'}><input type="radio" name="diet" checked={d.diet === v} onChange={() => set('diet', v)} /> {v && <i className={`diet ${v}`} aria-hidden="true" />}{l}</label>
           ))}</div>
         </fieldset>
+        <OptionsEditor value={d.options} onChange={v => set('options', v)} />
         <fieldset className="field" style={{ border: 0 }}>
           <legend className="label">Allergens</legend>
           <div className="row">{ALLERGENS.map(a => (

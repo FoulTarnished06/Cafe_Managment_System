@@ -24,6 +24,10 @@ export interface Cafe {
   photo_credits: string
   library_credits: string
   booking_minutes: number
+  gst_rate: number
+  gst_included: boolean
+  gstin: string
+  takeaway: boolean
 }
 
 export type LayoutId = 'photo-first' | 'menu-first' | 'magazine' | 'split' | 'one-screen'
@@ -49,7 +53,10 @@ export interface MenuItem {
   sort: number
   diet: Diet
   allergens: string[]
+  options: OptionGroup[]
 }
+
+export interface OptionGroup { name: string; required?: boolean; choices: { name: string; price: number }[] }
 
 export interface LibraryPhoto {
   id: string
@@ -79,7 +86,7 @@ export interface Ingredient {
   low: boolean
 }
 
-export interface OrderLine { item_id: number | null; name: string; quantity: number; unit_price: number }
+export interface OrderLine { id: number; item_id: number | null; name: string; quantity: number; unit_price: number; options: string[]; voided: boolean; void_reason: string }
 export type OrderStatus = 'new' | 'preparing' | 'ready' | 'served'
 export interface Order {
   id: number
@@ -92,6 +99,14 @@ export interface Order {
   created_at: string
   updated_at: string
   lines: OrderLine[]
+  kind: 'table' | 'takeaway'
+  customer_name: string
+  pickup_at: string | null
+  discount: number
+  discount_note: string
+  tax: number
+  amount_paid: number
+  due: number
 }
 
 export interface Session {

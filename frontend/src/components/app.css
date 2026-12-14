@@ -132,3 +132,12 @@
 .clock-bar { display: flex; gap: 16px 24px; align-items: center; flex-wrap: wrap; padding: 16px 20px; border: 1px solid var(--app-line); border-left: 4px solid var(--app-accent); border-radius: var(--app-radius); background: var(--app-surface) }
 .clock-bar p { flex: 1 1 320px }
 .btn[aria-pressed='true'] { background: var(--app-ink); color: var(--app-bg); border-color: var(--app-ink) }
+
+/* An open bill on the floor screen */
+.tbl.open { grid-column: span 2 }
+.bill-panel { display: grid; gap: 12px; border-top: 1px solid var(--app-line); padding-top: 12px }
+.bill-lines li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; font-size: 14px; min-height: 32px }
+.bill-lines li.void { color: var(--app-muted); text-decoration: line-through }
+.t-bill { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; font-size: 13px; color: var(--app-muted); font-variant-numeric: tabular-nums }
+.t-bill dd { text-align: right }
+@media (max-width: 900px) { .tbl.open { grid-column: auto } }

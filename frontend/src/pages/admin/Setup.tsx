@@ -245,6 +245,17 @@ export function DetailsForm({ cafe, onSaved, submitLabel = 'Save details', prima
       </fieldset>
       <div className="field"><label htmlFor="d-book">Each booking holds a table for (minutes)</label>
         <input id="d-book" type="number" min={30} max={300} value={c.booking_minutes} onChange={e => set('booking_minutes', +e.target.value)} /></div>
+      <fieldset style={{ border: 0 }} className="form-grid">
+        <legend className="label" style={{ fontWeight: 600, marginBottom: 8 }}>GST and pickup</legend>
+        <div className="field"><label htmlFor="d-gst">GST rate (%)</label>
+          <input id="d-gst" type="number" min={0} max={28} step="0.5" value={c.gst_rate} onChange={e => set('gst_rate', +e.target.value)} />
+          <span className="hint">Most cafes charge 5%.</span></div>
+        <div className="field"><label htmlFor="d-gstin">GST number (optional)</label>
+          <input id="d-gstin" value={c.gstin} maxLength={20} onChange={e => set('gstin', e.target.value.toUpperCase())} />
+          <span className="hint">Printed on receipts.</span></div>
+        <label className="check"><input type="checkbox" checked={c.gst_included} onChange={e => set('gst_included', e.target.checked)} /> Menu prices already include GST</label>
+        <label className="check"><input type="checkbox" checked={c.takeaway} onChange={e => set('takeaway', e.target.checked)} /> Take pickup orders on your page</label>
+      </fieldset>
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
       <div className="row"><button className={`btn ${primary ? 'primary' : ''}`}>{submitLabel}</button><span className="muted small">Takes effect straight away.</span></div>
     </form>

@@ -27,7 +27,8 @@ def cafe_public(c: Cafe, draft: bool = False, menu_photos=()) -> dict:
         "sections": [s for s in (p["sections"] or []) if s in SECTIONS],
         "hero_photos": hero, "story_photos": story,
         "photo_credits": p["photo_credits"], "library_credits": credit_line([*hero, *story, *menu_photos]),
-        "booking_minutes": c.booking_minutes,
+        "booking_minutes": c.booking_minutes, "gst_rate": c.gst_rate if c.gst_rate is not None else 5.0,
+        "gst_included": c.gst_included is not False, "gstin": c.gstin or "", "takeaway": c.takeaway is not False,
     }
 
 
@@ -35,7 +36,7 @@ def item_public(i: MenuItem) -> dict:
     return {
         "id": i.id, "name": i.name, "description": i.description, "category": i.category,
         "price": i.price, "photo": i.photo, "available": i.available, "sort": i.sort,
-        "diet": i.diet or "", "allergens": i.allergens or [],
+        "diet": i.diet or "", "allergens": i.allergens or [], "options": i.options or [],
     }
 
 
@@ -84,6 +85,11 @@ def order_out(o: Order) -> dict:
         "id": o.id, "table": o.table.number if o.table else None, "status": o.status,
         "total": round(o.total, 2), "paid": o.paid, "payment_method": o.payment_method, "note": o.note,
         "created_at": o.created_at.isoformat(), "updated_at": o.updated_at.isoformat(),
-        "lines": [{"item_id": l.item_id, "name": l.name, "quantity": l.quantity, "unit_price": l.unit_price}
+        "kind": o.kind or "table", "customer_name": o.customer_name or "",
+        "pickup_at": o.pickup_at.isoformat() if o.pickup_at else None,
+        "discount": round(o.discount or 0, 2), "discount_note": o.discount_note or "", "tax": round(o.tax or 0, 2),
+        "amount_paid": round(o.amount_paid or 0, 2), "due": round(max(0, o.total - (o.amount_paid or 0)), 2),
+        "lines": [{"id": l.id, "item_id": l.item_id, "name": l.name, "quantity": l.quantity, "unit_price": l.unit_price,
+                   "options": l.options or [], "voided": bool(l.voided), "void_reason": l.void_reason or ""}
                   for l in o.lines],
     }

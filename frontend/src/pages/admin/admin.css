@@ -89,3 +89,4 @@
 @media print { .qr-grid { grid-template-columns: repeat(3, 1fr) } .qr { break-inside: avoid; border: 1px solid #000 } }
 .style-card .ts-name { font-size: min(24px, 13cqi) }
 .style-card [data-theme='irani'] .ts-name { font-size: 16px }
+.opt-group { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--app-line); border-radius: var(--app-radius); margin-bottom: 8px }

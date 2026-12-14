@@ -1,11 +1,13 @@
-"""Shared business rules: bookings, orders and stock."""
+"""Shared business rules: bookings and orders. Bills and payments are in billing.py."""
+import secrets
 from datetime import datetime, time, timedelta
 
 from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from .models import Cafe, CafeTable, Ingredient, MenuItem, Order, OrderLine, RecipeLine, Reservation
+from .billing import choose, open_orders, recompute, take_payment
+from .models import Cafe, CafeTable, MenuItem, Order, OrderLine, Payment, RecipeLine, Reservation
 
 
 def _hm(text: str) -> time:
@@ -51,49 +53,34 @@ def book(db: Session, cafe: Cafe, name: str, phone: str, guests: int, starts: da
     return r
 
 
-def place_order(db: Session, cafe_id: int, table: CafeTable | None, lines: list[tuple[int, int]], note: str = "") -> Order:
+def place_order(db: Session, cafe_id: int, table: CafeTable | None, lines: list[dict], note: str = "",
+                kind: str = "table", customer: tuple[str, str] = ("", ""), pickup_at: datetime | None = None) -> Order:
+    """An order from a table or for pickup. Each line is {item_id, quantity, options}; options are choice names."""
     if not lines:
         raise HTTPException(422, "Add at least one item before sending the order.")
-    ids = [i for i, _ in lines]
+    ids = [l["item_id"] for l in lines]
     items = {i.id: i for i in db.scalars(select(MenuItem).where(MenuItem.id.in_(ids), MenuItem.cafe_id == cafe_id)
                                          .options(selectinload(MenuItem.recipe).selectinload(RecipeLine.ingredient)))}
-    order = Order(cafe_id=cafe_id, table_id=table.id if table else None, table=table, note=note[:240])
-    for item_id, qty in lines:
-        item = items.get(item_id)
+    order = Order(cafe_id=cafe_id, table_id=table.id if table else None, table=table, note=note[:240], kind=kind,
+                  customer_name=customer[0][:120], customer_phone=customer[1][:40], pickup_at=pickup_at)
+    if kind == "takeaway":
+        order.token = secrets.token_urlsafe(12)
+    for line in lines:
+        item = items.get(line["item_id"])
         if not item or not item.available:
             raise HTTPException(422, "Something in your order is no longer on the menu. Remove it and try again.")
+        price, chosen = choose(item, line.get("options") or [])
         cost = sum(r.quantity * r.ingredient.cost_per_unit for r in item.recipe)
-        order.lines.append(OrderLine(item_id=item.id, name=item.name, quantity=qty, unit_price=item.price,
-                                     unit_cost=round(cost, 2)))
-    order.total = round(sum(l.unit_price * l.quantity for l in order.lines), 2)
-    order.cost = round(sum(l.unit_cost * l.quantity for l in order.lines), 2)
+        order.lines.append(OrderLine(item_id=item.id, name=item.name, quantity=line["quantity"], unit_price=price,
+                                     unit_cost=round(cost, 2), options=chosen))
+    recompute(order, db.get(Cafe, cafe_id))
     db.add(order)
     db.commit()
     return order
 
 
-def deduct_stock(db: Session, orders: list[Order]) -> None:
-    """When a bill is paid, take the ingredients its dishes used out of stock."""
-    item_ids = {l.item_id for o in orders for l in o.lines if l.item_id}
-    recipes = db.scalars(select(RecipeLine).where(RecipeLine.item_id.in_(item_ids))).all()
-    use: dict[int, float] = {}
-    for o in orders:
-        for l in o.lines:
-            for r in recipes:
-                if r.item_id == l.item_id:
-                    use[r.ingredient_id] = use.get(r.ingredient_id, 0) + r.quantity * l.quantity
-    for ing in db.scalars(select(Ingredient).where(Ingredient.id.in_(use))):
-        ing.stock = max(0.0, ing.stock - use[ing.id])
-
-
-def pay_table(db: Session, cafe_id: int, table_id: int, method: str) -> list[Order]:
-    orders = db.scalars(select(Order).where(Order.cafe_id == cafe_id, Order.table_id == table_id, Order.paid.is_(False))
-                        .options(selectinload(Order.lines))).all()
-    if not orders:
-        raise HTTPException(409, "There's nothing left to pay on this table.")
-    now = datetime.now()
-    for o in orders:
-        o.paid, o.payment_method, o.paid_at = True, method, now
-    deduct_stock(db, orders)
-    db.commit()
-    return orders
+def pay_table(db: Session, cafe_id: int, table_id: int, method: str, amount: float | None = None) -> tuple[list[Order], Payment]:
+    """Pay what's due on a table, or one share of it when the bill is split."""
+    orders = open_orders(db, cafe_id, table_id)
+    payment = take_payment(db, db.get(Cafe, cafe_id), orders, method, amount, table_id)
+    return orders, payment

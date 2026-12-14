@@ -62,7 +62,7 @@ export function Kitchen() {
                 const late = waited >= LATE_MIN && status !== 'ready'
                 return (
                   <article className={`ticket ${late ? 'late' : ''}`} key={o.id}>
-                    <header><b>{o.table ? `Table ${o.table}` : 'Counter'}</b><span className="small muted">Order {o.id}</span></header>
+                    <header><b>{o.table ? `Table ${o.table}` : o.kind === 'takeaway' ? `Pickup: ${o.customer_name}` : 'Counter'}</b><span className="small muted">{o.kind === 'takeaway' && o.pickup_at ? `For ${fmtTime(o.pickup_at)}` : `Order ${o.id}`}</span></header>
                     <p className="small">{late ? <span className="tag warn">Waiting {waited} min</span> : `Waiting ${waited} min`}</p>
                     <ul>{o.lines.map((l, i) => <li key={i}>{l.quantity} × {l.name}</li>)}</ul>
                     {o.note && <p className="small"><b>Note:</b> {o.note}</p>}
@@ -78,49 +78,110 @@ export function Kitchen() {
   )
 }
 
+interface FloorLine { id: number; name: string; quantity: number; options: string[]; amount: number; voided: boolean }
 interface FloorTable {
   id: number; number: number; seats: number; state: 'free' | 'eating' | 'booked'; bill: number
-  orders: { id: number; status: OrderStatus; total: number; items: string[] }[]
+  bill_subtotal: number; bill_discount: number; bill_tax: number; bill_total: number; bill_paid: number; bill_due: number
+  orders: { id: number; status: OrderStatus; total: number; items: string[]; lines: FloorLine[] }[]
   booking: { name: string; guests: number; at: string } | null
+}
+
+/** One table's open bill: every line with void, a discount, moving the bill, and taking payment whole or split. */
+function BillPanel({ t, tables, onDone }: { t: FloorTable; tables: FloorTable[]; onDone: (msg: string) => void }) {
+  const { session } = useAuth()
+  const [method, setMethod] = useState('cash')
+  const [people, setPeople] = useState(1)
+  const [paidShares, setPaidShares] = useState(0)
+  const [error, setError] = useState('')
+  const c = '₹'
+  const run = async (fn: () => Promise<string>) => { try { onDone(await fn()); setError('') } catch (e) { setError((e as ApiError).message) } }
+  const share = people - paidShares <= 1 ? t.bill_due : Math.round(t.bill_due / (people - paidShares))
+  const receiptLink = (token: string | null) => (token ? ` Receipt: ${location.origin}/receipt/${token}` : '')
+  return (
+    <div className="bill-panel">
+      <ul className="bill-lines">{t.orders.flatMap(o => o.lines.map(l => (
+        <li key={l.id} className={l.voided ? 'void' : ''}>
+          <span>{l.quantity} × {l.name}{l.options.length ? ` (${l.options.join(', ')})` : ''}</span><span>{money(l.amount, c)}</span>
+          {!l.voided && <button className="btn quiet" onClick={() => { const why = prompt(`Why take ${l.name} off the bill?`); if (why) run(async () => { await api(`/api/staff/lines/${l.id}/void`, { body: { reason: why } }); return `${l.name} is off table ${t.number}'s bill.` }) }}>Void</button>}
+        </li>)))}</ul>
+      <dl className="t-bill"><dt>Items</dt><dd>{money(t.bill_subtotal, c)}</dd>{t.bill_discount > 0 && <><dt>Discount</dt><dd>−{money(t.bill_discount, c)}</dd></>}<dt>GST</dt><dd>{money(t.bill_tax, c)}</dd>{t.bill_paid > 0 && <><dt>Paid so far</dt><dd>−{money(t.bill_paid, c)}</dd></>}</dl>
+      {t.bill_paid === 0 && (
+        <form className="row" onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); run(async () => { await api(`/api/staff/tables/${t.id}/discount`, { body: { percent: +(f.get('pct') || 0), note: f.get('why') } }); return `Discount added to table ${t.number}.` }) }}>
+          <label className="sr-only" htmlFor={`pct${t.id}`}>Discount percent</label><input id={`pct${t.id}`} name="pct" className="btn" type="number" min={1} max={100} placeholder="%" style={{ width: 72 }} required />
+          <label className="sr-only" htmlFor={`why${t.id}`}>Reason</label><input id={`why${t.id}`} name="why" className="btn" placeholder="Reason" required style={{ width: 140 }} />
+          <button className="btn">Discount</button>
+        </form>
+      )}
+      <form className="row" onSubmit={e => { e.preventDefault(); const to = +(new FormData(e.currentTarget).get('to') || 0); run(async () => { const r = await api<{ to: number }>(`/api/staff/tables/${t.id}/move`, { body: { to_table_id: to } }); return `Table ${t.number}'s bill is now on table ${r.to}.` }) }}>
+        <label className="sr-only" htmlFor={`mv${t.id}`}>Move to table</label>
+        <select id={`mv${t.id}`} name="to" className="btn">{tables.filter(x => x.id !== t.id).map(x => <option key={x.id} value={x.id}>Table {x.number}{x.bill > 0 ? ' (merge bills)' : ''}</option>)}</select>
+        <button className="btn">Move bill</button>
+      </form>
+      <div className="row">
+        <label className="sr-only" htmlFor={`sp${t.id}`}>Split between</label>
+        <select id={`sp${t.id}`} className="btn" value={people} disabled={paidShares > 0} onChange={e => setPeople(+e.target.value)}>{[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n === 1 ? 'One payment' : `Split ${n} ways`}</option>)}</select>
+        <label className="sr-only" htmlFor={`m${t.id}`}>Payment method</label>
+        <select id={`m${t.id}`} className="btn" value={method} onChange={e => setMethod(e.target.value)}><option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option></select>
+        <button className="btn primary" onClick={() => run(async () => {
+          const r = await api<{ paid: number; left: number; receipt: string }>(`/api/staff/tables/${t.id}/pay`, { body: { method, amount: people > 1 ? share : null } })
+          setPaidShares(n => n + 1)
+          return (r.left > 0 ? `Table ${t.number} paid ${money(r.paid, c)}, ${money(r.left, c)} left.` : `Table ${t.number} paid in full. Its stock use is recorded.`) + receiptLink(r.receipt)
+        })}>Take {money(share, c)}{people > 1 ? ` (share ${paidShares + 1} of ${people})` : ''}</button>
+      </div>
+      {session?.user.role === 'admin' && <p className="muted small">Refund a paid item from the receipt list under Reports.</p>}
+      {error && <Notice kind="error">{error}</Notice>}
+    </div>
+  )
+}
+
+/** Pickup orders from the cafe page, by pickup time. Staff take payment when the guest collects. */
+function PickupList() {
+  const { data, reload } = useApi<Order[]>('/api/staff/takeaway')
+  const [method, setMethod] = useState('cash')
+  const [msg, setMsg] = useState('')
+  useLive(() => reload())
+  if (!data?.length) return null
+  return (
+    <Panel title="Pickup orders">
+      {msg && <Notice kind="ok">{msg}</Notice>}
+      <ul className="pairs">{data.map(o => (
+        <li key={o.id} className="row" style={{ justifyContent: 'space-between' }}>
+          <span><b>{o.customer_name}</b>, for {o.pickup_at ? fmtTime(o.pickup_at) : 'now'}: {o.lines.filter(l => !l.voided).map(l => `${l.quantity} × ${l.name}`).join(', ')} <span className="muted">({o.status})</span></span>
+          {o.paid ? <span className="tag">Paid online</span> : (
+            <span className="row">
+              <label className="sr-only" htmlFor={`pm${o.id}`}>Payment method</label>
+              <select id={`pm${o.id}`} className="btn" value={method} onChange={e => setMethod(e.target.value)}><option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option></select>
+              <button className="btn" onClick={async () => { try { const r = await api<{ paid: number }>(`/api/staff/takeaway/${o.id}/pay`, { body: { method } }); setMsg(`${o.customer_name} paid ${money(r.paid)}.`); reload() } catch (e) { setMsg((e as ApiError).message) } }}>Take {money(o.due)}</button>
+            </span>)}
+        </li>))}</ul>
+    </Panel>
+  )
 }
 
 export function Floor() {
   const { session } = useAuth()
   const { data, error, reload } = useApi<FloorTable[]>('/api/staff/floor')
-  const [method, setMethod] = useState<Record<number, string>>({})
+  const [open, setOpen] = useState<number | null>(null)
   const [msg, setMsg] = useState('')
   useLive(() => reload())
   const currency = '₹'
-
-  async function pay(t: FloorTable) {
-    try {
-      const r = await api<{ paid: number }>(`/api/staff/tables/${t.id}/pay`, { body: { method: method[t.id] || 'cash' } })
-      setMsg(`Table ${t.number} paid ${money(r.paid, currency)}. Its stock use is recorded.`)
-      reload()
-    } catch (e) { setMsg((e as ApiError).message) }
-  }
-
+  const tables = data || []
   return (
     <>
-      <p className="muted">Tables with an open bill come first. Taking payment closes the bill and takes the ingredients out of stock.</p>
+      <p className="muted">Tables with an open bill come first. Open a bill to take something off, give a discount, move it to another table or split the payment.</p>
       {error && <Notice kind="error">{error}</Notice>}
       {msg && <Notice kind="ok">{msg}</Notice>}
+      <PickupList />
       {data && !data.length && <p className="empty">No tables yet. {session?.user.role === 'admin' ? 'Add them under Tables.' : 'Ask your admin to add them.'}</p>}
       <div className="floor">
-        {[...(data || [])].sort((a, b) => (b.bill > 0 ? 1 : 0) - (a.bill > 0 ? 1 : 0) || a.number - b.number).map(t => (
-          <article className={`tbl ${t.state}`} key={t.id}>
+        {[...tables].sort((a, b) => (b.bill > 0 ? 1 : 0) - (a.bill > 0 ? 1 : 0) || a.number - b.number).map(t => (
+          <article className={`tbl ${t.state} ${open === t.id ? 'open' : ''}`} key={t.id}>
             <header><b>Table {t.number}</b><span className="small muted">{t.seats} seats</span></header>
             <p className="small">{t.state === 'free' ? 'Free' : t.state === 'booked' && t.booking ? `Booked: ${t.booking.name}, ${t.booking.guests} at ${fmtTime(t.booking.at)}` : `Open bill ${money(t.bill, currency)}`}</p>
-            {t.orders.map(o => <p className="small muted" key={o.id}>{o.items.join(', ')} · {o.status}</p>)}
-            {t.bill > 0 && (
-              <div className="row">
-                <label className="sr-only" htmlFor={`m${t.id}`}>Payment method for table {t.number}</label>
-                <select id={`m${t.id}`} className="btn" value={method[t.id] || 'cash'} onChange={e => setMethod(m => ({ ...m, [t.id]: e.target.value }))}>
-                  <option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option>
-                </select>
-                <button className="btn primary" onClick={() => pay(t)}>Take {money(t.bill, currency)}</button>
-              </div>
-            )}
+            {t.orders.map(o => <p className="small muted" key={o.id}>{o.items.join(', ')}, {o.status}</p>)}
+            {t.bill > 0 && (open === t.id
+              ? <><BillPanel t={t} tables={tables} onDone={m => { setMsg(m); reload() }} /><button className="btn quiet" onClick={() => setOpen(null)}>Close the bill</button></>
+              : <button className="btn" onClick={() => setOpen(t.id)}>Open the bill, {money(t.bill, currency)}</button>)}
           </article>
         ))}
       </div>

@@ -399,6 +399,7 @@ function OneScreen({ cafe, menu }: { cafe: Cafe; menu: MenuItem[] }) {
           {shows('visit') && <button type="button" className="s-btn" onClick={() => setOpen('visit')}>Book a table</button>}
           {shows('menu') && <button type="button" className="s-link" onClick={() => setOpen('menu')}>See the menu</button>}
           {shows('order') && <button type="button" className="s-link" onClick={() => setOpen('order')}>How to order</button>}
+          {cafe.takeaway && <Link className="s-link" to={`/c/${cafe.slug}/pickup`}>Order for pickup</Link>}
           {shows('story') && cafe.story_title && <button type="button" className="s-link" onClick={() => setOpen('story')}>{cafe.story_title}</button>}
         </div>
       </div>
@@ -455,7 +456,7 @@ export default function Site() {
         <header className="s-top-bar">
           <div className="wrap s-top">
             <a href="#main" className="s-mark">{cafe.name}</a>
-            {layout !== 'one-screen' && <nav aria-label="Main">{cafe.sections.filter(s => s !== 'story' || cafe.story_title).map(s => <a key={s} href={`#${s}`}>{NAV[s]}</a>)}</nav>}
+            {layout !== 'one-screen' && <nav aria-label="Main">{cafe.sections.filter(s => s !== 'story' || cafe.story_title).map(s => <a key={s} href={`#${s}`}>{NAV[s]}</a>)}{cafe.takeaway && <Link to={`/c/${cafe.slug}/pickup`}>Order for pickup</Link>}</nav>}
           </div>
         </header>
         <main id="main">

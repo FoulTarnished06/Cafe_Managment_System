@@ -1,5 +1,5 @@
 """What customers use, without an account: a cafe's page, table bookings, and ordering from the table."""
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -7,10 +7,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from ..db import get_db
-from ..models import Cafe, CafeTable, MenuItem, Order
+from ..billing import bill, open_orders, receipt, take_payment
+from ..models import Cafe, CafeTable, MenuItem, Order, Payment
 from ..realtime import hub
 from ..serialize import cafe_public, item_public, order_out, reservation_out
-from ..services import book, pay_table, place_order
+from ..services import book, is_open_at, pay_table, place_order
 
 router = APIRouter(prefix="/api/public", tags=["public"])
 
@@ -70,6 +71,7 @@ def table_page(token: str, db: Session = Depends(get_db)) -> dict:
 class LineIn(BaseModel):
     item_id: int
     quantity: int = Field(ge=1, le=50)
+    options: list[str] = Field(default_factory=list, max_length=12)
 
 
 class OrderIn(BaseModel):
@@ -80,7 +82,7 @@ class OrderIn(BaseModel):
 @router.post("/tables/{token}/orders")
 def order_from_table(token: str, data: OrderIn, db: Session = Depends(get_db)) -> dict:
     table = table_by_token(db, token)
-    order = place_order(db, table.cafe_id, table, [(l.item_id, l.quantity) for l in data.lines], data.note)
+    order = place_order(db, table.cafe_id, table, [l.model_dump() for l in data.lines], data.note)
     out = order_out(order)
     hub.publish(table.cafe_id, "order", out)
     return out
@@ -89,20 +91,82 @@ def order_from_table(token: str, data: OrderIn, db: Session = Depends(get_db)) -
 @router.get("/tables/{token}/bill")
 def table_bill(token: str, db: Session = Depends(get_db)) -> dict:
     table = table_by_token(db, token)
-    orders = db.scalars(select(Order).where(Order.table_id == table.id, Order.paid.is_(False))
-                        .options(selectinload(Order.lines), selectinload(Order.table)).order_by(Order.created_at)).all()
-    return {"orders": [order_out(o) for o in orders], "total": round(sum(o.total for o in orders), 2)}
+    orders = open_orders(db, table.cafe_id, table.id)
+    return {"orders": [order_out(o) for o in orders], **bill(orders)}
 
 
 class PayIn(BaseModel):
     method: str = Field(pattern="^(upi|card|cash)$")
+    amount: float | None = Field(default=None, gt=0)  # one share of a split bill; leave out to pay it all
 
 
 @router.post("/tables/{token}/pay")
 def pay(token: str, data: PayIn, db: Session = Depends(get_db)) -> dict:
-    """A stand-in for a real payment provider: it marks the bill paid and takes the stock out."""
+    """A stand-in for a real payment provider: it records the payment and, once the bill is paid, the stock use."""
     table = table_by_token(db, token)
-    orders = pay_table(db, table.cafe_id, table.id, data.method)
-    total = round(sum(o.total for o in orders), 2)
-    hub.publish(table.cafe_id, "paid", {"table": table.number, "total": total})
-    return {"paid": total, "method": data.method}
+    orders, p = pay_table(db, table.cafe_id, table.id, data.method, data.amount)
+    left = bill(orders)["due"]
+    hub.publish(table.cafe_id, "paid", {"table": table.number, "total": p.amount})
+    return {"paid": p.amount, "method": data.method, "left": left, "receipt": p.receipt_token}
+
+
+@router.get("/receipts/{token}")
+def get_receipt(token: str, db: Session = Depends(get_db)) -> dict:
+    p = db.scalar(select(Payment).where(Payment.receipt_token == token))
+    if not p:
+        raise HTTPException(404, "There's no receipt at this address.")
+    return receipt(db, p)
+
+
+# ---------- Takeaway: order on the cafe's page, pick up at the counter ----------
+
+class TakeawayIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    phone: str = Field(min_length=6, max_length=40)
+    pickup_at: datetime
+    lines: list[LineIn] = Field(max_length=60)
+    note: str = Field(default="", max_length=240)
+
+
+@router.post("/cafes/{slug}/takeaway")
+def order_takeaway(slug: str, data: TakeawayIn, db: Session = Depends(get_db)) -> dict:
+    cafe = cafe_by_slug(db, slug)
+    if cafe.takeaway is False:
+        raise HTTPException(409, "This cafe isn't taking pickup orders online.")
+    when = data.pickup_at.replace(tzinfo=None)
+    if when < datetime.now() + timedelta(minutes=10):
+        raise HTTPException(422, "Pick a pickup time at least 10 minutes from now.")
+    if not is_open_at(cafe, when):
+        raise HTTPException(422, "The cafe is closed at that time. Pick a time within the opening hours.")
+    order = place_order(db, cafe.id, None, [l.model_dump() for l in data.lines], data.note, kind="takeaway",
+                        customer=(data.name.strip(), data.phone.strip()), pickup_at=when)
+    hub.publish(cafe.id, "order", order_out(order))
+    return {"token": order.token, **order_out(order)}
+
+
+def takeaway_by_token(db: Session, token: str) -> Order:
+    o = db.scalar(select(Order).where(Order.token == token).options(selectinload(Order.lines), selectinload(Order.table)))
+    if not o:
+        raise HTTPException(404, "There's no order at this address.")
+    return o
+
+
+@router.get("/takeaway/{token}")
+def takeaway_status(token: str, db: Session = Depends(get_db)) -> dict:
+    o = takeaway_by_token(db, token)
+    cafe = db.get(Cafe, o.cafe_id)
+    pays = db.scalars(select(Payment).where(Payment.cafe_id == o.cafe_id, Payment.created_at >= o.created_at)).all()
+    receipt_token = next((p.receipt_token for p in pays if o.id in (p.order_ids or []) and p.amount > 0), None)
+    return {"order": order_out(o), "cafe": cafe_public(cafe), **bill([o]), "receipt": receipt_token}
+
+
+class TakeawayPayIn(BaseModel):
+    method: str = Field(pattern="^(upi|card)$")
+
+
+@router.post("/takeaway/{token}/pay")
+def pay_takeaway(token: str, data: TakeawayPayIn, db: Session = Depends(get_db)) -> dict:
+    o = takeaway_by_token(db, token)
+    p = take_payment(db, db.get(Cafe, o.cafe_id), [o], data.method)
+    hub.publish(o.cafe_id, "paid", {"table": None, "total": p.amount})
+    return {"paid": p.amount, "receipt": p.receipt_token}

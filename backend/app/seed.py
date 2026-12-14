@@ -60,6 +60,12 @@ DIET = {
     "Egg bhurji pav": ("egg", ["egg", "gluten", "milk"]), "Cinnamon bun": ("veg", ["gluten", "milk"]),
     "Walnut brownie": ("egg", ["gluten", "milk", "egg", "nuts"]), "Butter croissant": ("veg", ["gluten", "milk"]),
 }
+# Choices guests make, with extra prices. Historical orders are at the base price.
+SIZE = {"name": "Size", "required": True, "choices": [{"name": "Regular", "price": 0}, {"name": "Large", "price": 40}]}
+MILK = {"name": "Milk", "choices": [{"name": "Oat milk", "price": 40}, {"name": "Almond milk", "price": 50}]}
+SUGAR = {"name": "Sugar", "choices": [{"name": "No sugar", "price": 0}, {"name": "Less sugar", "price": 0}, {"name": "Extra sugar", "price": 0}]}
+ITEM_OPTIONS = {"Cappuccino": [SIZE, MILK], "Cold brew": [SIZE, MILK], "Masala chai": [SUGAR], "Irani chai": [SUGAR],
+                "Espresso": [{"name": "Shots", "choices": [{"name": "Extra shot", "price": 60}]}]}
 ITEM_PHOTOS = {"Irani chai": "tea-01", "Lemon tea": "tea-06", "Paneer toastie": "plates-16",
                "Egg bhurji pav": "plates-12", "Walnut brownie": "bakes-04", "Butter croissant": "bakes-01"}
 
@@ -164,7 +170,7 @@ def build_cafe(db, spec: dict) -> None:
         diet, allergens = DIET[name]
         item = MenuItem(cafe_id=cafe.id, name=name, category=cat, price=price, description=desc,
                         photo=photo or library_photo(ITEM_PHOTOS.get(name, "")), batch_baked=baked, sort=n,
-                        diet=diet, allergens=allergens)
+                        diet=diet, allergens=allergens, options=ITEM_OPTIONS.get(name, []))
         for ing, qty in recipe.items():
             item.recipe.append(RecipeLine(ingredient=ingredients[ing], quantity=qty))
         db.add(item)
@@ -234,6 +240,8 @@ def build_cafe(db, spec: dict) -> None:
                             use[ing] += q * qty
                 orders.append({"id": order_id, "cafe_id": cafe.id, "table_id": table.id, "status": status,
                                "total": round(total, 2), "cost": round(cost, 2), "paid": paid,
+                               "tax": round(total * 0.05 / 1.05, 2), "amount_paid": round(total, 2) if paid else 0,
+                               "kind": "table", "discount": 0, "discount_note": "", "customer_name": "", "customer_phone": "",
                                "payment_method": rng.choice(["upi", "upi", "upi", "card", "cash"]) if paid else "",
                                "note": "", "created_at": at, "updated_at": at + timedelta(minutes=12),
                                "paid_at": at + timedelta(minutes=rng.randint(25, 70)) if paid else None})

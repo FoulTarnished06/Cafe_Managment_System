@@ -47,6 +47,10 @@ class DetailsIn(BaseModel):
     currency: str = Field(default="₹", max_length=8)
     hours: list[DayHours] = Field(min_length=7, max_length=7)
     booking_minutes: int = Field(default=90, ge=30, le=300)
+    gst_rate: float = Field(default=5.0, ge=0, le=28)
+    gst_included: bool = True
+    gstin: str = Field(default="", max_length=20)
+    takeaway: bool = True
 
 
 class PageIn(BaseModel):
@@ -157,6 +161,17 @@ class RecipeIn(BaseModel):
     quantity: float = Field(gt=0)
 
 
+class Choice(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    price: float = Field(default=0, ge=0)
+
+
+class OptionGroup(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    required: bool = False
+    choices: list[Choice] = Field(min_length=1, max_length=12)
+
+
 class ItemIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     description: str = Field(default="", max_length=240)
@@ -166,6 +181,7 @@ class ItemIn(BaseModel):
     available: bool = True
     batch_baked: bool = False
     diet: str = Field(default="", pattern="^(veg|egg|non-veg|)$")
+    options: list[OptionGroup] = Field(default_factory=list, max_length=6)
     allergens: list[str] = Field(default_factory=list, max_length=len(ALLERGENS))
     sort: int = 0
     recipe: list[RecipeIn] = Field(default_factory=list)
@@ -183,6 +199,7 @@ def _apply_item(db: Session, item: MenuItem, data: ItemIn, cafe_id: int) -> None
     for key in ("name", "description", "category", "price", "photo", "available", "batch_baked", "diet", "sort"):
         setattr(item, key, getattr(data, key))
     item.allergens = [a for a in ALLERGENS if a in data.allergens]
+    item.options = [g.model_dump() for g in data.options]
     item.recipe.clear()
     db.flush()
     for r in data.recipe:
