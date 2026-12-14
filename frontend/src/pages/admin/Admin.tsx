@@ -4,6 +4,8 @@ import AppShell from '../../components/AppShell'
 import Dashboard from './Dashboard'
 import { ForecastPage, WastePage, WhatIfPage } from './Insights'
 import { MenuPage, StockPage } from './Editors'
+import { CafePage, StylePage, TablesPage, TeamPage } from './Setup'
+import { Bookings } from '../staff/Staff'
 import './admin.css'
 
 export const ADMIN_NAV = [
@@ -32,6 +34,11 @@ export default function AdminPortal() {
       <Route path="what-if" element={page('Profit what-if', <WhatIfPage />)} />
       <Route path="menu" element={page('Menu and recipes', <MenuPage />)} />
       <Route path="stock" element={page('Stock', <StockPage />)} />
+      <Route path="tables" element={page('Tables and codes', <TablesPage />)} />
+      <Route path="team" element={page('Staff and shifts', <TeamPage />)} />
+      <Route path="bookings" element={page('Bookings', <Bookings />)} />
+      <Route path="cafe" element={page('Your cafe page', <CafePage />)} />
+      <Route path="style" element={page('Style', <StylePage />)} />
     </Routes>
   )
 }

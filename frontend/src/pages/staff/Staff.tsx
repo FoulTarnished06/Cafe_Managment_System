@@ -173,12 +173,14 @@ export function MyShifts() {
 }
 
 export default function StaffPortal() {
+  const { session } = useAuth()
+  const nav = session?.user.role === 'admin' ? [...STAFF_NAV, { to: '/admin', label: 'Back to admin', end: true }] : STAFF_NAV
   return (
     <Routes>
-      <Route index element={<AppShell nav={STAFF_NAV} title="Kitchen"><Kitchen /></AppShell>} />
-      <Route path="tables" element={<AppShell nav={STAFF_NAV} title="Tables and bills"><Floor /></AppShell>} />
-      <Route path="bookings" element={<AppShell nav={STAFF_NAV} title="Bookings"><Bookings /></AppShell>} />
-      <Route path="shifts" element={<AppShell nav={STAFF_NAV} title="My shifts"><MyShifts /></AppShell>} />
+      <Route index element={<AppShell nav={nav} title="Kitchen"><Kitchen /></AppShell>} />
+      <Route path="tables" element={<AppShell nav={nav} title="Tables and bills"><Floor /></AppShell>} />
+      <Route path="bookings" element={<AppShell nav={nav} title="Bookings"><Bookings /></AppShell>} />
+      <Route path="shifts" element={<AppShell nav={nav} title="My shifts"><MyShifts /></AppShell>} />
     </Routes>
   )
 }
