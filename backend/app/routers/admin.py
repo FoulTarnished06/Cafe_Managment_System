@@ -51,6 +51,8 @@ class DetailsIn(BaseModel):
     gst_included: bool = True
     gstin: str = Field(default="", max_length=20)
     takeaway: bool = True
+    loyalty_stamps: int = Field(default=0, ge=0, le=20)
+    loyalty_reward: str = Field(default="", max_length=120)
 
 
 class PageIn(BaseModel):

@@ -14,6 +14,7 @@ from ..realtime import hub
 from ..security import any_staff, decode_token
 from ..serialize import order_out, reservation_out, shift_out
 from ..services import pay_table
+from .guests import cancel
 
 router = APIRouter(prefix="/api/staff", tags=["staff"])
 NEXT = {"new": "preparing", "preparing": "ready", "ready": "served"}
@@ -185,8 +186,11 @@ def booking_status(res_id: int, data: BookingStatusIn, user: User = Depends(any_
     r = db.get(Reservation, res_id)
     if not r or r.cafe_id != user.cafe_id:
         raise HTTPException(404, "That booking isn't in your cafe.")
-    r.status = data.status
-    db.commit()
+    if data.status == "cancelled":
+        cancel(db, r)  # a cancellation frees the table for the waitlist
+    else:
+        r.status = data.status
+        db.commit()
     return reservation_out(r)
 
 

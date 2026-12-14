@@ -7,6 +7,7 @@ import { fmtDay, fmtTime, minutesSince, useApi, useLive, useTick } from '../../h
 import type { Order, OrderStatus } from '../../types'
 import { ClockBar, MyAccount, MyPay, TimeOff } from './People'
 import { StockWork } from './StockWork'
+import { LoyaltyLookup, WaitlistPanel } from './GuestTools'
 
 const NEXT: Record<OrderStatus, OrderStatus | null> = { new: 'preparing', preparing: 'ready', ready: 'served', served: null }
 const ACTION: Record<OrderStatus, string> = { new: 'Start preparing', preparing: 'Mark ready', ready: 'Mark served', served: '' }
@@ -200,6 +201,7 @@ export function Floor() {
       <p className="muted">Tables with an open bill come first. Open a bill to take something off, give a discount, move it to another table or split the payment.</p>
       {error && <Notice kind="error">{error}</Notice>}
       {msg && <Notice kind="ok">{msg}</Notice>}
+      <LoyaltyLookup />
       <PickupList />
       {data && !data.length && <p className="empty">No tables yet. {session?.user.role === 'admin' ? 'Add them under Tables.' : 'Ask your admin to add them.'}</p>}
       <div className="floor">
@@ -273,7 +275,7 @@ export default function StaffPortal() {
     <Routes>
       <Route index element={<AppShell nav={nav} title="Kitchen"><Kitchen /></AppShell>} />
       <Route path="tables" element={<AppShell nav={nav} title="Tables and bills"><Floor /></AppShell>} />
-      <Route path="bookings" element={<AppShell nav={nav} title="Bookings"><Bookings /></AppShell>} />
+      <Route path="bookings" element={<AppShell nav={nav} title="Bookings"><WaitlistPanel /><Bookings /></AppShell>} />
       <Route path="shifts" element={<AppShell nav={nav} title="My shifts"><ClockBar /><MyShifts /></AppShell>} />
       <Route path="stock" element={<AppShell nav={nav} title="Waste and stock count"><StockWork /></AppShell>} />
       <Route path="pay" element={<AppShell nav={nav} title="My pay"><MyPay /></AppShell>} />

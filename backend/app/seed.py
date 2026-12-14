@@ -148,7 +148,7 @@ def build_cafe(db, spec: dict) -> None:
                 address=spec["address"], email=f"hello@{spec['slug'].replace('-', '')}.example",
                 hours=_hours(spec["close"]), story_title=spec["story_title"], story_text=spec["story_text"],
                 hero_photos=resolve(spec["hero"]), story_photos=resolve(spec["story"]), layout=spec["layout"],
-                sections=list(DEFAULT_SECTIONS), setup_done=True,
+                sections=list(DEFAULT_SECTIONS), setup_done=True, loyalty_stamps=6, loyalty_reward="A free masala chai",
                 about="Every table has a code. Scan it, order from your phone, and the kitchen sees it straight away.")
     db.add(cafe)
     db.flush()

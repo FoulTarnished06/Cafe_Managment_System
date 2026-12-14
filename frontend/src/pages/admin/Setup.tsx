@@ -256,6 +256,14 @@ export function DetailsForm({ cafe, onSaved, submitLabel = 'Save details', prima
         <label className="check"><input type="checkbox" checked={c.gst_included} onChange={e => set('gst_included', e.target.checked)} /> Menu prices already include GST</label>
         <label className="check"><input type="checkbox" checked={c.takeaway} onChange={e => set('takeaway', e.target.checked)} /> Take pickup orders on your page</label>
       </fieldset>
+      <fieldset style={{ border: 0 }} className="form-grid">
+        <legend className="label" style={{ fontWeight: 600, marginBottom: 8 }}>Loyalty card</legend>
+        <div className="field"><label htmlFor="d-stamps">Stamps for a reward</label>
+          <input id="d-stamps" type="number" min={0} max={20} value={c.loyalty_stamps} onChange={e => set('loyalty_stamps', +e.target.value)} />
+          <span className="hint">0 turns the card off. Guests get one stamp per paid bill.</span></div>
+        <div className="field"><label htmlFor="d-reward">The reward</label>
+          <input id="d-reward" value={c.loyalty_reward} maxLength={120} placeholder="A free chai" onChange={e => set('loyalty_reward', e.target.value)} /></div>
+      </fieldset>
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
       <div className="row"><button className={`btn ${primary ? 'primary' : ''}`}>{submitLabel}</button><span className="muted small">Takes effect straight away.</span></div>
     </form>

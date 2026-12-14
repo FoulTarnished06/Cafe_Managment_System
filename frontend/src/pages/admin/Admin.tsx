@@ -9,6 +9,8 @@ import SetupWizard from './Wizard'
 import TableCards from './TableCards'
 import { ApprovalsPage, PayrollPage } from './Payroll'
 import { SuppliersPage } from './Suppliers'
+import { GuestsPage } from './Guests'
+import { WaitlistPanel } from '../staff/GuestTools'
 import { Bookings } from '../staff/Staff'
 import './admin.css'
 
@@ -25,6 +27,7 @@ export const ADMIN_NAV = [
   { to: '/admin/approvals', label: 'Approvals' },
   { to: '/admin/payroll', label: 'Payroll' },
   { to: '/admin/bookings', label: 'Bookings' },
+  { to: '/admin/guests', label: 'Guests and feedback' },
   { to: '/admin/cafe', label: 'Your cafe page' },
   { to: '/admin/style', label: 'Style and layout' },
   { to: '/staff', label: 'Kitchen screen' },
@@ -48,7 +51,8 @@ export default function AdminPortal() {
       <Route path="team" element={page('Staff and shifts', <TeamPage />)} />
       <Route path="approvals" element={page('Approvals', <ApprovalsPage />)} />
       <Route path="payroll" element={page('Payroll', <PayrollPage />)} />
-      <Route path="bookings" element={page('Bookings', <Bookings />)} />
+      <Route path="bookings" element={page('Bookings', <><WaitlistPanel /><Bookings /></>)} />
+      <Route path="guests" element={page('Guests and feedback', <GuestsPage />)} />
       <Route path="cafe" element={page('Your cafe page', <CafePage />)} />
       <Route path="style" element={page('Style and layout', <StylePage />)} />
     </Routes>

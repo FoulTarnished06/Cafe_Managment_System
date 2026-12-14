@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { api, ApiError } from '../../api'
 import type { Cafe, DayHours, MenuItem } from '../../types'
 
@@ -61,6 +62,9 @@ export function BookingForm({ cafe, title }: { cafe: Cafe; title?: string }) {
   const [result, setResult] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [manage, setManage] = useState('')
+  const [full, setFull] = useState<{ name: string; phone: string; guests: number; starts_at: string } | null>(null)
+  const [waiting, setWaiting] = useState('')
   const open = cafe.hours?.some(d => !d.closed && d.open)
   const times = open ? slots(cafe, day) : []
 
@@ -71,9 +75,13 @@ export function BookingForm({ cafe, title }: { cafe: Cafe; title?: string }) {
     if (!time) { setError('Pick a time. If none are listed, the cafe is closed that day.'); return }
     setBusy(true); setError(''); setResult('')
     try {
-      const r = await api<{ starts_at: string; guests: number; table: number }>(`/api/public/cafes/${cafe.slug}/reservations`, {
-        body: { name: f.get('name'), phone: f.get('phone'), guests: Number(f.get('guests')), starts_at: `${date}T${time}:00` },
+      const body = { name: String(f.get('name')), phone: String(f.get('phone')), guests: Number(f.get('guests')), starts_at: `${date}T${time}:00` }
+      setFull(null); setWaiting('')
+      const r = await api<{ starts_at: string; guests: number; table: number; token: string }>(`/api/public/cafes/${cafe.slug}/reservations`, { body }).catch(err => {
+        if ((err as ApiError).status === 409) setFull(body)
+        throw err
       })
+      setManage(r.token)
       const when = new Date(r.starts_at)
       setResult(`Booked: a table for ${r.guests} on ${when.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} at ${clock(time)}. It's table ${r.table}.`)
       e.currentTarget.reset()
@@ -102,7 +110,16 @@ export function BookingForm({ cafe, title }: { cafe: Cafe; title?: string }) {
       </div>
       {error && <p className="s-error" role="alert">{error}</p>}
       <button className="s-btn" disabled={busy}>{busy ? 'Booking…' : 'Book a table'}</button>
-      {result && <p className="s-sent" role="status">{result}</p>}
+      {result && <p className="s-sent" role="status">{result} <Link className="s-link" to={`/booking/${manage}`}>Confirm or cancel it here</Link>.</p>}
+      {full && !waiting && (
+        <p className="s-muted">Full at that time. <button type="button" className="s-link" style={{ background: 'none', border: 0, color: 'inherit', font: 'inherit', padding: 0 }}
+          onClick={async () => {
+            if (!full.phone) { setError('Add a phone number to join the waitlist.'); return }
+            try { const w = await api<{ token: string }>(`/api/public/cafes/${cafe.slug}/waitlist`, { body: { name: full.name, phone: full.phone, guests: full.guests, wanted_at: full.starts_at } }); setWaiting(w.token); setError('') }
+            catch (err) { setError((err as ApiError).message) }
+          }}>Join the waitlist</button>: if a table frees up, you're booked in automatically.</p>
+      )}
+      {waiting && <p className="s-sent">You're on the waitlist. <Link className="s-link" to={`/waitlist/${waiting}`}>Follow your place here</Link>.</p>}
     </form>
   )
 }

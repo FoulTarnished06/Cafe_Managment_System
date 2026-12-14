@@ -43,6 +43,8 @@ class Cafe(Base):
     gst_included: Mapped[bool] = mapped_column(Boolean, default=True)
     gstin: Mapped[str] = mapped_column(String(20), default="")
     takeaway: Mapped[bool] = mapped_column(Boolean, default=True)  # guests can order for pickup from the page
+    loyalty_stamps: Mapped[int] = mapped_column(Integer, default=0)  # stamps for a reward; 0 means no loyalty card
+    loyalty_reward: Mapped[str] = mapped_column(String(120), default="")
     booking_minutes: Mapped[int] = mapped_column(Integer, default=90)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
 
@@ -181,7 +183,48 @@ class Reservation(Base):
     starts_at: Mapped[datetime] = mapped_column(DateTime, index=True)
     status: Mapped[str] = mapped_column(String(20), default="booked")  # booked, seated, cancelled
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+    token: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)  # the guest's link to confirm or cancel
+    confirmed: Mapped[bool] = mapped_column(Boolean, default=False)
     table: Mapped[CafeTable | None] = relationship()
+
+
+class WaitlistEntry(Base):
+    """A guest waiting for a table at a time that was full. A cancellation books the first who fits."""
+    __tablename__ = "waitlist"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    phone: Mapped[str] = mapped_column(String(40), default="")
+    guests: Mapped[int] = mapped_column(Integer)
+    wanted_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    status: Mapped[str] = mapped_column(String(20), default="waiting")  # waiting, booked, removed
+    token: Mapped[str] = mapped_column(String(40), index=True)
+    reservation_id: Mapped[int | None] = mapped_column(ForeignKey("reservations.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+
+
+class LoyaltyCard(Base):
+    """Stamps a guest collects by phone number, one per paid bill."""
+    __tablename__ = "loyalty_cards"
+    __table_args__ = (UniqueConstraint("cafe_id", "phone"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    phone: Mapped[str] = mapped_column(String(20))
+    stamps: Mapped[int] = mapped_column(Integer, default=0)
+    rewards_used: Mapped[int] = mapped_column(Integer, default=0)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+
+
+class Feedback(Base):
+    """What a guest said after paying. Only the cafe's admin sees it; it is never shown on the page."""
+    __tablename__ = "feedback"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    payment_id: Mapped[int | None] = mapped_column(ForeignKey("payments.id", ondelete="SET NULL"), nullable=True, unique=True)
+    table: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    rating: Mapped[int] = mapped_column(Integer)
+    comment: Mapped[str] = mapped_column(String(1000), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, index=True)
 
 
 class Order(Base):
@@ -241,6 +284,7 @@ class Payment(Base):
     receipt_no: Mapped[str] = mapped_column(String(30), index=True)
     receipt_token: Mapped[str] = mapped_column(String(40), unique=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, index=True)
+    stamped: Mapped[bool] = mapped_column(Boolean, default=False)  # a loyalty stamp was collected for it
 
 
 class WasteLog(Base):

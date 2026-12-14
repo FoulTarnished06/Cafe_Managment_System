@@ -59,7 +59,7 @@ def make_booking(slug: str, data: BookingIn, db: Session = Depends(get_db)) -> d
     cafe = cafe_by_slug(db, slug)
     r = book(db, cafe, data.name.strip(), data.phone.strip(), data.guests, data.starts_at.replace(tzinfo=None))
     hub.publish(cafe.id, "reservation", reservation_out(r))
-    return reservation_out(r)
+    return {**reservation_out(r), "token": r.token}
 
 
 @router.get("/tables/{token}")

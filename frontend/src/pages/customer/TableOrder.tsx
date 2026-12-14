@@ -5,6 +5,7 @@ import { api, ApiError, money } from '../../api'
 import type { Cafe, MenuItem, Order, OrderStatus } from '../../types'
 import { ItemText } from './common'
 import { OptionPicker, cartKey, lineLabel, priceWith, type CartLine } from './ordering'
+import { AfterPay } from './Guest'
 import './site.css'
 import './order.css'
 import './styles-v2.css'
@@ -227,6 +228,7 @@ export default function TableOrder() {
                   </>
                 )}
                 {paid && <p className="s-sent" role="status">{paid}</p>}
+                {receipts.length > 0 && <AfterPay key={receipts[receipts.length - 1].token} cafe={cafe} receipt={receipts[receipts.length - 1].token} />}
                 {receipts.length > 0 && <ul className="t-receipts">{receipts.map((r, i) => (
                   <li key={r.token}><Link to={`/receipt/${r.token}`} target="_blank" className="s-link">Receipt {receipts.length > 1 ? i + 1 : ''} for {money(r.amount, c)}</Link></li>
                 ))}</ul>}

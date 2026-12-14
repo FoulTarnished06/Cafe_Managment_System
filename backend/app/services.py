@@ -47,7 +47,7 @@ def book(db: Session, cafe: Cafe, name: str, phone: str, guests: int, starts: da
     if not table:
         raise HTTPException(409, f"No table for {guests} is free at that time. Try another time.")
     r = Reservation(cafe_id=cafe.id, table_id=table.id, table=table, name=name, phone=phone, guests=guests,
-                    starts_at=starts)
+                    starts_at=starts, token=secrets.token_urlsafe(12))
     db.add(r)
     db.commit()
     return r

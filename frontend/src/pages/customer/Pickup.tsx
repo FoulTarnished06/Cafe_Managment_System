@@ -6,6 +6,7 @@ import { clock, ItemText } from './common'
 import { OptionPicker, cartKey, lineLabel, priceWith, type CartLine } from './ordering'
 import { useCafe } from './Site'
 import { BillLines, UpiCode } from './TableOrder'
+import { AfterPay } from './Guest'
 import './site.css'
 import './order.css'
 import './styles-v2.css'
@@ -165,6 +166,7 @@ export function PickupStatus() {
               </>
             )}
             {d.receipt && <Link className="s-link" to={`/receipt/${d.receipt}`} target="_blank">Your receipt</Link>}
+            {d.receipt && <AfterPay cafe={cafe} receipt={d.receipt} />}
           </section>
         </main>
       </div>

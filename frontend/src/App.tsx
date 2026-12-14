@@ -7,6 +7,7 @@ import Site from './pages/customer/Site'
 import TableOrder from './pages/customer/TableOrder'
 import { PickupOrder, PickupStatus } from './pages/customer/Pickup'
 import Receipt from './pages/customer/Receipt'
+import { BookingPage, WaitlistPage } from './pages/customer/Guest'
 import StaffPortal from './pages/staff/Staff'
 import AdminPortal from './pages/admin/Admin'
 import './themes/themes'
@@ -40,6 +41,8 @@ export default function App() {
       <Route path="/c/:slug/pickup" element={<PickupOrder />} />
       <Route path="/pickup/:token" element={<PickupStatus />} />
       <Route path="/receipt/:token" element={<Receipt />} />
+      <Route path="/booking/:token" element={<BookingPage />} />
+      <Route path="/waitlist/:token" element={<WaitlistPage />} />
       <Route path="/admin/*" element={<RequireRole roles={['admin']}><AdminPortal /></RequireRole>} />
       <Route path="/staff/*" element={<RequireRole roles={['admin', 'kitchen', 'floor']}><StaffPortal /></RequireRole>} />
       <Route path="*" element={<NotFound />} />

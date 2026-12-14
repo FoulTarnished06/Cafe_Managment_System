@@ -28,6 +28,8 @@ export interface Cafe {
   gst_included: boolean
   gstin: string
   takeaway: boolean
+  loyalty_stamps: number
+  loyalty_reward: string
 }
 
 export type LayoutId = 'photo-first' | 'menu-first' | 'magazine' | 'split' | 'one-screen'

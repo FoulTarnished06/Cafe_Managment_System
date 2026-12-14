@@ -224,3 +224,40 @@ def test_waste_counts_sold_out_and_purchase_orders():
     menu = client.get("/api/public/cafes/stock-cafe").json()["menu"]
     assert next(m for m in menu if m["id"] == item["id"])["sold_out"] is False
     assert client.get("/api/staff/kitchen-times", headers=h).json()["count"] == 0
+
+
+def test_booking_link_waitlist_loyalty_and_feedback():
+    h = signup("Guest Cafe", "owner@guest.example")
+    client.post("/api/admin/tables", headers=h, json={"number": 1, "seats": 2})
+    cafe = client.get("/api/admin/cafe", headers=h).json()
+    cafe.update(hours=[{"open": "00:00", "close": "23:59", "closed": False}] * 7, loyalty_stamps=2, loyalty_reward="A free chai")
+    client.put("/api/admin/cafe", headers=h, json=cafe)
+    when = (datetime.now() + timedelta(days=1)).replace(hour=12, minute=0, second=0, microsecond=0).isoformat()
+
+    first = client.post("/api/public/cafes/guest-cafe/reservations", json={"name": "A", "guests": 2, "starts_at": when}).json()
+    assert client.post("/api/public/cafes/guest-cafe/reservations", json={"name": "B", "guests": 2, "starts_at": when}).status_code == 409
+    wait = client.post("/api/public/cafes/guest-cafe/waitlist", json={"name": "B", "phone": "9876500001", "guests": 2, "wanted_at": when}).json()
+    assert client.get(f"/api/public/waitlist/{wait['token']}").json()["status"] == "waiting"
+    assert client.post(f"/api/public/bookings/{first['token']}/confirm").json()["confirmed"] is True
+    client.post(f"/api/public/bookings/{first['token']}/cancel")
+    now = client.get(f"/api/public/waitlist/{wait['token']}").json()
+    assert now["status"] == "booked" and now["booking_token"]
+
+    # Loyalty: a stamp per paid bill; two stamps earn the reward.
+    chai = client.post("/api/admin/menu", headers=h, json={"name": "Chai", "price": 60}).json()
+    t = client.get("/api/admin/tables", headers=h).json()[0]
+    receipts = []
+    for _ in range(2):
+        client.post(f"/api/public/tables/{t['token']}/orders", json={"lines": [{"item_id": chai["id"], "quantity": 1}]})
+        receipts.append(client.post(f"/api/public/tables/{t['token']}/pay", json={"method": "upi"}).json()["receipt"])
+    client.post(f"/api/public/receipts/{receipts[0]}/stamp", json={"phone": "98765 43210"})
+    assert client.post(f"/api/public/receipts/{receipts[0]}/stamp", json={"phone": "98765 43210"}).status_code == 409
+    card = client.post(f"/api/public/receipts/{receipts[1]}/stamp", json={"phone": "+91 98765 43210"}).json()
+    assert card["rewards_ready"] == 1
+    assert client.post("/api/staff/loyalty/9876543210/redeem", headers=h).json()["rewards_ready"] == 0
+
+    # Feedback, once per bill, seen by the admin.
+    assert client.post(f"/api/public/receipts/{receipts[0]}/feedback", json={"rating": 4, "comment": "Good chai"}).json()["ok"]
+    assert client.post(f"/api/public/receipts/{receipts[0]}/feedback", json={"rating": 5}).status_code == 409
+    fb = client.get("/api/admin/feedback", headers=h).json()
+    assert fb["count"] == 1 and fb["average"] == 4

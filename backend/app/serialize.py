@@ -29,6 +29,7 @@ def cafe_public(c: Cafe, draft: bool = False, menu_photos=()) -> dict:
         "photo_credits": p["photo_credits"], "library_credits": credit_line([*hero, *story, *menu_photos]),
         "booking_minutes": c.booking_minutes, "gst_rate": c.gst_rate if c.gst_rate is not None else 5.0,
         "gst_included": c.gst_included is not False, "gstin": c.gstin or "", "takeaway": c.takeaway is not False,
+        "loyalty_stamps": c.loyalty_stamps or 0, "loyalty_reward": c.loyalty_reward or "",
     }
 
 
