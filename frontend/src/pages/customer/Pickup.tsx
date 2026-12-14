@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError, money } from '../../api'
 import type { Cafe, MenuItem, Order, OrderStatus } from '../../types'
-import { clock, ItemText } from './common'
+import { clock, ItemText, PAY_AHEAD_REASON } from './common'
+import { useGuest } from './account'
 import { OptionPicker, cartKey, lineLabel, priceWith, type CartLine } from './ordering'
 import { useCafe } from './Site'
 import { BillLines, UpiCode } from './TableOrder'
@@ -37,6 +38,8 @@ export function PickupOrder() {
   const [picking, setPicking] = useState<MenuItem | null>(null)
   const [fail, setFail] = useState('')
   const [busy, setBusy] = useState(false)
+  const [method, setMethod] = useState<'upi' | 'card'>('upi')
+  const { guest, signOut } = useGuest(slug)
   const byId = useMemo(() => Object.fromEntries((data?.menu || []).map(m => [m.id, m])), [data])
   useEffect(() => { if (data) document.title = `Order for pickup from ${data.cafe.name}` }, [data])
   if (error) return <main className="plain"><h1>{error}</h1></main>
@@ -57,8 +60,9 @@ export function PickupOrder() {
     const f = new FormData(e.currentTarget)
     setBusy(true); setFail('')
     try {
-      const r = await api<{ token: string }>(`/api/public/cafes/${slug}/takeaway`, { body: {
-        name: f.get('name'), phone: f.get('phone'), pickup_at: f.get('when'), note: f.get('note'), lines: keys.map(k => cart[k]) } })
+      const r = await api<{ token: string }>(`/api/public/cafes/${slug}/takeaway`, { guest: slug, body: {
+        name: f.get('name') || '', phone: f.get('phone') || '', pickup_at: f.get('when'), note: f.get('note'), lines: keys.map(k => cart[k]),
+        method: guest ? undefined : method } })
       go(`/pickup/${r.token}`)
     } catch (err) { setFail((err as ApiError).message) } finally { setBusy(false) }
   }
@@ -98,14 +102,26 @@ export function PickupOrder() {
                   <div className="t-total"><span>Total</span><span>{money(total, c)}</span></div>
                   <div className="s-field"><label htmlFor="pk-when">Pickup time today</label>
                     <select id="pk-when" name="when">{slots.map(s => <option key={s.getTime()} value={`${s.getFullYear()}-${pad(s.getMonth() + 1)}-${pad(s.getDate())}T${pad(s.getHours())}:${pad(s.getMinutes())}:00`}>{clock(`${pad(s.getHours())}:${pad(s.getMinutes())}`)}</option>)}</select></div>
-                  <div className="s-form-row two">
-                    <div className="s-field"><label htmlFor="pk-name">Name</label><input id="pk-name" name="name" autoComplete="name" required maxLength={120} /></div>
-                    <div className="s-field"><label htmlFor="pk-phone">Phone</label><input id="pk-phone" name="phone" type="tel" autoComplete="tel" required minLength={6} maxLength={40} /></div>
-                  </div>
+                  {guest ? (
+                    <p className="s-who">Ordering as {guest.name}, {guest.phone}. <button type="button" className="s-link s-plain-btn" onClick={signOut}>Not you?</button></p>
+                  ) : (
+                    <div className="s-form-row two">
+                      <div className="s-field"><label htmlFor="pk-name">Name</label><input id="pk-name" name="name" autoComplete="name" required maxLength={120} /></div>
+                      <div className="s-field"><label htmlFor="pk-phone">Phone</label><input id="pk-phone" name="phone" type="tel" autoComplete="tel" required minLength={8} maxLength={40} /></div>
+                    </div>
+                  )}
                   <div className="s-field"><label htmlFor="pk-note">Note for the kitchen</label><input id="pk-note" name="note" maxLength={240} /></div>
+                  {!guest && (
+                    <>
+                      <p className="s-pay-note">Without an account you pay for the order now. {PAY_AHEAD_REASON} <Link className="s-link" to={`/c/${slug}/login?next=${encodeURIComponent(`/c/${slug}/pickup`)}`}>Log in</Link> to pay when you collect.</p>
+                      <fieldset className="s-methods"><legend>Pay by</legend>
+                        {([['upi', 'UPI'], ['card', 'Card']] as const).map(([v, l]) => <label key={v}><input type="radio" name="method" value={v} checked={method === v} onChange={() => setMethod(v)} /> {l}</label>)}
+                      </fieldset>
+                    </>
+                  )}
                   {fail && <p className="s-error" role="alert">{fail}</p>}
-                  <button className="s-btn t-wide" disabled={busy}>{busy ? 'Sending…' : 'Place pickup order'}</button>
-                  <p className="s-muted t-small">Pay now on the next screen, or at the counter when you collect.</p>
+                  <button className="s-btn t-wide" disabled={busy}>{busy ? 'Sending…' : guest ? 'Place pickup order' : `Pay ${money(total, c)} and place order`}</button>
+                  <p className="s-muted t-small">{guest ? 'Pay now on the next screen, or at the counter when you collect.' : 'Payments here are a demo: no money moves.'}</p>
                 </>
               )}
             </form>

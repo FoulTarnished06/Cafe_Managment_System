@@ -235,3 +235,19 @@
   .motion-on .js-card .sv-code img { width: 120px; height: 120px }
   .motion-on .js-card .sv-code b, .motion-on .js-card .sv header b { font-size: 20px }
 }
+
+/* Booking: dine in or pickup, who is booking, and paying ahead without an account */
+.s-seg { display: inline-flex; justify-self: start; border: 1px solid var(--line); border-radius: min(var(--radius), 8px); overflow: hidden }
+.s-seg button { min-height: 44px; padding: 8px 20px; background: transparent; color: inherit; border: 0; font: inherit; font-weight: 600; cursor: pointer }
+.s-seg button + button { border-left: 1px solid var(--line) }
+.s-seg button[aria-pressed='true'] { background: var(--ink); color: var(--bg) }
+.s-seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px }
+.s-who { margin: 0 }
+.s-pay { display: grid; gap: 12px }
+.s-pay-note { margin: 0; padding: 12px 16px; background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: min(var(--radius), 8px); max-width: 64ch }
+.s-methods { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center }
+.s-methods legend { font-weight: 600; float: left; margin-right: 16px }
+.s-methods label { display: flex; gap: 8px; align-items: center; min-height: 44px }
+.s-plain-btn { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer }
+.s-guest-link { font-weight: 600 }
+[data-theme='irani'] .s-booking .s-seg button[aria-pressed='true'] { background: var(--ink); color: #fff }

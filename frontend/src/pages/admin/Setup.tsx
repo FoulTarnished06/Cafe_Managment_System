@@ -35,10 +35,11 @@ export function TablesPage() {
   const [msg, setMsg] = useState('')
   async function add(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
+    const form = e.currentTarget  // the event lets go of the form once the request is awaited
+    const f = new FormData(form)
     try {
       await api('/api/admin/tables', { body: { number: +(f.get('number') || 0), seats: +(f.get('seats') || 0) } })
-      e.currentTarget.reset(); setMsg(''); reload()
+      form.reset(); setMsg(''); reload()
     } catch (err) { setMsg((err as ApiError).message) }
   }
   async function remove(t: Table) {
@@ -246,7 +247,7 @@ export function DetailsForm({ cafe, onSaved, submitLabel = 'Save details', prima
       <div className="field"><label htmlFor="d-book">Each booking holds a table for (minutes)</label>
         <input id="d-book" type="number" min={30} max={300} value={c.booking_minutes} onChange={e => set('booking_minutes', +e.target.value)} /></div>
       <fieldset style={{ border: 0 }} className="form-grid">
-        <legend className="label" style={{ fontWeight: 600, marginBottom: 8 }}>GST and pickup</legend>
+        <legend className="label" style={{ fontWeight: 600, marginBottom: 8 }}>GST, pickup and deposits</legend>
         <div className="field"><label htmlFor="d-gst">GST rate (%)</label>
           <input id="d-gst" type="number" min={0} max={28} step="0.5" value={c.gst_rate} onChange={e => set('gst_rate', +e.target.value)} />
           <span className="hint">Most cafes charge 5%.</span></div>
@@ -255,6 +256,9 @@ export function DetailsForm({ cafe, onSaved, submitLabel = 'Save details', prima
           <span className="hint">Printed on receipts.</span></div>
         <label className="check"><input type="checkbox" checked={c.gst_included} onChange={e => set('gst_included', e.target.checked)} /> Menu prices already include GST</label>
         <label className="check"><input type="checkbox" checked={c.takeaway} onChange={e => set('takeaway', e.target.checked)} /> Take pickup orders on your page</label>
+        <div className="field"><label htmlFor="d-deposit">Deposit a guest for bookings without an account ({c.currency})</label>
+          <input id="d-deposit" type="number" min={0} max={5000} step={10} value={c.booking_deposit} onChange={e => set('booking_deposit', +e.target.value)} />
+          <span className="hint">Guests without an account pay this a head when they book, and it comes off their bill. Pickup orders without an account are paid in full when placed. Set 0 to take no deposit.</span></div>
       </fieldset>
       <fieldset style={{ border: 0 }} className="form-grid">
         <legend className="label" style={{ fontWeight: 600, marginBottom: 8 }}>Loyalty card</legend>

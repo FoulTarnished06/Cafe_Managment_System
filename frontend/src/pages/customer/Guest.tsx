@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { api, ApiError } from '../../api'
+import { api, ApiError, money } from '../../api'
 import type { Cafe } from '../../types'
 import { clock } from './common'
 import '../../themes/themes'
@@ -8,7 +8,7 @@ import './site.css'
 import './order.css'
 import './styles-v2.css'
 
-interface MiniCafe { name: string; slug: string; theme: string; address?: string; phone?: string }
+interface MiniCafe { name: string; slug: string; theme: string; address?: string; phone?: string; currency?: string }
 const when = (iso: string) => `${new Date(iso).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} at ${clock(iso.slice(11, 16))}`
 
 function Frame({ cafe, children }: { cafe: MiniCafe; children: React.ReactNode }) {
@@ -25,13 +25,15 @@ function Frame({ cafe, children }: { cafe: MiniCafe; children: React.ReactNode }
 /** A guest's own booking: confirm they're coming, or cancel so the table goes to someone waiting. */
 export function BookingPage() {
   const { token } = useParams()
-  const [b, setB] = useState<{ name: string; guests: number; starts_at: string; status: string; table: number | null; confirmed: boolean; cafe: MiniCafe } | null>(null)
+  const [b, setB] = useState<{ name: string; guests: number; starts_at: string; status: string; table: number | null; confirmed: boolean; cafe: MiniCafe
+    deposit: number; deposit_left: number; refundable: boolean; refund_hours: number } | null>(null)
   const [error, setError] = useState('')
   useEffect(() => { api<NonNullable<typeof b>>(`/api/public/bookings/${token}`).then(x => { setB(x); document.title = `Your booking at ${x.cafe.name}` }).catch((e: ApiError) => setError(e.message)) }, [token])
   if (error && !b) return <main className="plain"><h1>{error}</h1></main>
   if (!b) return <main className="plain" aria-busy="true"><p>Loading…</p></main>
   const act = async (what: 'confirm' | 'cancel') => {
-    if (what === 'cancel' && !confirm('Cancel this booking? The table goes to the next guest waiting.')) return
+    const keep = b.deposit_left > 0 && !b.refundable ? ` Your ${money(b.deposit_left, b.cafe.currency)} deposit is kept, as it's less than ${b.refund_hours} hours before.` : ''
+    if (what === 'cancel' && !confirm(`Cancel this booking? The table goes to the next guest waiting.${keep}`)) return
     try { setB(await api(`/api/public/bookings/${token}/${what}`, { body: {} })); setError('') } catch (e) { setError((e as ApiError).message) }
   }
   const cancelled = b.status === 'cancelled'
@@ -44,6 +46,11 @@ export function BookingPage() {
           {!b.confirmed && <button className="s-btn" onClick={() => act('confirm')}>Confirm I'm coming</button>}
           <button className="s-link" style={{ background: 'none', border: 0, color: 'inherit', font: 'inherit', minHeight: 44 }} onClick={() => act('cancel')}>Cancel the booking</button>
         </div>
+      )}
+      {b.deposit > 0 && (
+        <p>{cancelled
+          ? (b.deposit_left > 0 ? `Your ${money(b.deposit, b.cafe.currency)} deposit was kept, as the booking was cancelled less than ${b.refund_hours} hours before.` : `Your ${money(b.deposit, b.cafe.currency)} deposit has been refunded.`)
+          : `You paid a ${money(b.deposit, b.cafe.currency)} deposit. ${b.deposit_left < b.deposit ? `${money(b.deposit - b.deposit_left, b.cafe.currency)} of it has come off your bill.` : 'It comes off your bill.'} ${b.status === 'booked' ? (b.refundable ? `Cancel at least ${b.refund_hours} hours before and you get it back.` : `It's less than ${b.refund_hours} hours to go, so a cancellation keeps the deposit.`) : ''}`}</p>
       )}
       {cancelled && <p><Link className="s-link" to={`/c/${b.cafe.slug}#visit`}>Book another time</Link></p>}
       {error && <p className="s-error" role="alert">{error}</p>}

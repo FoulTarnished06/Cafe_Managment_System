@@ -6,6 +6,7 @@ import { Invite, Login, Signup } from './pages/Auth'
 import Site from './pages/customer/Site'
 import TableOrder from './pages/customer/TableOrder'
 import { PickupOrder, PickupStatus } from './pages/customer/Pickup'
+import { GuestAccount, GuestLogin } from './pages/customer/account'
 import Receipt from './pages/customer/Receipt'
 import { BookingPage, WaitlistPage } from './pages/customer/Guest'
 import StaffPortal from './pages/staff/Staff'
@@ -39,6 +40,8 @@ export default function App() {
       <Route path="/c/:slug" element={<Site />} />
       <Route path="/t/:token" element={<TableOrder />} />
       <Route path="/c/:slug/pickup" element={<PickupOrder />} />
+      <Route path="/c/:slug/login" element={<GuestLogin />} />
+      <Route path="/c/:slug/account" element={<GuestAccount />} />
       <Route path="/pickup/:token" element={<PickupStatus />} />
       <Route path="/receipt/:token" element={<Receipt />} />
       <Route path="/booking/:token" element={<BookingPage />} />

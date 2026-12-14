@@ -28,6 +28,7 @@ export interface Cafe {
   gst_included: boolean
   gstin: string
   takeaway: boolean
+  booking_deposit: number
   loyalty_stamps: number
   loyalty_reward: string
 }

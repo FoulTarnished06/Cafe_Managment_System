@@ -59,3 +59,11 @@
 .t-stars span { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: min(var(--radius), 6px); font-weight: 600 }
 .t-stars input:checked + span { background: var(--ink); color: var(--bg); border-color: var(--ink) }
 .t-stars input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px }
+
+/* A guest's account: bookings beside pickup orders */
+.t-account { padding-block: 40px 96px; display: grid; gap: 24px }
+.t-account-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-top: 16px }
+.t-list { list-style: none; padding: 0; margin: 0 }
+.t-list li { display: grid; gap: 4px; padding-block: 12px; border-bottom: 1px solid var(--line) }
+.t-sub { font-size: 16px; font-weight: 600; margin: 32px 0 0 }
+@media (max-width: 768px) { .t-account-cols { grid-template-columns: 1fr; gap: 32px } }

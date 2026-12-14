@@ -222,7 +222,18 @@ export function Floor() {
   )
 }
 
-interface Booking { id: number; name: string; phone: string; guests: number; starts_at: string; status: string; table: number | null }
+interface Booking { id: number; name: string; phone: string; guests: number; starts_at: string; status: string; table: number | null; deposit: number; deposit_left: number; deposit_refunded: number; account: boolean }
+
+/** What a booking paid ahead, and what became of it. */
+function depositText(b: Booking): string {
+  if (!b.deposit) return b.account ? 'Has an account' : ''
+  const used = b.deposit - b.deposit_left - b.deposit_refunded
+  const parts = [`${money(b.deposit)} deposit`]
+  if (used > 0) parts.push(`${money(used)} off the bill`)
+  if (b.deposit_refunded > 0) parts.push('refunded')
+  else if (b.status === 'cancelled' && b.deposit_left > 0) parts.push('kept')
+  return parts.join(', ')
+}
 
 export function Bookings({ path = '/api/staff/reservations' }: { path?: string }) {
   const [day, setDay] = useState(new Date().toISOString().slice(0, 10))
@@ -238,11 +249,12 @@ export function Bookings({ path = '/api/staff/reservations' }: { path?: string }
       {data && !data.length && <p className="empty">No bookings for this day.</p>}
       {!!data?.length && (
         <div className="table-wrap"><table>
-          <thead><tr><th>When</th><th>Name</th><th className="num">Guests</th><th className="num">Table</th><th>Phone</th><th>Status</th><th /></tr></thead>
+          <thead><tr><th>When</th><th>Name</th><th className="num">Guests</th><th className="num">Table</th><th>Phone</th><th>Paid ahead</th><th>Status</th><th /></tr></thead>
           <tbody>{data.map(b => (
             <tr key={b.id}>
               <td>{fmtDay(b.starts_at)}, {fmtTime(b.starts_at)}</td><td>{b.name}</td><td className="num">{b.guests}</td>
-              <td className="num">{b.table ?? ''}</td><td>{b.phone}</td><td>{b.status}</td>
+              <td className="num">{b.table ?? ''}</td><td>{b.phone}</td>
+              <td>{depositText(b)}</td><td>{b.status}</td>
               <td className="row">{b.status === 'booked' && <><button className="btn" onClick={() => set(b, 'seated')}>Seat</button><button className="btn quiet" onClick={() => set(b, 'cancelled')}>Cancel</button></>}</td>
             </tr>))}</tbody>
         </table></div>

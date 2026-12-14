@@ -7,6 +7,7 @@ import '../../motion/motion.css'
 import { themeById, type Theme } from '../../themes/themes'
 import type { Cafe, MenuItem, SectionId } from '../../types'
 import { BookingForm, Hours, ItemText, Photo, todayLine } from './common'
+import { GuestLink } from './account'
 import './site.css'
 import './layouts.css'
 import './styles-v2.css'
@@ -522,7 +523,9 @@ export default function Site() {
         <header className="s-top-bar">
           <div className="wrap s-top">
             <a href="#main" className="s-mark">{cafe.name}</a>
-            {layout !== 'one-screen' && <nav aria-label="Main">{cafe.sections.filter(s => s !== 'story' || cafe.story_title).map(s => <a key={s} href={`#${s}`}>{NAV[s]}</a>)}{cafe.takeaway && <Link to={`/c/${cafe.slug}/pickup`}>Order for pickup</Link>}</nav>}
+            {layout !== 'one-screen'
+              ? <nav aria-label="Main">{cafe.sections.filter(s => s !== 'story' || cafe.story_title).map(s => <a key={s} href={`#${s}`}>{NAV[s]}</a>)}{cafe.takeaway && <Link to={`/c/${cafe.slug}/pickup`}>Order for pickup</Link>}{!preview && <GuestLink slug={cafe.slug} />}</nav>
+              : !preview && <nav aria-label="Account"><GuestLink slug={cafe.slug} /></nav>}
           </div>
         </header>
         <main id="main">
