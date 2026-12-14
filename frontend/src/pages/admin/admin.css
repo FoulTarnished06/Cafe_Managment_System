@@ -1,0 +1,24 @@
+.summary { font-size: 18px; line-height: 1.6; max-width: 72ch }
+.summary b { font-variant-numeric: tabular-nums }
+.setup { display: grid; gap: 8px }
+.pairs { display: grid; gap: 8px }
+.pairs li { padding-bottom: 8px; border-bottom: 1px solid var(--app-line) }
+.recipe-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px auto; gap: 8px; align-items: end }
+.photo-pick { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
+.photo-pick img { width: 72px; height: 72px; object-fit: cover; border-radius: var(--app-radius); border: 1px solid var(--app-line) }
+.photo-pick .ph { position: relative }
+.photo-pick .ph button { position: absolute; right: -6px; top: -6px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--app-ink); color: var(--app-bg); font-size: 14px; line-height: 1 }
+.hours-grid { display: grid; grid-template-columns: 120px repeat(2, minmax(0, 140px)) auto; gap: 8px 12px; align-items: center }
+.sim-out td.num b { font-size: 16px }
+.slider { display: grid; gap: 4px }
+.slider input { width: 100%; accent-color: var(--app-accent); min-height: 32px }
+.slider .val { font-variant-numeric: tabular-nums; font-weight: 600 }
+.week { display: grid; grid-template-columns: 140px repeat(7, minmax(96px, 1fr)); gap: 4px; font-size: 13px; min-width: 860px }
+.week > div { padding: 6px; border-radius: var(--app-radius) }
+.week .head { font-weight: 600; color: var(--app-muted) }
+.week .shift { background: color-mix(in srgb, var(--app-accent) 20%, transparent); display: flex; justify-content: space-between; gap: 4px; align-items: center }
+.week .shift button { background: none; border: 0; color: inherit; min-height: 24px; padding: 0 4px }
+.qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px }
+.qr b { font-size: 20px }
+.qr a { font-size: 12px; word-break: break-all }
+@media print { .qr-grid { grid-template-columns: repeat(3, 1fr) } .qr { break-inside: avoid; border: 1px solid #000 } }

@@ -1,0 +1,30 @@
+import type { ReactNode } from 'react'
+import { Route, Routes } from 'react-router-dom'
+import AppShell from '../../components/AppShell'
+import Dashboard from './Dashboard'
+import './admin.css'
+
+export const ADMIN_NAV = [
+  { to: '/admin', label: 'Today', end: true },
+  { to: '/admin/forecast', label: 'Forecast' },
+  { to: '/admin/waste', label: 'Waste and reorders' },
+  { to: '/admin/what-if', label: 'Profit what-if' },
+  { to: '/admin/menu', label: 'Menu and recipes' },
+  { to: '/admin/stock', label: 'Stock' },
+  { to: '/admin/tables', label: 'Tables and codes' },
+  { to: '/admin/team', label: 'Staff and shifts' },
+  { to: '/admin/bookings', label: 'Bookings' },
+  { to: '/admin/cafe', label: 'Your cafe page' },
+  { to: '/admin/style', label: 'Style' },
+  { to: '/staff', label: 'Kitchen screen' },
+]
+
+export const page = (title: string, el: ReactNode) => <AppShell nav={ADMIN_NAV} title={title}>{el}</AppShell>
+
+export default function AdminPortal() {
+  return (
+    <Routes>
+      <Route index element={page('Today', <Dashboard />)} />
+    </Routes>
+  )
+}
