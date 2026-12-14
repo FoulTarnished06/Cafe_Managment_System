@@ -3,7 +3,7 @@
 .setup { display: grid; gap: 8px }
 .pairs { display: grid; gap: 8px }
 .pairs li { padding-bottom: 8px; border-bottom: 1px solid var(--app-line) }
-.recipe-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px auto; gap: 8px; align-items: end }
+.recipe-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px 32px auto; gap: 8px; align-items: center; margin-bottom: 8px }
 .photo-pick { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
 .photo-pick img { width: 72px; height: 72px; object-fit: cover; border-radius: var(--app-radius); border: 1px solid var(--app-line) }
 .photo-pick .ph { position: relative }

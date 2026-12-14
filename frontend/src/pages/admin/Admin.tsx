@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router-dom'
 import AppShell from '../../components/AppShell'
 import Dashboard from './Dashboard'
 import { ForecastPage, WastePage, WhatIfPage } from './Insights'
+import { MenuPage, StockPage } from './Editors'
 import './admin.css'
 
 export const ADMIN_NAV = [
@@ -29,6 +30,8 @@ export default function AdminPortal() {
       <Route path="forecast" element={page('Forecast', <ForecastPage />)} />
       <Route path="waste" element={page('Waste and reorders', <WastePage />)} />
       <Route path="what-if" element={page('Profit what-if', <WhatIfPage />)} />
+      <Route path="menu" element={page('Menu and recipes', <MenuPage />)} />
+      <Route path="stock" element={page('Stock', <StockPage />)} />
     </Routes>
   )
 }
