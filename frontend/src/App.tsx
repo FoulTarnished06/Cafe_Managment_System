@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import Landing from './pages/Landing'
 import { Login, Signup } from './pages/Auth'
 import Site from './pages/customer/Site'
+import TableOrder from './pages/customer/TableOrder'
 import './themes/themes'
 
 function NotFound() {
@@ -30,6 +31,7 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/c/:slug" element={<Site />} />
+      <Route path="/t/:token" element={<TableOrder />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   )
