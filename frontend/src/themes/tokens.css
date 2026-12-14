@@ -1,0 +1,71 @@
+/* Each style sets two token families:
+   - the site tokens (--bg, --ink ...) for customer pages, at full strength;
+   - the app tokens (--app-*) for the staff and admin portals: same colours and type, calmer. */
+
+[data-theme] {
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --upper: none;
+  --display-lh: 1.05;
+  --radius: 0px;
+  --app-radius: 4px;
+}
+
+[data-theme='editorial-motion'], [data-theme='editorial'] {
+  --bg: #000; --surface: #0e0d0c; --ink: #f4f1ea; --muted: #a19b92; --line: #2b2925;
+  --accent: #f4f1ea; --accent-ink: #000; --frame: #f4f1ea; --focus: #f4f1ea;
+  --display: 'League Gothic', 'Arial Narrow', sans-serif; --body: 'Libre Caslon Text', Georgia, serif;
+  --upper: uppercase; --display-lh: .88;
+  --app-bg: #0e0d0c; --app-surface: #171614; --app-ink: #f4f1ea; --app-muted: #a8a299; --app-line: #2e2b27;
+  --app-side: #000; --app-side-ink: #f4f1ea; --app-accent: #f4f1ea; --app-accent-ink: #000;
+  --app-display: var(--display); --app-body: var(--body);
+  --chart: #f4f1ea; --chart-2: #6f6a62; --heat-lo: #1d1c1a; --heat-hi: #f4f1ea;
+  color-scheme: dark;
+}
+[data-theme='editorial'] { --accent: #ffd23a; --focus: #ffd23a; --app-accent: #ffd23a; --chart: #ffd23a; --heat-hi: #ffd23a }
+
+[data-theme='editorial-green'], [data-theme='green'] {
+  --bg: #0d2620; --surface: #081a16; --ink: #f1e8d6; --muted: #b3bfb4; --line: #2a463d;
+  --accent: #ee8a3c; --accent-ink: #081a16; --brass: #c79a5b; --frame: #f1e8d6; --focus: #ee8a3c;
+  --display: 'League Gothic', 'Arial Narrow', sans-serif; --body: 'Libre Caslon Text', Georgia, serif;
+  --upper: uppercase; --display-lh: .88;
+  --app-bg: #0f2a23; --app-surface: #12332b; --app-ink: #f1e8d6; --app-muted: #b3bfb4; --app-line: #2a463d;
+  --app-side: #081a16; --app-side-ink: #f1e8d6; --app-accent: #ee8a3c; --app-accent-ink: #081a16;
+  --app-display: var(--display); --app-body: var(--body);
+  --chart: #ee8a3c; --chart-2: #6f8f82; --heat-lo: #173a31; --heat-hi: #ee8a3c;
+  color-scheme: dark;
+}
+[data-theme='green'] {
+  --display: 'Gilda Display', Georgia, serif; --body: 'Jost', system-ui, sans-serif; --upper: none; --display-lh: 1.05;
+  --app-display: var(--display); --app-body: var(--body); --chart: #c79a5b; --heat-hi: #c79a5b;
+}
+
+[data-theme='homely'] {
+  --bg: #f7ebd6; --surface: #fff8ec; --ink: #2e1a10; --muted: #6e5242; --line: #e2ceb0; --chai: #3b1d12;
+  --accent: #f5a40c; --accent-ink: #3b1d12; --frame: #fff; --focus: #d46a0e;
+  --display: 'Gloock', Georgia, serif; --body: 'Figtree', system-ui, sans-serif; --radius: 16px;
+  --app-bg: #fbf5ea; --app-surface: #fff; --app-ink: #2e1a10; --app-muted: #6e5242; --app-line: #e8d8bd;
+  --app-side: #3b1d12; --app-side-ink: #f7ebd6; --app-accent: #f5a40c; --app-accent-ink: #3b1d12; --app-radius: 8px;
+  --app-display: var(--display); --app-body: var(--body);
+  --chart: #8a4f26; --chart-2: #d9c3a3; --heat-lo: #f4e7cf; --heat-hi: #a92f45;
+}
+
+[data-theme='irani'] {
+  --bg: #f1f2f0; --surface: #fff; --ink: #1a1a1a; --muted: #545454; --line: #d6d8d4; --teal: #1e5a5c; --teal-d: #123f41;
+  --gold: #e7c66d; --accent: #c9321e; --accent-ink: #fff; --frame: #1a1a1a; --focus: #c9321e;
+  --display: 'Rozha One', Georgia, serif; --body: 'Hind', system-ui, sans-serif; --radius: 4px;
+  --app-bg: #f1f2f0; --app-surface: #fff; --app-ink: #1a1a1a; --app-muted: #545454; --app-line: #d6d8d4;
+  --app-side: #1e5a5c; --app-side-ink: #fff; --app-accent: #c9321e; --app-accent-ink: #fff;
+  --app-display: var(--display); --app-body: var(--body);
+  --chart: #1e5a5c; --chart-2: #b9c4c2; --heat-lo: #e6eceb; --heat-hi: #1e5a5c;
+}
+
+[data-theme='terminal'] {
+  --bg: #0c0904; --surface: #15100a; --ink: #ffb347; --muted: #b98a4a; --line: #3b2a14;
+  --accent: #ff6a1a; --accent-ink: #0c0904; --frame: #3b2a14; --focus: #ff6a1a;
+  --display: 'VT323', monospace; --body: 'Martian Mono', monospace; --display-lh: .9;
+  --app-bg: #0c0904; --app-surface: #15100a; --app-ink: #ffb347; --app-muted: #b98a4a; --app-line: #3b2a14;
+  --app-side: #080602; --app-side-ink: #ffb347; --app-accent: #ff6a1a; --app-accent-ink: #0c0904;
+  --app-display: var(--display); --app-body: var(--body);
+  --chart: #ffb347; --chart-2: #6b4f28; --heat-lo: #1d150a; --heat-hi: #ffb347;
+  color-scheme: dark;
+}

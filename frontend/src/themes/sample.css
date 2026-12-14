@@ -1,0 +1,10 @@
+.theme-sample { background: var(--bg); color: var(--ink); padding: 16px; height: 132px; display: grid; align-content: space-between; overflow: hidden; border-radius: var(--radius) }
+.ts-name { font: 400 40px/var(--display-lh) var(--display); text-transform: var(--upper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ts-row { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.ts-line { flex: 1; height: 1px; background: var(--line) }
+.ts-btn { background: var(--accent); color: var(--accent-ink); font: 500 13px/1 var(--body); padding: 8px 12px; border-radius: min(var(--radius), 6px) }
+[data-theme='homely'].theme-sample { box-shadow: inset 0 0 0 8px var(--chai) }
+[data-theme='irani'].theme-sample { background: var(--teal); color: #fff }
+[data-theme='irani'] .ts-name { color: var(--gold); background: #1a1a1a; justify-self: start; padding: 4px 12px 0; font-size: 28px; border: 2px solid var(--gold) }
+[data-theme='green'] .ts-line, [data-theme='editorial-green'] .ts-line { background: var(--brass) }
+[data-theme='terminal'] .ts-name { text-shadow: 0 0 10px #ff9d2a55 }
