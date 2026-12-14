@@ -2,7 +2,9 @@
 from .library import LAYOUTS, SECTIONS, credit_line
 from .models import PAGE_FIELDS, Cafe, CafeTable, Ingredient, MenuItem, Order, Reservation, Shift, User
 
-THEMES = {"editorial-motion", "editorial", "editorial-green", "green", "homely", "irani", "terminal"}
+THEMES = {"editorial-motion", "editorial", "editorial-green", "green", "homely", "irani", "terminal",
+          # added in v2
+          "minimalism", "brutalism", "constructivism", "swiss", "editorial-style", "hand-drawn", "retro", "flat", "bento"}
 
 
 def page_values(c: Cafe, draft: bool = False) -> dict:

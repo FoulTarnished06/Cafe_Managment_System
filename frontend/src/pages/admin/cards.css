@@ -16,8 +16,8 @@
 .tc-how { font-size: 18px; max-width: 30ch }
 .tc-url { color: var(--muted); font-size: 14px }
 
-[data-theme^='editorial'] .tc { background: var(--frame); color: #111; border: 0 }
-[data-theme^='editorial'] .tc-url { color: #555 }
+[data-theme^='editorial']:not([data-theme='editorial-style']) .tc { background: var(--frame); color: #111; border: 0 }
+[data-theme^='editorial']:not([data-theme='editorial-style']) .tc-url { color: #555 }
 [data-theme='irani'] .tc { background: var(--teal); color: #fff; border: 12px solid #1a1a1a; outline: 2px solid var(--gold); outline-offset: -20px }
 [data-theme='irani'] .tc-cafe { color: var(--gold) }
 [data-theme='irani'] .tc-url { color: #cfe3e1 }
@@ -32,3 +32,10 @@
   .tc { height: 128mm; padding: 10mm }
   .tc:nth-child(4n) { break-after: page }
 }
+[data-theme='brutalism'] .tc { border: 3px solid #000; box-shadow: 6px 6px 0 #000; border-radius: 0 }
+[data-theme='constructivism'] .tc { border: 6px solid #111; background: linear-gradient(170deg, var(--surface) 0 70%, var(--accent) 70%) }
+[data-theme='swiss'] .tc { border: 0; border-top: 8px solid #000; border-radius: 0 }
+[data-theme='hand-drawn'] .tc { border: 2px solid var(--ink); border-radius: var(--sketch) }
+[data-theme='retro'] .tc { border: 6px solid var(--ink); border-radius: 24px }
+[data-theme='flat'] .tc { border: 0; background: var(--block-1) }
+[data-theme='bento'] .tc { border: 0; border-radius: 20px }

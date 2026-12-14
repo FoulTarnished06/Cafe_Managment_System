@@ -1,15 +1,15 @@
 .theme-sample { background: var(--bg); color: var(--ink); padding: 16px; height: 160px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; overflow: hidden; border-radius: var(--radius) }
 .theme-sample:not(:has(.ts-photo)) { grid-template-columns: minmax(0, 1fr) }
-.ts-text { display: grid; align-content: space-between; min-width: 0; gap: 12px }
-.ts-name { font: 400 36px/var(--display-lh) var(--display); text-transform: var(--upper); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.ts-text { display: grid; align-content: space-between; min-width: 0; gap: 12px; container-type: inline-size }
+.ts-name { font: 400 36px/var(--display-lh) var(--display); text-transform: var(--upper); overflow-wrap: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
 .ts-row { display: flex; align-items: center; justify-content: space-between; gap: 12px }
 .ts-line { flex: 1; height: 1px; background: var(--line) }
 .ts-btn { background: var(--accent); color: var(--accent-ink); font: 500 12px/1 var(--body); padding: 8px 12px; border-radius: min(var(--radius), 6px); white-space: nowrap }
 .ts-photo { min-width: 0; overflow: hidden }
 .ts-photo img { width: 100%; height: 100%; object-fit: cover; display: block }
 
-[data-theme^='editorial'] .ts-photo { background: var(--frame); padding: 6px 6px 8px }
-[data-theme^='editorial'] .ts-photo img { filter: saturate(.85) contrast(1.06) }
+[data-theme^='editorial']:not([data-theme='editorial-style']) .ts-photo { background: var(--frame); padding: 6px 6px 8px }
+[data-theme^='editorial']:not([data-theme='editorial-style']) .ts-photo img { filter: saturate(.85) contrast(1.06) }
 [data-theme='editorial-green'] .ts-photo { transform: rotate(1.5deg) }
 [data-theme='green'] .ts-photo { padding: 4px; border: 1px solid var(--brass) }
 [data-theme='homely'].theme-sample { box-shadow: inset 0 0 0 8px var(--chai); padding: 20px }
@@ -20,3 +20,34 @@
 [data-theme='terminal'] .ts-photo { border: 1px solid var(--line); padding: 4px }
 [data-theme='terminal'] .ts-photo img { filter: grayscale(1) sepia(1) saturate(2.4) hue-rotate(-8deg) contrast(1.15) brightness(.9) }
 [data-theme='green'] .ts-line, [data-theme='editorial-green'] .ts-line { background: var(--brass) }
+
+/* v2 styles */
+[data-theme='minimalism'] .ts-name { font-weight: 500; letter-spacing: -.03em }
+[data-theme='brutalism'].theme-sample { border: 3px solid #000 }
+[data-theme='brutalism'] .ts-photo { border: 3px solid #000; box-shadow: 4px 4px 0 #000 }
+[data-theme='brutalism'] .ts-btn { border: 2px solid #000; box-shadow: 2px 2px 0 #000; border-radius: 0 }
+[data-theme='constructivism'].theme-sample { background: linear-gradient(172deg, var(--bg) 0 46%, var(--accent) 46% 62%, var(--bg) 62%) }
+[data-theme='constructivism'] .ts-name { font-weight: 900 }
+[data-theme='constructivism'] .ts-photo img { filter: grayscale(1) contrast(1.35) }
+[data-theme='constructivism'] .ts-photo { border: 4px solid #111 }
+[data-theme='swiss'] .ts-name { font-weight: 700; letter-spacing: -.04em }
+[data-theme='swiss'] .ts-line { height: 3px; background: #000 }
+[data-theme='editorial-style'] .ts-name { font-style: italic }
+[data-theme='editorial-style'] .ts-photo { border: 1px solid var(--line); padding: 4px; background: var(--frame) }
+[data-theme='hand-drawn'] .ts-name { font-weight: 700 }
+[data-theme='hand-drawn'] .ts-photo { background: #fff; padding: 4px 4px 12px; transform: rotate(-2deg); box-shadow: 0 2px 6px rgb(0 0 0 / .15) }
+[data-theme='hand-drawn'] .ts-btn { border: 2px solid var(--ink); border-radius: var(--sketch) }
+[data-theme='retro'] .ts-photo { border: 4px solid var(--ink); border-radius: 14px }
+[data-theme='retro'] .ts-photo img { filter: sepia(.35) saturate(1.2) }
+[data-theme='retro'] .ts-line { height: 9px; background: linear-gradient(var(--ink) 0 33%, var(--accent) 33% 66%, var(--mustard) 66%) }
+[data-theme='flat'].theme-sample { background: linear-gradient(90deg, var(--bg) 0 55%, var(--block-1) 55%) }
+[data-theme='flat'] .ts-name { font-weight: 700 }
+[data-theme='flat'] .ts-photo { border-radius: 8px }
+[data-theme='bento'].theme-sample { gap: 8px; padding: 8px }
+[data-theme='bento'] .ts-text { background: var(--tile); border-radius: 14px; padding: 12px }
+[data-theme='bento'] .ts-name { font-weight: 800; font-size: 28px }
+[data-theme='bento'] .ts-photo { border-radius: 14px }
+/* Names are sized to their box, so long ones like Constructivism fit whole. */
+.theme-sample .ts-name { font-size: min(36px, 14cqi) }
+[data-theme='brutalism'] .ts-name { font-size: min(28px, 11.5cqi) }
+[data-theme='constructivism'] .ts-name { font-size: min(36px, 13cqi) }

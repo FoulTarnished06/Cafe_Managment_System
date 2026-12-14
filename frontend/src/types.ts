@@ -1,4 +1,5 @@
 export type ThemeId = 'editorial-motion' | 'editorial' | 'editorial-green' | 'green' | 'homely' | 'irani' | 'terminal'
+  | 'minimalism' | 'brutalism' | 'constructivism' | 'swiss' | 'editorial-style' | 'hand-drawn' | 'retro' | 'flat' | 'bento'
 
 export interface DayHours { open: string; close: string; closed: boolean }
 

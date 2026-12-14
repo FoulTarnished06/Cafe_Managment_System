@@ -69,3 +69,97 @@
   --chart: #ffb347; --chart-2: #6b4f28; --heat-lo: #1d150a; --heat-hi: #ffb347;
   color-scheme: dark;
 }
+
+/* ---------- The nine styles added in v2 ---------- */
+
+[data-theme='minimalism'] {
+  --bg: #fafaf8; --surface: #fff; --ink: #141414; --muted: #6b6b68; --line: #e4e4e0;
+  --accent: #141414; --accent-ink: #fafaf8; --frame: #fff; --focus: #141414;
+  --display: 'Instrument Sans', system-ui, sans-serif; --body: 'Instrument Sans', system-ui, sans-serif; --display-lh: 1;
+  --app-bg: #fafaf8; --app-surface: #fff; --app-ink: #141414; --app-muted: #6b6b68; --app-line: #e8e8e4;
+  --app-side: #fff; --app-side-ink: #141414; --app-accent: #141414; --app-accent-ink: #fafaf8;
+  --app-display: var(--display); --app-body: var(--body);
+  --chart: #141414; --chart-2: #b5b5b0; --heat-lo: #f0f0ec; --heat-hi: #141414;
+}
+
+[data-theme='brutalism'] {
+  --bg: #fff1cf; --surface: #fff; --ink: #000; --muted: #3d3d3d; --line: #000;
+  --accent: #ff5a36; --accent-ink: #000; --frame: #fff; --focus: #000; --shadow: 6px 6px 0 #000;
+  --display: 'Archivo Black', 'Arial Black', sans-serif; --body: 'Archivo', system-ui, sans-serif; --display-lh: .95;
+  --app-bg: #fff8e6; --app-surface: #fff; --app-ink: #000; --app-muted: #3d3d3d; --app-line: #000;
+  --app-side: #000; --app-side-ink: #fff1cf; --app-accent: #ff5a36; --app-accent-ink: #000;
+  --app-display: var(--display); --app-body: var(--body);
+  --chart: #000; --chart-2: #ff5a36; --heat-lo: #fff1cf; --heat-hi: #000;
+}
+
+[data-theme='constructivism'] {
+  --bg: #efe6d2; --surface: #f8f2e4; --ink: #111; --muted: #4a4339; --line: #111;
+  --accent: #d7261e; --accent-ink: #fff; --frame: #111; --focus: #d7261e;
+  --display: 'Big Shoulders Display', 'Arial Narrow', sans-serif; --body: 'Archivo', system-ui, sans-serif;
+  --upper: uppercase; --display-lh: .86;
+  --app-bg: #f3ecdc; --app-surface: #fbf7ee; --app-ink: #111; --app-muted: #4a4339; --app-line: #cfc4ad;
+  --app-side: #111; --app-side-ink: #efe6d2; --app-accent: #d7261e; --app-accent-ink: #fff;
+  --app-display: var(--display); --app-body: var(--body);
+  --chart: #d7261e; --chart-2: #111; --heat-lo: #e6dcc5; --heat-hi: #d7261e;
+}
+
+[data-theme='swiss'] {
+  --bg: #fff; --surface: #f3f3f3; --ink: #000; --muted: #555; --line: #000;
+  --accent: #e30613; --accent-ink: #fff; --frame: #fff; --focus: #e30613;
+  --display: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; --body: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; --display-lh: .92;
+  --app-bg: #fff; --app-surface: #f5f5f5; --app-ink: #000; --app-muted: #555; --app-line: #ddd;
+  --app-side: #fff; --app-side-ink: #000; --app-accent: #e30613; --app-accent-ink: #fff;
+  --app-display: var(--display); --app-body: var(--body);
+  --chart: #000; --chart-2: #e30613; --heat-lo: #f0f0f0; --heat-hi: #000;
+}
+
+[data-theme='editorial-style'] {
+  --bg: #f6f2ea; --surface: #fffdf8; --ink: #1b1a18; --muted: #5e584f; --line: #d9d1c3;
+  --accent: #6e1d1d; --accent-ink: #fff; --frame: #fffdf8; --focus: #6e1d1d;
+  --display: 'Fraunces', Georgia, serif; --body: 'Newsreader', Georgia, serif; --display-lh: 1;
+  --app-bg: #f8f5ee; --app-surface: #fffdf8; --app-ink: #1b1a18; --app-muted: #5e584f; --app-line: #e2dbce;
+  --app-side: #1b1a18; --app-side-ink: #f6f2ea; --app-accent: #6e1d1d; --app-accent-ink: #fff;
+  --app-display: var(--display); --app-body: var(--body);
+  --chart: #1b1a18; --chart-2: #b9ae9c; --heat-lo: #eee8dc; --heat-hi: #6e1d1d;
+}
+
+[data-theme='hand-drawn'] {
+  --bg: #fbf7ef; --surface: #fff; --ink: #2b2b2b; --muted: #5d5a55; --line: #2b2b2b;
+  --accent: #ffcf4a; --accent-ink: #2b2b2b; --frame: #fff; --focus: #2b2b2b;
+  --sketch: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --display: 'Caveat', 'Comic Sans MS', cursive; --body: 'Patrick Hand', 'Comic Sans MS', sans-serif; --display-lh: .95;
+  --app-bg: #fbf7ef; --app-surface: #fff; --app-ink: #2b2b2b; --app-muted: #5d5a55; --app-line: #d8d2c6;
+  --app-side: #fff; --app-side-ink: #2b2b2b; --app-accent: #ffcf4a; --app-accent-ink: #2b2b2b; --app-radius: 6px;
+  --app-display: var(--display); --app-body: var(--body);
+  --chart: #2b2b2b; --chart-2: #e0a800; --heat-lo: #f3eee3; --heat-hi: #2b2b2b;
+}
+
+[data-theme='retro'] {
+  --bg: #f3e3c3; --surface: #fbf0d9; --ink: #3a2416; --muted: #6b4b34; --line: #d9bf91;
+  --accent: #e4572e; --accent-ink: #fff8ec; --frame: #fbf0d9; --focus: #e4572e; --mustard: #e8a33d; --teal: #2f6f6a;
+  --display: 'Shrikhand', Georgia, serif; --body: 'Karla', system-ui, sans-serif; --display-lh: 1.05; --radius: 16px;
+  --app-bg: #f7ebd2; --app-surface: #fdf6e7; --app-ink: #3a2416; --app-muted: #6b4b34; --app-line: #e2cca3;
+  --app-side: #3a2416; --app-side-ink: #f3e3c3; --app-accent: #e4572e; --app-accent-ink: #fff8ec; --app-radius: 10px;
+  --app-display: var(--display); --app-body: var(--body);
+  --chart: #e4572e; --chart-2: #2f6f6a; --heat-lo: #f0dfbd; --heat-hi: #e4572e;
+}
+
+[data-theme='flat'] {
+  --bg: #f4f6f8; --surface: #fff; --ink: #1d2b36; --muted: #50606d; --line: #dde3e8;
+  --accent: #00a37a; --accent-ink: #fff; --frame: #fff; --focus: #00a37a; --block-1: #ffd36b; --block-2: #cfe8f6; --block-3: #ffd9cc;
+  --display: 'Rubik', system-ui, sans-serif; --body: 'Rubik', system-ui, sans-serif; --display-lh: 1; --radius: 8px;
+  --app-bg: #f4f6f8; --app-surface: #fff; --app-ink: #1d2b36; --app-muted: #50606d; --app-line: #e1e6ea;
+  --app-side: #1d2b36; --app-side-ink: #f4f6f8; --app-accent: #00a37a; --app-accent-ink: #fff; --app-radius: 6px;
+  --app-display: var(--display); --app-body: var(--body);
+  --chart: #00a37a; --chart-2: #9fb0bc; --heat-lo: #e8edf1; --heat-hi: #00a37a;
+}
+
+[data-theme='bento'] {
+  --bg: #ece8e1; --surface: #fff; --ink: #1c1c1c; --muted: #5c5a55; --line: #dcd7ce;
+  --accent: #ff7a1a; --accent-ink: #1c1c1c; --frame: #fff; --focus: #1c1c1c; --tile: #fff; --tile-dark: #1c1c1c;
+  --display: 'Bricolage Grotesque', system-ui, sans-serif; --body: 'Bricolage Grotesque', system-ui, sans-serif; --display-lh: .95; --radius: 20px;
+  --app-bg: #f1eee8; --app-surface: #fff; --app-ink: #1c1c1c; --app-muted: #5c5a55; --app-line: #e2ddd4;
+  --app-side: #1c1c1c; --app-side-ink: #f1eee8; --app-accent: #ff7a1a; --app-accent-ink: #1c1c1c; --app-radius: 12px;
+  --app-display: var(--display); --app-body: var(--body);
+  --chart: #1c1c1c; --chart-2: #ff7a1a; --heat-lo: #efebe4; --heat-hi: #ff7a1a;
+}

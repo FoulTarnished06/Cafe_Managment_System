@@ -9,6 +9,7 @@ import type { Cafe, MenuItem, SectionId } from '../../types'
 import { BookingForm, Hours, ItemText, Photo, todayLine } from './common'
 import './site.css'
 import './layouts.css'
+import './styles-v2.css'
 
 const STEPS = [
   ['Scan the code on your table', 'Your phone camera opens the menu. There is nothing to install.'],
@@ -55,8 +56,23 @@ function Actions({ cafe }: { cafe: Cafe }) {
 // ---------- Tops of the page ----------
 
 /** Photo first: the hero each style was drawn with. */
-function StyleHero({ cafe, theme }: { cafe: Cafe; theme: Theme }) {
+function StyleHero({ cafe, theme, menu }: { cafe: Cafe; theme: Theme; menu: MenuItem[] }) {
   const photos = cafe.hero_photos
+  if (theme.hero === 'bento') {
+    const dish = menu.find(m => m.photo)
+    return (
+      <div className="wrap s-hero hero-bento">
+        <div className="bento-grid">
+          <div className="b-tile b-name"><h1 className="s-h1">{cafe.name}</h1><p className="s-lede">{cafe.tagline}</p><Actions cafe={cafe} /></div>
+          <div className="b-tile b-photo">{photos[0] && <img src={photos[0]} alt={`At ${cafe.name}`} />}</div>
+          <div className="b-tile b-hours"><b>Today</b><span>{todayLine(cafe).replace('Open today ', '') || 'See our hours'}</span></div>
+          <div className="b-tile b-where"><b>Where</b><span>{cafe.address || 'Address coming soon'}</span></div>
+          {photos[1] && <div className="b-tile b-photo2"><img src={photos[1]} alt={`At ${cafe.name}, photo 2`} /></div>}
+          {dish && <div className="b-tile b-dish"><img src={dish.photo} alt={dish.name} /><div><span>{dish.name}</span><span>{money(dish.price, cafe.currency)}</span></div></div>}
+        </div>
+      </div>
+    )
+  }
   if (theme.hero === 'stack' && photos.length) {
     return (
       <div className="s-hero hero-stack">
@@ -447,7 +463,7 @@ export default function Site() {
           {layout === 'split' && <SplitPage cafe={cafe} menu={menu} />}
           {(layout === 'photo-first' || layout === 'menu-first' || layout === 'magazine') && (
             <>
-              {layout === 'photo-first' && <StyleHero cafe={cafe} theme={theme} />}
+              {layout === 'photo-first' && <StyleHero cafe={cafe} theme={theme} menu={menu} />}
               {layout === 'menu-first' && <ShortTop cafe={cafe} />}
               {layout === 'magazine' && <CoverTop cafe={cafe} />}
               <div className="s-tiles" aria-hidden="true" />

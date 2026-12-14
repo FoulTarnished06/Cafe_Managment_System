@@ -6,6 +6,7 @@ import type { Cafe, MenuItem, Order, OrderStatus } from '../../types'
 import { ItemText } from './common'
 import './site.css'
 import './order.css'
+import './styles-v2.css'
 
 type Suggestion = { item_id: number; name: string; price: number; reason: string } | null
 

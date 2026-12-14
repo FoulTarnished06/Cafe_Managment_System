@@ -6,7 +6,7 @@ export interface Theme {
   id: ThemeId
   name: string
   description: string
-  hero: 'stack' | 'bleed' | 'split' | 'wide'
+  hero: 'stack' | 'bleed' | 'split' | 'wide' | 'bento'
   motion: boolean
   swatch: [string, string, string]
 }
@@ -35,6 +35,34 @@ export const THEMES: Theme[] = [
   { id: 'terminal', name: 'Amber terminal', hero: 'split', motion: false,
     description: 'An old computer screen: amber text on black, faint scanlines and amber-tinted photos.',
     swatch: ['#0c0904', '#ffb347', '#ff6a1a'] },
+  // Added in v2.
+  { id: 'minimalism', name: 'Minimalism', hero: 'wide', motion: false,
+    description: 'An off-white page, one typeface, hairlines, unframed photos and a black button. Nothing extra.',
+    swatch: ['#fafaf8', '#141414', '#6b6b68'] },
+  { id: 'brutalism', name: 'Brutalism & Neobrutalism', hero: 'split', motion: false,
+    description: 'Thick black borders, hard offset shadows, square corners, chunky type and a tomato-red button.',
+    swatch: ['#fff1cf', '#000000', '#ff5a36'] },
+  { id: 'constructivism', name: 'Constructivism', hero: 'bleed', motion: false,
+    description: 'Red, black and cream, a diagonal red band, tall heavy capitals and photos printed in black and white.',
+    swatch: ['#efe6d2', '#111111', '#d7261e'] },
+  { id: 'swiss', name: 'Swiss Style', hero: 'wide', motion: false,
+    description: 'A strict grid, tight sans-serif type set large and flush left, black rules and one red accent.',
+    swatch: ['#ffffff', '#000000', '#e30613'] },
+  { id: 'editorial-style', name: 'Editorial Style', hero: 'bleed', motion: false,
+    description: 'A light magazine page: serif headlines, ruled columns, a drop cap and an oxblood button.',
+    swatch: ['#f6f2ea', '#1b1a18', '#6e1d1d'] },
+  { id: 'hand-drawn', name: 'Hand-Drawn Style', hero: 'split', motion: false,
+    description: 'Pencil-line borders, handwritten headings, paper colour and photos taped onto the page.',
+    swatch: ['#fbf7ef', '#2b2b2b', '#ffcf4a'] },
+  { id: 'retro', name: 'Retro', hero: 'split', motion: false,
+    description: 'A 70s cafe: warm browns and oranges, round heavy headings, stripes and sun-faded photos.',
+    swatch: ['#f3e3c3', '#3a2416', '#e4572e'] },
+  { id: 'flat', name: 'Flat', hero: 'wide', motion: false,
+    description: 'Solid colour blocks, no shadows or textures, simple shapes and a clean rounded sans-serif.',
+    swatch: ['#f4f6f8', '#1d2b36', '#00a37a'] },
+  { id: 'bento', name: 'Bento Style', hero: 'bento', motion: false,
+    description: 'The page as a grid of rounded tiles: the photo, today’s hours, a dish, the address and booking.',
+    swatch: ['#ece8e1', '#1c1c1c', '#ff7a1a'] },
 ]
 
 export const themeById = (id: string): Theme => THEMES.find(t => t.id === id) ?? THEMES[0]

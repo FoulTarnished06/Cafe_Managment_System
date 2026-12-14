@@ -1,0 +1,153 @@
+/* The nine styles added in v2, on the customer pages. Colours and type come from themes/tokens.css;
+   this file adds each style's own shapes: frames, borders, rules, bands and tiles. */
+
+/* ---------- Minimalism: hairlines, unframed photos, nothing extra ---------- */
+[data-theme='minimalism'] .s-h1, [data-theme='minimalism'] .s-h2 { font-weight: 500; letter-spacing: -.03em }
+[data-theme='minimalism'] .s-h3, [data-theme='minimalism'] .s-mark { font-weight: 500; letter-spacing: -.01em }
+[data-theme='minimalism'] .s-section { padding-block: 144px }
+[data-theme='minimalism'] .s-card { background: none; border: 0; border-top: 1px solid var(--line); padding: 24px 0 }
+[data-theme='minimalism'] .s-card-text > b { color: var(--muted); font-weight: 400 }
+[data-theme='minimalism'] .s-booking { background: none; border: 0; border-top: 1px solid var(--line); padding: 24px 0 0 }
+[data-theme='minimalism'] .s-field input, [data-theme='minimalism'] .s-field select { border: 0; border-bottom: 1px solid var(--line); background: none; padding-inline: 0; border-radius: 0 }
+[data-theme='minimalism'] .s-btn { font-weight: 500; border-radius: 0 }
+[data-theme='minimalism'] .s-menu-list em, [data-theme='minimalism'] .s-dish-row em { font-weight: 400; font-size: 20px }
+
+/* ---------- Brutalism & Neobrutalism: thick borders, hard shadows ---------- */
+[data-theme='brutalism'] .s-top-bar { border-bottom: 3px solid #000; background: #fff }
+[data-theme='brutalism'] .s-section { border-top: 3px solid #000 }
+[data-theme='brutalism'] .s-photo, [data-theme='brutalism'] .s-wide, [data-theme='brutalism'] .s-bleed, [data-theme='brutalism'] .s-cover,
+[data-theme='brutalism'] .s-card, [data-theme='brutalism'] .s-booking, [data-theme='brutalism'] .s-stack .s-paper { border: 3px solid #000; box-shadow: var(--shadow); border-radius: 0 }
+[data-theme='brutalism'] .s-card { background: #fff }
+[data-theme='brutalism'] .s-card:nth-child(2) { background: #c9f2d6 }
+[data-theme='brutalism'] .s-card:nth-child(3) { background: #cfe0ff }
+[data-theme='brutalism'] .s-card-text > b { color: #000 }
+[data-theme='brutalism'] .s-btn { border: 3px solid #000; box-shadow: 4px 4px 0 #000; border-radius: 0; font: 400 18px/1 var(--display); text-transform: uppercase; transition: transform .15s ease-out, box-shadow .15s ease-out }
+[data-theme='brutalism'] .s-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #000; filter: none }
+[data-theme='brutalism'] .s-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000 }
+[data-theme='brutalism'] .s-field input, [data-theme='brutalism'] .s-field select { border: 2px solid #000; border-radius: 0; background: #fff }
+[data-theme='brutalism'] .s-menu-list li { border-bottom: 2px solid #000 }
+[data-theme='brutalism'] .s-dishes li { background: #fff; border: 3px solid #000; box-shadow: var(--shadow); padding: 12px }
+[data-theme='brutalism'] .s-dishes .s-photo { box-shadow: none; border-width: 2px }
+[data-theme='brutalism'] .s-mark { background: var(--accent); border: 3px solid #000; padding: 4px 12px; font-size: 22px }
+
+/* ---------- Constructivism: red and black, a diagonal band, print-like photos ---------- */
+[data-theme='constructivism'] .s-hero { position: relative; overflow: hidden }
+[data-theme='constructivism'] .s-hero::before { content: ''; position: absolute; left: -10%; right: -10%; top: 38%; height: 120px; background: var(--accent); transform: rotate(-8deg); z-index: 0 }
+[data-theme='constructivism'] .s-hero > * { position: relative; z-index: 1 }
+[data-theme='constructivism'] .s-h1, [data-theme='constructivism'] .s-h2 { font-weight: 900 }
+[data-theme='constructivism'] .s-h3, [data-theme='constructivism'] .s-mark { font-weight: 800; text-transform: uppercase }
+[data-theme='constructivism'] .s-h2 { border-left: 16px solid var(--accent); padding-left: 16px }
+[data-theme='constructivism'] .s-frame img, [data-theme='constructivism'] .s-bleed img, [data-theme='constructivism'] .s-cover img, [data-theme='constructivism'] .s-wide img { filter: grayscale(1) contrast(1.35) }
+[data-theme='constructivism'] .s-photo { border: 6px solid #111 }
+[data-theme='constructivism'] .s-card { background: #111; color: #efe6d2; border: 0; border-radius: 0 }
+[data-theme='constructivism'] .s-card p { color: #cfc4ad }
+[data-theme='constructivism'] .s-card-text > b { color: var(--accent) }
+[data-theme='constructivism'] .s-btn { border-radius: 0; font: 800 22px/1 var(--display); text-transform: uppercase; letter-spacing: .04em }
+[data-theme='constructivism'] .s-section { border-top: 6px solid #111 }
+[data-theme='constructivism'] .s-booking { background: var(--surface); border: 4px solid #111; border-radius: 0 }
+[data-theme='constructivism'] .s-tiles { display: block; height: 32px; background: repeating-linear-gradient(-45deg, #111 0 24px, var(--accent) 24px 48px) }
+
+/* ---------- Swiss Style: grid, flush left, black rules, one red ---------- */
+[data-theme='swiss'] .s-h1, [data-theme='swiss'] .s-h2 { font-weight: 700; letter-spacing: -.04em }
+[data-theme='swiss'] .s-h1 { font-size: clamp(64px, 9vw, 152px) }
+[data-theme='swiss'] .s-h3, [data-theme='swiss'] .s-mark { font-weight: 700; letter-spacing: -.02em }
+[data-theme='swiss'] .s-section { border-top: 6px solid #000; padding-top: 48px }
+[data-theme='swiss'] .s-section .s-h2 { margin-bottom: 48px }
+[data-theme='swiss'] .s-card { background: none; border: 0; border-top: 2px solid #000; border-radius: 0; padding: 16px 0 }
+[data-theme='swiss'] .s-card-text > b { color: var(--accent); font-weight: 700 }
+[data-theme='swiss'] .s-btn { border-radius: 0; font-weight: 700 }
+[data-theme='swiss'] .s-booking { background: none; border: 0; border-top: 2px solid #000; padding: 16px 0 0; border-radius: 0 }
+[data-theme='swiss'] .s-field input, [data-theme='swiss'] .s-field select { border-radius: 0; border: 0; border-bottom: 2px solid #000; background: none; padding-inline: 0 }
+[data-theme='swiss'] .s-menu-list li { border-bottom: 1px solid #000 }
+[data-theme='swiss'] .s-menu-list em, [data-theme='swiss'] .s-dish-row em { font-weight: 700; font-size: 22px }
+
+/* ---------- Editorial Style: a light magazine page ---------- */
+[data-theme='editorial-style'] .s-h1, [data-theme='editorial-style'] .s-h2 { font-weight: 400; letter-spacing: -.02em }
+[data-theme='editorial-style'] .s-h1 { font-style: italic }
+[data-theme='editorial-style'] .s-top-bar { border-bottom: 1px solid var(--ink) }
+[data-theme='editorial-style'] .s-section { border-top: 1px solid var(--ink); box-shadow: inset 0 4px 0 var(--bg), inset 0 5px 0 var(--ink) }
+[data-theme='editorial-style'] .s-story-head p::first-letter, [data-theme='editorial-style'] .s-chapter:first-of-type .s-chapter-text::first-letter { float: left; font: 400 4.2em/.8 var(--display); padding: 6px 8px 0 0; color: var(--accent) }
+[data-theme='editorial-style'] .s-card { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 20px 0 }
+[data-theme='editorial-style'] .s-card-text > b { font-style: italic; color: var(--accent) }
+[data-theme='editorial-style'] .s-photo { background: var(--frame); padding: 8px; border: 1px solid var(--line) }
+[data-theme='editorial-style'] .s-btn { border-radius: 0; font: 600 17px/1 var(--body); letter-spacing: .02em }
+[data-theme='editorial-style'] .s-item b { font-family: var(--display); font-weight: 600 }
+[data-theme='editorial-style'] .s-booking { background: var(--surface); border: 1px solid var(--line); border-radius: 0 }
+
+/* ---------- Hand-Drawn Style: pencil lines and taped photos ---------- */
+[data-theme='hand-drawn'] .s-h1, [data-theme='hand-drawn'] .s-h2 { font-weight: 700 }
+[data-theme='hand-drawn'] .s-h1 { font-size: clamp(72px, 9vw, 144px) }
+[data-theme='hand-drawn'] .s-h3 { font: 700 34px/1 var(--display) }
+[data-theme='hand-drawn'] .s-mark { font-weight: 700; font-size: 36px }
+[data-theme='hand-drawn'] .s-photo { background: #fff; padding: 10px 10px 28px; box-shadow: 0 2px 8px rgb(0 0 0 / .12); transform: rotate(-1.2deg); position: relative }
+[data-theme='hand-drawn'] .s-photo:nth-child(even) { transform: rotate(1.4deg) }
+[data-theme='hand-drawn'] .s-photo::before { content: ''; position: absolute; top: -12px; left: 50%; width: 96px; height: 28px; margin-left: -48px; background: rgb(232 220 186 / .85); transform: rotate(-3deg); z-index: 2 }
+[data-theme='hand-drawn'] .s-card, [data-theme='hand-drawn'] .s-booking, [data-theme='hand-drawn'] .s-dishes li.no-photo { border: 2px solid var(--ink); border-radius: var(--sketch); background: #fff }
+[data-theme='hand-drawn'] .s-card-text > b { color: var(--ink); font-weight: 700 }
+[data-theme='hand-drawn'] .s-btn { border: 2px solid var(--ink); border-radius: var(--sketch); font: 700 26px/1 var(--display) }
+[data-theme='hand-drawn'] .s-field input, [data-theme='hand-drawn'] .s-field select { border: 2px solid var(--ink); border-radius: 12px 4px 10px 6px; background: #fff }
+[data-theme='hand-drawn'] .s-menu-list li { border-bottom: 2px dashed #c9c2b4 }
+[data-theme='hand-drawn'] .s-section { border-top: 2px dashed #c9c2b4 }
+[data-theme='hand-drawn'] .s-menu-list em, [data-theme='hand-drawn'] .s-dish-row em { font-weight: 700 }
+
+/* ---------- Retro: 70s browns and oranges, stripes, sun-faded photos ---------- */
+[data-theme='retro'] .s-tiles { display: block; height: 48px; background: linear-gradient(var(--ink) 0 33%, var(--accent) 33% 66%, var(--mustard) 66%) }
+[data-theme='retro'] .s-frame img, [data-theme='retro'] .s-bleed img, [data-theme='retro'] .s-cover img, [data-theme='retro'] .s-wide img { filter: sepia(.35) saturate(1.2) contrast(.95) }
+[data-theme='retro'] .s-photo, [data-theme='retro'] .s-frame { border-radius: 24px }
+[data-theme='retro'] .s-photo { border: 6px solid var(--ink) }
+[data-theme='retro'] .s-section { border: 0 }
+[data-theme='retro'] .s-order, [data-theme='retro'] .s-story { background: var(--surface) }
+[data-theme='retro'] .s-card { background: var(--bg); border: 3px solid var(--ink); border-radius: 24px }
+[data-theme='retro'] .s-card:nth-child(2) .s-card-text > b { color: var(--teal) }
+[data-theme='retro'] .s-card:nth-child(3) .s-card-text > b { color: var(--mustard) }
+[data-theme='retro'] .s-btn { border-radius: 14px; font: 400 20px/1 var(--display) }
+[data-theme='retro'] .s-booking { border: 3px solid var(--ink); border-radius: 24px }
+[data-theme='retro'] .s-menu-list li { border-bottom: 2px solid var(--line) }
+
+/* ---------- Flat: solid colour blocks, no shadows ---------- */
+[data-theme='flat'] .s-h1, [data-theme='flat'] .s-h2 { font-weight: 700; letter-spacing: -.02em }
+[data-theme='flat'] .s-h3, [data-theme='flat'] .s-mark { font-weight: 700 }
+[data-theme='flat'] .s-section { border: 0 }
+[data-theme='flat'] .s-order { background: var(--block-2) }
+[data-theme='flat'] .s-story { background: var(--block-3) }
+[data-theme='flat'] .s-visit { background: var(--block-1) }
+[data-theme='flat'] .s-card { background: #fff; border: 0; border-radius: 8px }
+[data-theme='flat'] .s-card-text > b { font-weight: 700 }
+[data-theme='flat'] .s-photo .s-frame, [data-theme='flat'] .s-wide { border-radius: 8px }
+[data-theme='flat'] .s-booking { background: #fff; border: 0; border-radius: 8px }
+[data-theme='flat'] .s-btn { border-radius: 8px; font-weight: 500 }
+[data-theme='flat'] .s-field input, [data-theme='flat'] .s-field select { background: var(--bg); border: 0; border-radius: 6px }
+[data-theme='flat'] .s-menu-list em, [data-theme='flat'] .s-dish-row em { font-weight: 700; font-size: 20px }
+
+/* ---------- Bento Style: the page as rounded tiles ---------- */
+[data-theme='bento'] .s-h1, [data-theme='bento'] .s-h2 { font-weight: 800; letter-spacing: -.03em }
+[data-theme='bento'] .s-h3, [data-theme='bento'] .s-mark { font-weight: 800 }
+[data-theme='bento'] .s-section { background: var(--tile); border: 0; border-radius: var(--radius); margin: 16px clamp(16px, 2.4vw, 32px); padding-block: 72px }
+[data-theme='bento'] .s-card { background: var(--bg); border: 0; border-radius: 16px }
+[data-theme='bento'] .s-card-text > b { font-weight: 800 }
+[data-theme='bento'] .s-photo .s-frame, [data-theme='bento'] .s-wide, [data-theme='bento'] .s-cover { border-radius: 16px }
+[data-theme='bento'] .s-booking { background: var(--bg); border: 0; border-radius: 16px }
+[data-theme='bento'] .s-btn { border-radius: 12px; font-weight: 600 }
+[data-theme='bento'] .s-field input, [data-theme='bento'] .s-field select { background: #fff; border-radius: 10px }
+[data-theme='bento'] .s-dishes li { background: var(--bg); border-radius: 16px; padding: 12px }
+.hero-bento { padding-block: 16px }
+.bento-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(160px, auto); gap: 16px }
+.b-tile { background: var(--tile); border-radius: var(--radius); padding: 24px; overflow: hidden; min-width: 0; display: grid; align-content: space-between; gap: 12px }
+.b-tile b { font-weight: 600; color: var(--muted); font-size: 14px }
+.b-tile span { font: 800 24px/1.15 var(--display) }
+.b-name { grid-column: span 2; grid-row: span 2; align-content: end }
+.b-name .s-h1 { font-size: clamp(48px, 5.4vw, 96px); margin-bottom: 16px }
+.b-photo { grid-column: span 2; grid-row: span 2; padding: 0 }
+.b-photo2 { padding: 0 }
+.b-photo img, .b-photo2 img, .b-dish img { width: 100%; height: 100%; object-fit: cover; display: block }
+.b-hours { background: var(--tile-dark); color: var(--bg) }
+.b-hours b { color: #b9b4ab }
+.b-dish { padding: 0; grid-template-rows: minmax(0, 1fr) auto; gap: 0 }
+.b-dish img { height: 120px }
+.b-dish div { padding: 12px 16px; display: flex; justify-content: space-between; gap: 8px; font-weight: 600 }
+@media (max-width: 900px) {
+  .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .b-name, .b-photo { grid-column: span 2; grid-row: auto }
+  .b-photo { height: 320px }
+  [data-theme='constructivism'] .s-hero::before { height: 72px }
+}

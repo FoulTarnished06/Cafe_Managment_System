@@ -52,7 +52,7 @@
 .notice.ok { border-color: var(--app-accent) }
 .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border: 1px solid currentColor; border-radius: var(--app-radius); white-space: nowrap }
 .tag.warn { color: #c2410c }
-[data-theme='terminal'] .tag.warn, [data-theme^='editorial'] .tag.warn, [data-theme$='green'] .tag.warn { color: #ffb38a }
+[data-theme='terminal'] .tag.warn, [data-theme^='editorial']:not([data-theme='editorial-style']) .tag.warn, [data-theme$='green'] .tag.warn { color: #ffb38a }
 .empty { padding: 24px; text-align: center; color: var(--app-muted) }
 
 /* Kitchen */
@@ -111,3 +111,19 @@
   .app-side, .no-print { display: none !important }
   .app { display: block; background: #fff; color: #000 }
 }
+
+/* v2 styles, quiet versions for the staff and admin screens */
+[data-theme='brutalism'] .panel, [data-theme='brutalism'] .ticket, [data-theme='brutalism'] .tbl { border: 2px solid #000; box-shadow: 4px 4px 0 #000; border-radius: 0 }
+[data-theme='brutalism'] .btn.primary { border: 2px solid #000; box-shadow: 2px 2px 0 #000 }
+[data-theme='constructivism'] .panel { border-top: 6px solid var(--app-accent) }
+[data-theme='swiss'] .panel { border: 0; border-top: 3px solid #000; border-radius: 0; padding-inline: 0; background: none }
+[data-theme='swiss'] .app-side { border-right: 1px solid #000 }
+[data-theme='editorial-style'] .panel { border-radius: 0 }
+[data-theme='editorial-style'] .app h2 { font-style: italic }
+[data-theme='hand-drawn'] .panel, [data-theme='hand-drawn'] .ticket, [data-theme='hand-drawn'] .tbl { border: 2px solid var(--app-ink); border-radius: var(--sketch) }
+[data-theme='hand-drawn'] .app-title, [data-theme='hand-drawn'] .app h2 { font-weight: 700 }
+[data-theme='minimalism'] .app-side, [data-theme='swiss'] .app-side { border-right: 1px solid var(--app-line) }
+[data-theme='minimalism'] .panel { border-color: var(--app-line); box-shadow: none }
+[data-theme='flat'] .panel { border: 0 }
+[data-theme='bento'] .panel { border: 0; border-radius: 16px }
+[data-theme='bento'] .app-main { gap: 16px }
