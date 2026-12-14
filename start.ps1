@@ -1,0 +1,41 @@
+# Dopamine: start it, on Windows. Run setup.ps1 once first.
+#   powershell -ExecutionPolicy Bypass -File start.ps1
+# Then open http://localhost:8000. Press Ctrl+C to stop.
+
+param([int]$Port = 8000)
+$ErrorActionPreference = 'Stop'
+$root = $PSScriptRoot
+$venvPython = "$root\backend\.venv\Scripts\python.exe"
+$pgCtl = "$root\.tools\pgsql\bin\pg_ctl.exe"
+
+if (-not (Test-Path $venvPython) -or -not (Test-Path "$root\frontend\dist\index.html")) {
+  Write-Host 'Dopamine is not installed yet. Run: powershell -ExecutionPolicy Bypass -File setup.ps1' -ForegroundColor Red
+  exit 1
+}
+
+$usesPostgres = (Test-Path "$root\backend\.env") -and ((Get-Content "$root\backend\.env" -Raw) -match 'postgresql')
+$startedPostgres = $false
+if ($usesPostgres -and (Test-Path $pgCtl)) {
+  & $pgCtl -D "$root\.pgdata" status | Out-Null
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host 'Starting PostgreSQL...'
+    # Its own hidden window, so the server does not hold this console's output open.
+    $pg = Start-Process $pgCtl -ArgumentList @('-D', "`"$root\.pgdata`"", '-o', '"-p 5433"', '-l', "`"$root\.pgdata.log`"", '-w', 'start') -WindowStyle Hidden -PassThru
+    $pg.WaitForExit()
+    if ($pg.ExitCode -ne 0) { Write-Host 'PostgreSQL did not start. See .pgdata.log.' -ForegroundColor Red; exit 1 }
+    $startedPostgres = $true
+  }
+}
+
+Write-Host "`nDopamine is running at http://localhost:$Port" -ForegroundColor Green
+Write-Host 'Demo cafes: /c/kettle-theory, /c/marble-table, /c/night-shift'
+Write-Host 'Demo owner logins: owner@kettletheory.example, owner@marbletable.example, owner@nightshift.example (password dopamine123)'
+Write-Host "Press Ctrl+C to stop.`n"
+Start-Process "http://localhost:$Port" | Out-Null
+
+try {
+  Set-Location "$root\backend"
+  & $venvPython -m uvicorn app.main:app --host 0.0.0.0 --port $Port
+} finally {
+  if ($startedPostgres) { & $pgCtl -D "$root\.pgdata" -w stop | Out-Null; Write-Host 'PostgreSQL stopped.' }
+}
