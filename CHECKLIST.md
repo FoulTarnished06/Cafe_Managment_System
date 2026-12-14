@@ -24,6 +24,10 @@ Last full run: **20 tests passed, 126 of 126 API routes reached; screen sweep: 1
 | Follow the order from the kitchen to the table | test `test_table_service_from_the_staff_side`; sweep | Pass |
 | Pay at the table: UPI code, card, cash; split between people | test `test_options_gst_discount_split_void_refund_move_and_takeaway` | Pass |
 | Receipt with GST, printable | tests above; sweep `/receipt` | Pass |
+| Guest account: create, log in, see bookings and pickup orders; a guest login can't open staff pages or another cafe's account | test `test_customer_accounts_and_what_they_can_open` | Pass |
+| Book without an account: deposit a head, taken off the bill once seated | test `test_booking_without_an_account_pays_a_deposit_that_comes_off_the_bill` | Pass |
+| Deposit refunded when cancelled 2 or more hours ahead, kept when later; deposits can be turned off | test `test_deposit_refunds_and_turning_deposits_off` | Pass |
+| Pickup without an account is paid when ordered | test `test_pickup_without_an_account_is_paid_when_ordered` | Pass |
 | Order for pickup, track it, pay online or at the counter | tests `test_options_...takeaway`, `test_pickup_paid_at_the_counter`; sweep | Pass |
 | Loyalty stamp after paying, reward | test `test_booking_link_waitlist_loyalty_and_feedback` | Pass |
 | Feedback after paying, seen only by the admin | test `test_booking_link_waitlist_loyalty_and_feedback` | Pass |

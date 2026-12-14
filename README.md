@@ -93,6 +93,17 @@ Setup adds four cafes, each with four months of generated sales so the forecasts
 
 The password for every demo account is `dopamine123`. Each cafe also has kitchen and floor staff, such as `arjun@kettletheory.example` (kitchen) and `priya@kettletheory.example` (floor). Mayuri, a South Indian tiffin and Bombay snacks cafe, has its own menu of 14 dishes and its own team: `ravi@mayuri.example` and `meena@mayuri.example` in the kitchen, and `lakshmi@`, `divya@`, `suresh@` and `kiran@mayuri.example` on the floor. To try ordering from a table, open **Tables and codes** in the admin portal and follow a table's link.
 
+Every demo cafe also has a guest account, `rhea@guest.example`, with a booking for tomorrow evening. Guests log in from **Log in** at the top of a cafe's page, at `/c/<cafe>/login`.
+
+### Guest accounts and paying ahead
+
+Guests book a table (dine in) or order for pickup from the cafe's page, with or without an account.
+
+- **With an account**, they book and order without paying ahead, pay at the cafe, and see their bookings and pickup orders on their account page.
+- **Without an account** (a quick booking), they pay ahead: a deposit a head for a table, 100 by default, which comes off their bill once they're seated, or the whole order for pickup. The page tells them this is to reduce fake orders and food wastage. A booking cancelled at least 2 hours ahead gets its deposit back; a later cancellation or a no-show keeps it.
+
+The admin sets the deposit, or turns it off with 0, under **Your cafe page**. Staff see what each booking paid ahead in **Bookings**.
+
 To build the demo data again from scratch: `backend/.venv/Scripts/python -m app.seed --reset` (on macOS and Linux, `backend/.venv/bin/python`), run from the `backend` folder.
 
 Payments are simulated: paying marks the bill paid and updates stock, and no money moves. The UPI code points at a demo address, so scanning it can't take real money.

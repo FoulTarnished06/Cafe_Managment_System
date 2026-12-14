@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.3
+
+- Guest accounts at each cafe: guests log in or create an account from the cafe's page, and see their bookings and pickup orders.
+- The booking form offers Dine in or Pickup. With an account, guests pay at the cafe. Without one (a quick booking), they pay ahead: a deposit a head for a table, which comes off the bill once seated, or the whole order for pickup. The page says this is to reduce fake orders and food wastage.
+- Deposits come back when a booking is cancelled at least 2 hours ahead. The admin sets the deposit, or turns it off, and staff see what each booking paid ahead.
+- Fixed "Cannot read properties of null (reading 'reset')" after booking a table. The booking went through but the form showed an error. The same fault in five admin and staff forms is fixed too.
+- Each demo cafe has a guest account, `rhea@guest.example`.
+
 ## v2.2
 
 - A fourth demo cafe, Mayuri: South Indian tiffin, filter coffee and Bombay snacks in Jayanagar, Bengaluru, with its own menu of 14 dishes and photos, its own staff and suppliers, a breakfast-heavy day, and four months of sales.
