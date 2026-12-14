@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.4
+
+- A Pickup orders page in the admin and staff menus. It lists every pickup waiting, soonest first, with the guest's phone, the dishes, the total and whether it's paid, and lets staff move each order along and take payment at the counter.
+- The admin's Today page says how many pickup orders are waiting and when the next is due. The Tables screen points to the new page.
+
 ## v2.3
 
 - Guest accounts at each cafe: guests log in or create an account from the cafe's page, and see their bookings and pickup orders.

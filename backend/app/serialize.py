@@ -89,7 +89,7 @@ def order_out(o: Order) -> dict:
         "id": o.id, "table": o.table.number if o.table else None, "status": o.status,
         "total": round(o.total, 2), "paid": o.paid, "payment_method": o.payment_method, "note": o.note,
         "created_at": o.created_at.isoformat(), "updated_at": o.updated_at.isoformat(),
-        "kind": o.kind or "table", "customer_name": o.customer_name or "",
+        "kind": o.kind or "table", "customer_name": o.customer_name or "", "customer_phone": o.customer_phone or "",
         "pickup_at": o.pickup_at.isoformat() if o.pickup_at else None,
         "ready_at": o.ready_at.isoformat() if o.ready_at else None,
         "discount": round(o.discount or 0, 2), "discount_note": o.discount_note or "", "tax": round(o.tax or 0, 2),

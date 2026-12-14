@@ -13,12 +13,14 @@ import { GuestsPage } from './Guests'
 import { ExpensesPage, ReportsPage } from './Reports'
 import { WaitlistPanel } from '../staff/GuestTools'
 import { Bookings } from '../staff/Staff'
+import { PickupOrders } from '../staff/Pickups'
 import './admin.css'
 
 export const ADMIN_NAV = [
   { to: '/admin', label: 'Today', end: true, group: 'Today' },
   { to: '/admin/approvals', label: 'Approvals', group: 'Today' },
   { to: '/admin/bookings', label: 'Bookings', group: 'Today' },
+  { to: '/admin/pickups', label: 'Pickup orders', group: 'Today' },
   { to: '/staff', label: 'Kitchen screen', group: 'Today' },
   { to: '/admin/reports', label: 'Reports', group: 'Money' },
   { to: '/admin/forecast', label: 'Forecast', group: 'Money' },
@@ -55,6 +57,7 @@ export default function AdminPortal() {
       <Route path="approvals" element={page('Approvals', <ApprovalsPage />)} />
       <Route path="payroll" element={page('Payroll', <PayrollPage />)} />
       <Route path="bookings" element={page('Bookings', <><WaitlistPanel /><Bookings /></>)} />
+      <Route path="pickups" element={page('Pickup orders', <PickupOrders />)} />
       <Route path="reports" element={page('Reports', <ReportsPage />)} />
       <Route path="expenses" element={page('Expenses and closing', <ExpensesPage />)} />
       <Route path="guests" element={page('Guests and feedback', <GuestsPage />)} />

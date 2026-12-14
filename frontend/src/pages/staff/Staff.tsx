@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes } from 'react-router-dom'
 import { api, ApiError, money } from '../../api'
 import { useAuth } from '../../auth'
 import AppShell, { Notice, Panel } from '../../components/AppShell'
@@ -9,6 +9,7 @@ import { ClockBar, MyAccount, MyPay, TimeOff } from './People'
 import { StockWork } from './StockWork'
 import { LoyaltyLookup, WaitlistPanel } from './GuestTools'
 import { CloseDay } from './CloseDay'
+import { PickupOrders } from './Pickups'
 
 const NEXT: Record<OrderStatus, OrderStatus | null> = { new: 'preparing', preparing: 'ready', ready: 'served', served: null }
 const ACTION: Record<OrderStatus, string> = { new: 'Start preparing', preparing: 'Mark ready', ready: 'Mark served', served: '' }
@@ -18,6 +19,7 @@ const LATE_MIN = 12
 export const STAFF_NAV = [
   { to: '/staff', label: 'Kitchen', end: true },
   { to: '/staff/tables', label: 'Tables and bills' },
+  { to: '/staff/pickups', label: 'Pickup orders' },
   { to: '/staff/bookings', label: 'Bookings' },
   { to: '/staff/stock', label: 'Waste and stock count' },
   { to: '/staff/close', label: 'Close the day' },
@@ -166,28 +168,12 @@ function BillPanel({ t, tables, onDone }: { t: FloorTable; tables: FloorTable[];
   )
 }
 
-/** Pickup orders from the cafe page, by pickup time. Staff take payment when the guest collects. */
-function PickupList() {
+/** On the Tables screen: a pointer to the pickup orders waiting, which have their own page. */
+function PickupPointer() {
   const { data, reload } = useApi<Order[]>('/api/staff/takeaway')
-  const [method, setMethod] = useState('cash')
-  const [msg, setMsg] = useState('')
   useLive(() => reload())
   if (!data?.length) return null
-  return (
-    <Panel title="Pickup orders">
-      {msg && <Notice kind="ok">{msg}</Notice>}
-      <ul className="pairs">{data.map(o => (
-        <li key={o.id} className="row" style={{ justifyContent: 'space-between' }}>
-          <span><b>{o.customer_name}</b>, for {o.pickup_at ? fmtTime(o.pickup_at) : 'now'}: {o.lines.filter(l => !l.voided).map(l => `${l.quantity} × ${l.name}`).join(', ')} <span className="muted">({o.status})</span></span>
-          {o.paid ? <span className="tag">Paid online</span> : (
-            <span className="row">
-              <label className="sr-only" htmlFor={`pm${o.id}`}>Payment method</label>
-              <select id={`pm${o.id}`} className="btn" value={method} onChange={e => setMethod(e.target.value)}><option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option></select>
-              <button className="btn" onClick={async () => { try { const r = await api<{ paid: number }>(`/api/staff/takeaway/${o.id}/pay`, { body: { method } }); setMsg(`${o.customer_name} paid ${money(r.paid)}.`); reload() } catch (e) { setMsg((e as ApiError).message) } }}>Take {money(o.due)}</button>
-            </span>)}
-        </li>))}</ul>
-    </Panel>
-  )
+  return <Notice kind="ok">{data.length} pickup {data.length === 1 ? 'order' : 'orders'} waiting. <Link to="/staff/pickups">See pickup orders</Link>.</Notice>
 }
 
 export function Floor() {
@@ -204,7 +190,7 @@ export function Floor() {
       {error && <Notice kind="error">{error}</Notice>}
       {msg && <Notice kind="ok">{msg}</Notice>}
       <LoyaltyLookup />
-      <PickupList />
+      <PickupPointer />
       {data && !data.length && <p className="empty">No tables yet. {session?.user.role === 'admin' ? 'Add them under Tables.' : 'Ask your admin to add them.'}</p>}
       <div className="floor">
         {[...tables].sort((a, b) => (b.bill > 0 ? 1 : 0) - (a.bill > 0 ? 1 : 0) || a.number - b.number).map(t => (
@@ -290,6 +276,7 @@ export default function StaffPortal() {
       <Route index element={<AppShell nav={nav} title="Kitchen"><Kitchen /></AppShell>} />
       <Route path="tables" element={<AppShell nav={nav} title="Tables and bills"><Floor /></AppShell>} />
       <Route path="bookings" element={<AppShell nav={nav} title="Bookings"><WaitlistPanel /><Bookings /></AppShell>} />
+      <Route path="pickups" element={<AppShell nav={nav} title="Pickup orders"><PickupOrders /></AppShell>} />
       <Route path="shifts" element={<AppShell nav={nav} title="My shifts"><ClockBar /><MyShifts /></AppShell>} />
       <Route path="close" element={<AppShell nav={nav} title="Close the day"><CloseDay /></AppShell>} />
       <Route path="stock" element={<AppShell nav={nav} title="Waste and stock count"><StockWork /></AppShell>} />

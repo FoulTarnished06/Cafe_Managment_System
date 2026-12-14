@@ -107,6 +107,7 @@ export interface Order {
   lines: OrderLine[]
   kind: 'table' | 'takeaway'
   customer_name: string
+  customer_phone: string
   pickup_at: string | null
   ready_at: string | null
   discount: number

@@ -38,7 +38,7 @@ Last full run: **20 tests passed, 126 of 126 API routes reached; screen sweep: 1
 |---|---|---|
 | Kitchen queue, live updates, new-order sound, times to ready | tests `test_cafe_setup_order_and_payment`, `test_table_service_from_the_staff_side`; sweep `/staff` | Pass |
 | Tables and bills: take payment, split, discount, void, move or merge | tests `test_options_...`, `test_table_service_from_the_staff_side`; sweep | Pass |
-| Pickup orders list and taking payment | test `test_pickup_paid_at_the_counter` | Pass |
+| Pickup orders page (admin and staff menus): time, guest, phone, dishes, paid or not; move it along, take payment; a line on Today | test `test_pickup_paid_at_the_counter` | Pass |
 | Bookings and the waitlist | test `test_bookings_waitlist_and_staff_tools`; sweep | Pass |
 | Loyalty card look-up and giving a reward | tests `test_booking_link_...`, `test_bookings_waitlist_and_staff_tools` | Pass |
 | Log waste; count stock | test `test_waste_counts_sold_out_and_purchase_orders`; sweep | Pass |

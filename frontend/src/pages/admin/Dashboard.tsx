@@ -4,6 +4,7 @@ import { Notice, Panel } from '../../components/AppShell'
 import { BarChart } from '../../components/Charts'
 import { useApi } from '../../hooks'
 import type { Cafe } from '../../types'
+import { PickupSummary } from '../staff/Pickups'
 
 interface Totals { revenue: number; orders: number; avg_bill: number; margin: number }
 interface Overview {
@@ -59,6 +60,7 @@ export default function Dashboard() {
               keeping <b>{data.today.margin}%</b> after ingredients.{' '}
               {data.same_time_last_week.revenue > 0 && <>By this time last {weekday} it was {m(data.same_time_last_week.revenue)}, so you're <b>{Math.abs(pct(data.today.revenue, data.same_time_last_week.revenue))}% {data.today.revenue >= data.same_time_last_week.revenue ? 'up' : 'down'}</b>.</>}
             </p>
+            <PickupSummary />
             <p className="muted">Food thrown away yesterday cost {m(data.waste.yesterday)}{data.waste.week_before ? `, against ${m(data.waste.week_before)} the same day the week before` : ''}. <Link to="/admin/waste">See what to use first</Link>.</p>
           </Panel>
           <div className="grid-2">
