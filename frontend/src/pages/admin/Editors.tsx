@@ -3,10 +3,12 @@ import { api, ApiError, money } from '../../api'
 import { Notice, Panel } from '../../components/AppShell'
 import PhotoInput from '../../components/PhotoInput'
 import { fmtDay, useApi } from '../../hooks'
-import type { AdminMenuItem, Ingredient } from '../../types'
+import type { AdminMenuItem, Diet, Ingredient } from '../../types'
 
 type Draft = Omit<AdminMenuItem, 'id' | 'cost'> & { id?: number }
-const blank: Draft = { name: '', description: '', category: '', price: 0, photo: '', available: true, batch_baked: false, sort: 0, recipe: [] }
+const blank: Draft = { name: '', description: '', category: '', price: 0, photo: '', available: true, batch_baked: false, sort: 0, recipe: [], diet: '', allergens: [] }
+export const DIETS: [Diet, string][] = [['veg', 'Vegetarian'], ['egg', 'Contains egg'], ['non-veg', 'Non-vegetarian'], ['', 'Not marked']]
+export const ALLERGENS = ['milk', 'gluten', 'nuts', 'peanuts', 'egg', 'soy', 'sesame', 'mustard']
 
 function ItemForm({ draft, ingredients, onSaved, onCancel }: { draft: Draft; ingredients: Ingredient[]; onSaved: () => void; onCancel: () => void }) {
   const [d, setD] = useState<Draft>(draft)
@@ -39,6 +41,18 @@ function ItemForm({ draft, ingredients, onSaved, onCancel }: { draft: Draft; ing
         </div>
         <div className="field"><label htmlFor="i-desc">Short description</label><input id="i-desc" value={d.description} onChange={e => set('description', e.target.value)} maxLength={240} /></div>
         <PhotoInput id="i-photo" label="Photo" value={d.photo ? [d.photo] : []} onChange={v => set('photo', v[0] || '')} />
+        <fieldset className="field" style={{ border: 0 }}>
+          <legend className="label">Diet mark on the menu</legend>
+          <div className="row">{DIETS.map(([v, l]) => (
+            <label className="check" key={v || 'none'}><input type="radio" name="diet" checked={d.diet === v} onChange={() => set('diet', v)} /> {v && <i className={`diet ${v}`} aria-hidden="true" />}{l}</label>
+          ))}</div>
+        </fieldset>
+        <fieldset className="field" style={{ border: 0 }}>
+          <legend className="label">Allergens</legend>
+          <div className="row">{ALLERGENS.map(a => (
+            <label className="check" key={a}><input type="checkbox" checked={d.allergens.includes(a)} onChange={e => set('allergens', e.target.checked ? [...d.allergens, a] : d.allergens.filter(x => x !== a))} /> {a[0].toUpperCase() + a.slice(1)}</label>
+          ))}</div>
+        </fieldset>
         <div className="row">
           <label className="check"><input type="checkbox" checked={d.available} onChange={e => set('available', e.target.checked)} /> On the menu now</label>
           <label className="check"><input type="checkbox" checked={d.batch_baked} onChange={e => set('batch_baked', e.target.checked)} /> Baked or made ahead in batches</label>
@@ -90,7 +104,7 @@ export function MenuPage() {
           <thead><tr><th>Item</th><th>Section</th><th className="num">Price</th><th className="num">Kept</th><th /></tr></thead>
           <tbody>{items.map(i => (
             <tr key={i.id}>
-              <td>{i.name}{!i.available && <span className="muted small"> · off the menu</span>}</td><td>{i.category}</td>
+              <td>{i.diet && <i className={`diet ${i.diet}`} title={DIETS.find(([v]) => v === i.diet)?.[1]} />} {i.name}{!i.available && <span className="muted small">, off the menu</span>}</td><td>{i.category}</td>
               <td className="num">{money(i.price)}</td><td className="num">{i.price ? Math.round((1 - i.cost / i.price) * 100) : 0}%</td>
               <td><button className="btn quiet" onClick={() => setEditing(i)} aria-label={`Edit ${i.name}`}>Edit</button></td>
             </tr>))}</tbody>

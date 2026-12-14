@@ -2,12 +2,15 @@ import QRCode from 'qrcode'
 import { Fragment, useEffect, useState, type FormEvent } from 'react'
 import { api, ApiError } from '../../api'
 import { useAuth } from '../../auth'
+import { Link } from 'react-router-dom'
 import { Notice, Panel } from '../../components/AppShell'
+import { DraftBar, LayoutSample, PagePreview, SectionPicker, savePageDraft } from '../../components/PageEditing'
 import PhotoInput from '../../components/PhotoInput'
 import { useApi } from '../../hooks'
+import { LAYOUTS } from '../../themes/layouts'
 import { THEMES } from '../../themes/themes'
 import ThemeSample from '../../themes/ThemeSample'
-import type { Cafe, DayHours, ThemeId } from '../../types'
+import type { AdminCafe, DayHours } from '../../types'
 
 // ---------- Tables and their QR codes ----------
 
@@ -42,14 +45,25 @@ export function TablesPage() {
     if (!confirm(`Remove table ${t.number}? Its printed code will stop working.`)) return
     await api(`/api/admin/tables/${t.id}`, { method: 'DELETE' }); reload()
   }
+  async function addMany(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget)
+    try { await api('/api/admin/tables/bulk', { body: { count: +(f.get('count') || 0), seats: +(f.get('seats') || 0) } }); setMsg(''); reload() }
+    catch (err) { setMsg((err as ApiError).message) }
+  }
   const next = (data?.reduce((m, t) => Math.max(m, t.number), 0) || 0) + 1
   return (
     <>
-      <Panel title="Your tables" className="no-print" actions={<button className="btn" onClick={() => print()} disabled={!data?.length}>Print all codes</button>}>
+      <Panel title="Your tables" className="no-print" actions={data?.length ? <Link className="btn primary" to="/admin/tables/print">Print table cards</Link> : undefined}>
         <form className="row" onSubmit={add}>
           <div className="field"><label htmlFor="t-num">Table number</label><input id="t-num" name="number" type="number" min={1} defaultValue={next} key={next} required /></div>
           <div className="field"><label htmlFor="t-seats">Seats</label><input id="t-seats" name="seats" type="number" min={1} max={40} defaultValue={4} required /></div>
-          <button className="btn primary" style={{ alignSelf: 'end' }}>Add table</button>
+          <button className="btn" style={{ alignSelf: 'end' }}>Add one table</button>
+        </form>
+        <form className="row" onSubmit={addMany}>
+          <div className="field"><label htmlFor="tm-count">Or add several: how many</label><input id="tm-count" name="count" type="number" min={1} max={60} defaultValue={6} required /></div>
+          <div className="field"><label htmlFor="tm-seats">Seats each</label><input id="tm-seats" name="seats" type="number" min={1} max={40} defaultValue={4} required /></div>
+          <button className="btn" style={{ alignSelf: 'end' }}>Add tables {next} onwards</button>
         </form>
         {(error || msg) && <Notice kind="error">{error || msg}</Notice>}
         <p className="muted small">Bookings go to the smallest free table that seats everyone. Put each printed code on its table.</p>
@@ -170,105 +184,167 @@ export function TeamPage() {
 
 // ---------- The cafe's page ----------
 
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
-export function CafePage() {
-  const { data, setData, error } = useApi<Cafe>('/api/admin/cafe')
-  const { refresh } = useAuth()
+/** Name, address, contacts and hours. These take effect at once: bookings depend on them. */
+export function DetailsForm({ cafe, onSaved, submitLabel = 'Save details', primary = false }: { cafe: AdminCafe; onSaved: (c: AdminCafe) => void; submitLabel?: string; primary?: boolean }) {
+  const [c, setC] = useState(cafe)
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
-  if (error) return <Notice kind="error">{error}</Notice>
-  if (!data) return <p className="muted">Loading…</p>
-  const c = data
-  const set = <K extends keyof Cafe>(k: K, v: Cafe[K]) => setData({ ...c, [k]: v })
+  const { refresh } = useAuth()
+  const set = <K extends keyof AdminCafe>(k: K, v: AdminCafe[K]) => setC(x => ({ ...x, [k]: v }))
   const setDay = (i: number, v: Partial<DayHours>) => set('hours', c.hours.map((d, k) => (k === i ? { ...d, ...v } : d)))
-
   async function save(e: FormEvent) {
     e.preventDefault()
     try {
-      setData(await api<Cafe>('/api/admin/cafe', { method: 'PUT', body: c }))
-      await refresh()
-      setMsg({ kind: 'ok', text: 'Saved. Your page shows the changes now.' })
+      const saved = await api<AdminCafe>('/api/admin/cafe', { method: 'PUT', body: c })
+      await refresh(); onSaved(saved)
+      setMsg({ kind: 'ok', text: 'Saved. Bookings and your page use these now.' })
     } catch (err) { setMsg({ kind: 'error', text: (err as ApiError).message }) }
   }
-
-  const text = (k: keyof Cafe, label: string, hint?: string, long = false) => (
-    <div className="field"><label htmlFor={`c-${k}`}>{label}</label>
-      {long ? <textarea id={`c-${k}`} value={c[k] as string} onChange={e => set(k, e.target.value as never)} />
-        : <input id={`c-${k}`} value={c[k] as string} onChange={e => set(k, e.target.value as never)} />}
-      {hint && <span className="hint">{hint}</span>}</div>
+  const input = (k: 'name' | 'address' | 'phone' | 'email' | 'currency', label: string, type = 'text') => (
+    <div className="field"><label htmlFor={`d-${k}`}>{label}</label><input id={`d-${k}`} type={type} value={c[k]} onChange={e => set(k, e.target.value)} required={k === 'name'} /></div>
   )
-
   return (
-    <form onSubmit={save} className="grid-2">
-      <Panel title="What customers read">
-        {text('name', 'Cafe name')}
-        {text('tagline', 'One line under the name', 'Say what you serve and when, plainly. For example: Coffee, chai and small plates until 11 pm.')}
-        {text('about', 'How ordering works here', 'Shown next to the three ordering steps.', true)}
-        {text('story_title', 'A short section about you: heading', 'Leave empty to hide the section.')}
-        {text('story_text', 'A short section about you: text', undefined, true)}
-        <PhotoInput id="c-hero" label="Photos at the top of the page" value={c.hero_photos} onChange={v => set('hero_photos', v)} max={3} hint="Up to three. Your own photos of the room, the counter and the food work best." />
-        <PhotoInput id="c-story" label="Photos for the section about you" value={c.story_photos} onChange={v => set('story_photos', v)} max={8} />
-        {text('photo_credits', 'Photo credits', 'Only needed if you use someone else\'s photos.')}
-      </Panel>
-      <div style={{ display: 'grid', gap: 24 }}>
-        <Panel title="Where and when">
-          {text('address', 'Address')}
-          <div className="form-grid">{text('phone', 'Phone')}{text('email', 'Email')}{text('currency', 'Currency symbol')}</div>
-          <fieldset style={{ border: 0 }}>
-            <legend className="label" style={{ fontWeight: 600, marginBottom: 8 }}>Opening hours</legend>
-            <div className="hours-grid">
-              {c.hours.map((d, i) => (
-                <div key={i} style={{ display: 'contents' }}>
-                  <span>{DAYS[i]}</span>
-                  <input aria-label={`${DAYS[i]} opens`} className="btn" type="time" value={d.open} disabled={d.closed} onChange={e => setDay(i, { open: e.target.value })} />
-                  <input aria-label={`${DAYS[i]} closes`} className="btn" type="time" value={d.close} disabled={d.closed} onChange={e => setDay(i, { close: e.target.value })} />
-                  <label className="check"><input type="checkbox" checked={d.closed} onChange={e => setDay(i, { closed: e.target.checked })} /> Closed</label>
-                </div>
-              ))}
+    <form onSubmit={save} className="panel">
+      <header className="panel-head"><h2>Where and when</h2></header>
+      {input('name', 'Cafe name')}
+      {input('address', 'Street and area')}
+      <div className="form-grid">{input('phone', 'Phone')}{input('email', 'Email', 'email')}{input('currency', 'Currency symbol')}</div>
+      <fieldset style={{ border: 0 }}>
+        <legend className="label" style={{ fontWeight: 600, marginBottom: 8 }}>Opening hours</legend>
+        <div className="hours-grid">
+          {c.hours.map((d, i) => (
+            <div key={i} style={{ display: 'contents' }}>
+              <span>{DAYS[i]}</span>
+              <input aria-label={`${DAYS[i]} opens`} className="btn" type="time" value={d.open} disabled={d.closed} onChange={e => setDay(i, { open: e.target.value })} />
+              <input aria-label={`${DAYS[i]} closes`} className="btn" type="time" value={d.close} disabled={d.closed} onChange={e => setDay(i, { close: e.target.value })} />
+              <label className="check"><input type="checkbox" checked={d.closed} onChange={e => setDay(i, { closed: e.target.checked })} /> Closed</label>
             </div>
-            <button type="button" className="btn quiet" onClick={() => set('hours', c.hours.map(() => ({ ...c.hours[0] })))}>Copy Monday to every day</button>
-          </fieldset>
-          <div className="field"><label htmlFor="c-book">Each booking holds a table for (minutes)</label>
-            <input id="c-book" type="number" min={30} max={300} value={c.booking_minutes} onChange={e => set('booking_minutes', +e.target.value)} /></div>
-        </Panel>
-        <Panel>
-          {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
-          <div className="row"><button className="btn primary">Save your page</button><a className="btn quiet" href={`/c/${c.slug}`} target="_blank" rel="noreferrer">See your page</a></div>
-        </Panel>
-      </div>
+          ))}
+        </div>
+        <div className="row">
+          <button type="button" className="btn quiet" onClick={() => set('hours', c.hours.map(() => ({ ...c.hours[0] })))}>Copy Monday to every day</button>
+          <button type="button" className="btn quiet" onClick={() => set('hours', c.hours.map(() => ({ open: '08:00', close: '22:00', closed: false })))}>8 am to 10 pm, every day</button>
+        </div>
+      </fieldset>
+      <div className="field"><label htmlFor="d-book">Each booking holds a table for (minutes)</label>
+        <input id="d-book" type="number" min={30} max={300} value={c.booking_minutes} onChange={e => set('booking_minutes', +e.target.value)} /></div>
+      {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
+      <div className="row"><button className={`btn ${primary ? 'primary' : ''}`}>{submitLabel}</button><span className="muted small">Takes effect straight away.</span></div>
     </form>
   )
 }
 
-// ---------- Style ----------
+/** The words and photos on the customer page. Saved as a draft until published. */
+export function PageContentForm({ cafe, onSaved, submitLabel = 'Save as a draft', primary = false }: { cafe: AdminCafe; onSaved: (c: AdminCafe) => void; submitLabel?: string; primary?: boolean }) {
+  const [c, setC] = useState(cafe)
+  const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
+  useEffect(() => setC(cafe), [cafe])
+  const set = <K extends keyof AdminCafe>(k: K, v: AdminCafe[K]) => setC(x => ({ ...x, [k]: v }))
+  async function save(e: FormEvent) {
+    e.preventDefault()
+    try { onSaved(await savePageDraft(c)); setMsg({ kind: 'ok', text: 'Saved as a draft. Publish it when you are ready.' }) }
+    catch (err) { setMsg({ kind: 'error', text: (err as ApiError).message }) }
+  }
+  const text = (k: 'tagline' | 'about' | 'story_title' | 'story_text' | 'photo_credits', label: string, hint?: string, long = false) => (
+    <div className="field"><label htmlFor={`p-${k}`}>{label}</label>
+      {long ? <textarea id={`p-${k}`} value={c[k]} onChange={e => set(k, e.target.value)} />
+        : <input id={`p-${k}`} value={c[k]} onChange={e => set(k, e.target.value)} />}
+      {hint && <span className="hint">{hint}</span>}</div>
+  )
+  return (
+    <form onSubmit={save} className="panel">
+      <header className="panel-head"><h2>What customers read and see</h2></header>
+      {text('tagline', 'One line under the name', 'Say what you serve and when, plainly. For example: Coffee, chai and small plates until 11 pm.')}
+      <PhotoInput id="p-hero" label="Photos at the top of the page" value={c.hero_photos} onChange={v => set('hero_photos', v)} max={3} hint="Up to three. The first one leads." />
+      {text('about', 'How ordering works here', 'Shown next to the ordering steps.', true)}
+      {text('story_title', 'Your story: heading', 'Leave empty to hide the section.')}
+      {text('story_text', 'Your story: text', 'Leave a blank line between paragraphs. The Magazine layout gives each paragraph its own photo.', true)}
+      <PhotoInput id="p-story" label="Photos for your story" value={c.story_photos} onChange={v => set('story_photos', v)} max={8} />
+      {text('photo_credits', 'Credits for your own uploads', 'Library photos are credited for you.')}
+      {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
+      <div className="row"><button className={`btn ${primary ? 'primary' : ''}`}>{submitLabel}</button></div>
+    </form>
+  )
+}
 
-export function StylePage() {
-  const { data, setData, error } = useApi<Cafe>('/api/admin/cafe')
-  const { refresh } = useAuth()
-  const [msg, setMsg] = useState('')
+export function CafePage() {
+  const { data, setData, error } = useApi<AdminCafe>('/api/admin/cafe')
   if (error) return <Notice kind="error">{error}</Notice>
   if (!data) return <p className="muted">Loading…</p>
-  async function pick(theme: ThemeId) {
-    try {
-      setData(await api<Cafe>('/api/admin/cafe', { method: 'PUT', body: { ...data!, theme } }))
-      await refresh()
-      setMsg(`Switched to ${THEMES.find(t => t.id === theme)?.name}. Your customer page and these screens now use it.`)
-    } catch (err) { setMsg((err as ApiError).message) }
-  }
   return (
     <>
-      <p className="muted">Your customer page uses the full style. The staff and admin screens, like this one, use a quieter version of it.</p>
-      {msg && <Notice kind="ok">{msg}</Notice>}
-      <div className="styles">
-        {THEMES.map(t => (
-          <button key={t.id} className="style-card" aria-pressed={data.theme === t.id} onClick={() => pick(t.id)}>
-            <ThemeSample theme={t} name={data.name} />
-            <b>{t.name}{data.theme === t.id ? ' (in use)' : ''}</b>
-            <p>{t.description}</p>
-          </button>
-        ))}
+      <DraftBar cafe={data} onChange={setData} />
+      <div className="grid-2">
+        <PageContentForm cafe={data} onSaved={setData} />
+        <DetailsForm cafe={data} onSaved={setData} />
       </div>
-      <p><a className="btn quiet" href={`/c/${data.slug}`} target="_blank" rel="noreferrer">See your page</a></p>
+    </>
+  )
+}
+
+// ---------- Style, layout and sections ----------
+
+/** Pick a style and a layout, and which sections show. Every change saves a draft and refreshes the preview. */
+export function LookEditor({ cafe, onChange }: { cafe: AdminCafe; onChange: (c: AdminCafe) => void }) {
+  const [version, setVersion] = useState(0)
+  const [phone, setPhone] = useState(false)
+  const [error, setError] = useState('')
+  async function change(patch: Partial<AdminCafe>) {
+    try { onChange(await savePageDraft({ ...cafe, ...patch })); setVersion(v => v + 1); setError('') }
+    catch (err) { setError((err as ApiError).message) }
+  }
+  return (
+    <div className="look">
+      <div className="look-pick">
+        <Panel title="Style">
+          <p className="muted small">Colour, type and photo frames. Your staff and admin screens use a quieter version once you publish.</p>
+          <div className="styles">
+            {THEMES.map(t => (
+              <button key={t.id} type="button" className="style-card" aria-pressed={cafe.theme === t.id} onClick={() => change({ theme: t.id })}>
+                <ThemeSample theme={t} name={cafe.name} photo={cafe.hero_photos[0]} />
+                <b>{t.name}</b>
+                <p>{t.description}</p>
+              </button>
+            ))}
+          </div>
+        </Panel>
+        <Panel title="Layout">
+          <div className="styles">
+            {LAYOUTS.map(l => (
+              <button key={l.id} type="button" className="style-card" aria-pressed={cafe.layout === l.id} onClick={() => change({ layout: l.id })}>
+                <LayoutSample layout={l.id} photo={cafe.hero_photos[0]} />
+                <b>{l.name}</b>
+                <p>{l.description}</p>
+              </button>
+            ))}
+          </div>
+        </Panel>
+        <Panel title="Sections">
+          <p className="muted small">{cafe.layout === 'one-screen' ? 'The one-screen layout shows these as buttons that open on top of the page.' : 'Tick the sections to show, and set their order.'}</p>
+          <SectionPicker value={cafe.sections} onChange={sections => change({ sections })} />
+        </Panel>
+        {error && <Notice kind="error">{error}</Notice>}
+      </div>
+      <div className="look-preview">
+        <div className="row"><b>Preview</b>
+          <button type="button" className="btn quiet" aria-pressed={!phone} onClick={() => setPhone(false)}>Computer</button>
+          <button type="button" className="btn quiet" aria-pressed={phone} onClick={() => setPhone(true)}>Phone</button>
+        </div>
+        <PagePreview slug={cafe.slug} version={version} phone={phone} />
+      </div>
+    </div>
+  )
+}
+
+export function StylePage() {
+  const { data, setData, error } = useApi<AdminCafe>('/api/admin/cafe')
+  if (error) return <Notice kind="error">{error}</Notice>
+  if (!data) return <p className="muted">Loading…</p>
+  return (
+    <>
+      <DraftBar cafe={data} onChange={setData} />
+      <LookEditor cafe={data} onChange={setData} />
     </>
   )
 }

@@ -16,11 +16,26 @@ export interface Cafe {
   currency: string
   hours: DayHours[]
   theme: ThemeId
+  layout: LayoutId
+  sections: SectionId[]
   hero_photos: string[]
   story_photos: string[]
   photo_credits: string
+  library_credits: string
   booking_minutes: number
 }
+
+export type LayoutId = 'photo-first' | 'menu-first' | 'magazine' | 'split' | 'one-screen'
+export type SectionId = 'order' | 'menu' | 'story' | 'visit'
+
+/** The admin's view: the draft page laid over the live one. */
+export interface AdminCafe extends Cafe {
+  has_draft: boolean
+  setup_done: boolean
+  live_theme: ThemeId
+}
+
+export type Diet = '' | 'veg' | 'egg' | 'non-veg'
 
 export interface MenuItem {
   id: number
@@ -31,6 +46,18 @@ export interface MenuItem {
   photo: string
   available: boolean
   sort: number
+  diet: Diet
+  allergens: string[]
+}
+
+export interface LibraryPhoto {
+  id: string
+  category: string
+  src: string
+  thumb: string
+  alt: string
+  by: string
+  licence: string
 }
 
 export interface AdminMenuItem extends MenuItem {
