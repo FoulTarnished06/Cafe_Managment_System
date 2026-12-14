@@ -8,6 +8,11 @@ from ..models import Cafe, Ingredient, MenuItem, RecipeLine, WasteLog
 from .forecast import forecast
 
 
+def _q(value: float, unit: str) -> float:
+    """Whole numbers for things you count, one decimal for weights and volumes."""
+    return round(value) if unit == "pcs" else round(value, 1)
+
+
 def _daily_use(fc: dict, items: list[MenuItem]) -> list[dict[int, float]]:
     """Expected ingredient use for each of the next seven days."""
     by_id = {m.id: m for m in items}
@@ -53,7 +58,7 @@ def plan(db: Session, cafe: Cafe) -> dict:
             spare = g.stock - use_before
             if spare > 0.05 * max(g.stock, 1) and days_left <= 3:
                 result["at_risk"].append({
-                    "name": g.name, "unit": g.unit, "quantity": round(spare, 1), "value": round(spare * g.cost_per_unit, 2),
+                    "name": g.name, "unit": g.unit, "quantity": _q(spare, g.unit), "value": round(spare * g.cost_per_unit, 2),
                     "expires": g.batch_expires.isoformat(), "days_left": days_left,
                     "advice": "Use it today" if days_left <= 1 else f"Use it in the next {days_left} days",
                 })
@@ -61,8 +66,8 @@ def plan(db: Session, cafe: Cafe) -> dict:
         if g.stock < three_days or g.stock <= g.reorder_level:
             order = max(0.0, sum(need[:4]) - g.stock)
             if order > 0:
-                result["reorder"].append({"name": g.name, "unit": g.unit, "stock": round(g.stock, 1),
-                                          "need_3_days": round(three_days, 1), "order": round(order, 1),
+                result["reorder"].append({"name": g.name, "unit": g.unit, "stock": _q(g.stock, g.unit),
+                                          "need_3_days": _q(three_days, g.unit), "order": _q(order, g.unit),
                                           "cost": round(order * g.cost_per_unit, 2)})
     result["at_risk"].sort(key=lambda r: -r["value"])
 

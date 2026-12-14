@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import AppShell from '../../components/AppShell'
 import Dashboard from './Dashboard'
+import { ForecastPage, WastePage, WhatIfPage } from './Insights'
 import './admin.css'
 
 export const ADMIN_NAV = [
@@ -25,6 +26,9 @@ export default function AdminPortal() {
   return (
     <Routes>
       <Route index element={page('Today', <Dashboard />)} />
+      <Route path="forecast" element={page('Forecast', <ForecastPage />)} />
+      <Route path="waste" element={page('Waste and reorders', <WastePage />)} />
+      <Route path="what-if" element={page('Profit what-if', <WhatIfPage />)} />
     </Routes>
   )
 }
