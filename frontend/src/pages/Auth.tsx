@@ -76,8 +76,8 @@ export function Signup() {
       const s = await api<Session>('/api/auth/signup', {
         body: { cafe_name: f.get('cafe'), slug: slug || null, owner_name: f.get('name'), email: f.get('email'), password: f.get('password') },
       })
+      nav('/admin/setup')
       signIn(s)
-      nav('/admin')
     } catch (err) {
       setError((err as ApiError).message)
     } finally { setBusy(false) }

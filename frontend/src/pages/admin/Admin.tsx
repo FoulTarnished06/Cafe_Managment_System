@@ -5,6 +5,8 @@ import Dashboard from './Dashboard'
 import { ForecastPage, WastePage, WhatIfPage } from './Insights'
 import { MenuPage, StockPage } from './Editors'
 import { CafePage, StylePage, TablesPage, TeamPage } from './Setup'
+import SetupWizard from './Wizard'
+import TableCards from './TableCards'
 import { Bookings } from '../staff/Staff'
 import './admin.css'
 
@@ -19,7 +21,7 @@ export const ADMIN_NAV = [
   { to: '/admin/team', label: 'Staff and shifts' },
   { to: '/admin/bookings', label: 'Bookings' },
   { to: '/admin/cafe', label: 'Your cafe page' },
-  { to: '/admin/style', label: 'Style' },
+  { to: '/admin/style', label: 'Style and layout' },
   { to: '/staff', label: 'Kitchen screen' },
 ]
 
@@ -34,11 +36,13 @@ export default function AdminPortal() {
       <Route path="what-if" element={page('Profit what-if', <WhatIfPage />)} />
       <Route path="menu" element={page('Menu and recipes', <MenuPage />)} />
       <Route path="stock" element={page('Stock', <StockPage />)} />
+      <Route path="setup" element={<SetupWizard />} />
       <Route path="tables" element={page('Tables and codes', <TablesPage />)} />
+      <Route path="tables/print" element={<TableCards />} />
       <Route path="team" element={page('Staff and shifts', <TeamPage />)} />
       <Route path="bookings" element={page('Bookings', <Bookings />)} />
       <Route path="cafe" element={page('Your cafe page', <CafePage />)} />
-      <Route path="style" element={page('Style', <StylePage />)} />
+      <Route path="style" element={page('Style and layout', <StylePage />)} />
     </Routes>
   )
 }
