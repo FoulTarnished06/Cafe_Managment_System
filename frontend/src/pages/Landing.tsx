@@ -71,7 +71,7 @@ export default function Landing() {
           </div>
         </div>
 
-        <section id="how" className="js-pin" style={{ '--cards': STEPS.length } as React.CSSProperties}>
+        <section id="how" className="js-pin l-how" style={{ '--cards': STEPS.length } as React.CSSProperties}>
           <div className="wrap pin-in l-pin">
             <div>
               <h2 className="l-h2">How it works</h2>

@@ -22,7 +22,7 @@ export function useScrollScenes(root: RefObject<HTMLElement>, enabled = true, de
 
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) }
-    }), { threshold: 0.3 })
+    }), { rootMargin: '0px 0px -12% 0px' })
     $$('[data-reveal]').forEach(n => io.observe(n))
 
     // A sticky picture beside a list: the item nearest the middle of the screen picks the picture.
