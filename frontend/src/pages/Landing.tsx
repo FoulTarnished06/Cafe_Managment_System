@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useScrollScenes } from '../motion/useScrollScenes'
 import '../motion/motion.css'
@@ -26,6 +26,9 @@ const STYLE_PHOTOS: Record<string, string> = {
   'editorial-motion': '/demo/espresso-shots.jpg', editorial: '/library/photos/coffee-11.jpg',
   'editorial-green': '/library/photos/bakes-02.jpg', green: '/library/photos/rooms-01.jpg',
   homely: '/library/photos/tea-01.jpg', irani: '/demo/bun-maska.jpg', terminal: '/library/photos/counter-04.jpg',
+  minimalism: '/library/photos/coffee-02.jpg', brutalism: '/library/photos/plates-01.jpg', constructivism: '/library/photos/counter-01.jpg',
+  swiss: '/library/photos/coffee-12.jpg', 'editorial-style': '/library/photos/bakes-03.jpg', 'hand-drawn': '/library/photos/bakes-05.jpg',
+  retro: '/library/photos/tea-03.jpg', flat: '/library/photos/plates-13.jpg', bento: '/library/photos/rooms-04.jpg',
 }
 
 /** A screenshot of Dopamine, in a phone outline or a plain screen frame. */
@@ -41,14 +44,17 @@ const DEMOS = [
 
 export default function Landing() {
   const root = useRef<HTMLDivElement>(null)
-  useScrollScenes(root)
+  // The landing page comes in two looks: Editorial in motion, or Green coffee house. The visitor's pick is remembered.
+  const [look, setLook] = useState(() => (localStorage.getItem('dopamine.landing-look') === 'green' ? 'green' : 'editorial-motion'))
+  const switchLook = () => { const next = look === 'green' ? 'editorial-motion' : 'green'; localStorage.setItem('dopamine.landing-look', next); setLook(next) }
+  useScrollScenes(root, true, [look])
 
   return (
-    <div className="landing" data-theme="editorial-motion" ref={root}>
+    <div className="landing" data-theme={look} ref={root}>
       <a className="skip" href="#main">Skip to content</a>
       <header className="l-top">
         <Link to="/" className="l-mark" aria-label="Dopamine, home">Dopamine</Link>
-        <nav aria-label="Main"><a href="#how">How it works</a><a href="#styles">Styles</a><Link to="/login">Log in</Link></nav>
+        <nav aria-label="Main"><a href="#how">How it works</a><a href="#styles">Styles</a><button type="button" className="l-look" onClick={switchLook}>{look === 'green' ? 'See it in black' : 'See it in green'}</button><Link to="/login">Log in</Link></nav>
       </header>
       <main id="main">
         <div className="l-hero">
@@ -113,7 +119,7 @@ export default function Landing() {
         <section id="styles" className="js-gallery">
           <div className="gallery-in">
             <div className="wrap l-gallery-head">
-              <h2 className="l-h2">Seven styles</h2>
+              <h2 className="l-h2">Sixteen styles</h2>
               <p className="muted">Pick how your customer page looks. Your staff and admin screens follow it in a calmer version.</p>
             </div>
             <div className="js-rail l-rail">
