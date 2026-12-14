@@ -1,17 +1,31 @@
 """Turn database rows into plain dicts for the API."""
-from .models import Cafe, CafeTable, Ingredient, MenuItem, Order, Reservation, Shift, User
+from .library import LAYOUTS, SECTIONS, credit_line
+from .models import PAGE_FIELDS, Cafe, CafeTable, Ingredient, MenuItem, Order, Reservation, Shift, User
 
 THEMES = {"editorial-motion", "editorial", "editorial-green", "green", "homely", "irani", "terminal"}
 
 
-def cafe_public(c: Cafe) -> dict:
+def page_values(c: Cafe, draft: bool = False) -> dict:
+    """The page settings as published, or with the admin's unpublished draft laid over them."""
+    values = {k: getattr(c, k) for k in PAGE_FIELDS}
+    if draft and c.draft:
+        values.update({k: v for k, v in c.draft.items() if k in PAGE_FIELDS})
+    return values
+
+
+def cafe_public(c: Cafe, draft: bool = False, menu_photos=()) -> dict:
+    p = page_values(c, draft)
+    hero, story = p["hero_photos"] or [], p["story_photos"] or []
     return {
-        "id": c.id, "slug": c.slug, "name": c.name, "tagline": c.tagline, "about": c.about,
-        "story_title": c.story_title, "story_text": c.story_text, "address": c.address,
+        "id": c.id, "slug": c.slug, "name": c.name, "tagline": p["tagline"], "about": p["about"],
+        "story_title": p["story_title"], "story_text": p["story_text"], "address": c.address,
         "email": c.email, "phone": c.phone, "currency": c.currency, "hours": c.hours,
-        "theme": c.theme if c.theme in THEMES else "editorial-motion",
-        "hero_photos": c.hero_photos or [], "story_photos": c.story_photos or [],
-        "photo_credits": c.photo_credits, "booking_minutes": c.booking_minutes,
+        "theme": p["theme"] if p["theme"] in THEMES else "editorial-motion",
+        "layout": p["layout"] if p["layout"] in LAYOUTS else "photo-first",
+        "sections": [s for s in (p["sections"] or []) if s in SECTIONS],
+        "hero_photos": hero, "story_photos": story,
+        "photo_credits": p["photo_credits"], "library_credits": credit_line([*hero, *story, *menu_photos]),
+        "booking_minutes": c.booking_minutes,
     }
 
 
@@ -19,6 +33,7 @@ def item_public(i: MenuItem) -> dict:
     return {
         "id": i.id, "name": i.name, "description": i.description, "category": i.category,
         "price": i.price, "photo": i.photo, "available": i.available, "sort": i.sort,
+        "diet": i.diet or "", "allergens": i.allergens or [],
     }
 
 

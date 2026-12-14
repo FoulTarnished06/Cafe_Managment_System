@@ -11,10 +11,13 @@ from sqlalchemy.orm import Session, selectinload
 
 from ..config import UPLOAD_DIR
 from ..db import get_db
-from ..models import Cafe, CafeTable, Ingredient, MenuItem, RecipeLine, Reservation, Shift, User
+from ..library import ALLERGENS, LAYOUTS, SECTIONS, TEMPLATES, photo
+from ..models import (DEFAULT_SECTIONS, PAGE_FIELDS, Cafe, CafeTable, Ingredient, MenuItem, RecipeLine, Reservation,
+                      Shift, User)
 from ..security import admin_only, hash_password
 from ..serialize import (THEMES, cafe_public, ingredient_out, item_admin, reservation_out, shift_out, table_out,
                          user_out)
+from .public import page_payload
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 TIME = r"^([01]\d|2[0-3]):[0-5]\d$"
@@ -35,32 +38,44 @@ class DayHours(BaseModel):
     closed: bool = False
 
 
-class CafeIn(BaseModel):
+class DetailsIn(BaseModel):
+    """Facts that take effect at once: they decide bookings and what staff see."""
     name: str = Field(min_length=2, max_length=120)
-    tagline: str = Field(default="", max_length=240)
-    about: str = Field(default="", max_length=2000)
-    story_title: str = Field(default="", max_length=120)
-    story_text: str = Field(default="", max_length=2000)
     address: str = Field(default="", max_length=240)
     email: str = Field(default="", max_length=160)
     phone: str = Field(default="", max_length=40)
     currency: str = Field(default="₹", max_length=8)
     hours: list[DayHours] = Field(min_length=7, max_length=7)
-    theme: str
+    booking_minutes: int = Field(default=90, ge=30, le=300)
+
+
+class PageIn(BaseModel):
+    """How the customer page looks and what it says. Saved as a draft until published."""
+    tagline: str = Field(default="", max_length=240)
+    about: str = Field(default="", max_length=2000)
+    story_title: str = Field(default="", max_length=120)
+    story_text: str = Field(default="", max_length=4000)
     hero_photos: list[str] = Field(default_factory=list, max_length=3)
     story_photos: list[str] = Field(default_factory=list, max_length=8)
-    booking_minutes: int = Field(default=90, ge=30, le=300)
+    photo_credits: str = Field(default="", max_length=1000)
+    theme: str
+    layout: str = "photo-first"
+    sections: list[str] = Field(default_factory=lambda: list(DEFAULT_SECTIONS), max_length=4)
+
+
+def admin_cafe(cafe: Cafe) -> dict:
+    """The live settings, the draft page laid over them, and whether there is anything to publish."""
+    return {**cafe_public(cafe, draft=True), "has_draft": bool(cafe.draft), "setup_done": cafe.setup_done,
+            "live_theme": cafe.theme}
 
 
 @router.get("/cafe")
 def get_cafe(user: User = Depends(admin_only), db: Session = Depends(get_db)) -> dict:
-    return cafe_public(db.get(Cafe, user.cafe_id))
+    return admin_cafe(db.get(Cafe, user.cafe_id))
 
 
 @router.put("/cafe")
-def update_cafe(data: CafeIn, user: User = Depends(admin_only), db: Session = Depends(get_db)) -> dict:
-    if data.theme not in THEMES:
-        raise HTTPException(422, "Pick one of the listed styles.")
+def update_details(data: DetailsIn, user: User = Depends(admin_only), db: Session = Depends(get_db)) -> dict:
     for i, d in enumerate(data.hours):
         if not d.closed and (not re.match(TIME, d.open) or not re.match(TIME, d.close)):
             raise HTTPException(422, f"Set both opening and closing times for day {i + 1}, or mark it closed.")
@@ -68,7 +83,56 @@ def update_cafe(data: CafeIn, user: User = Depends(admin_only), db: Session = De
     for key, value in data.model_dump().items():
         setattr(cafe, key, value)
     db.commit()
-    return cafe_public(cafe)
+    return admin_cafe(cafe)
+
+
+@router.put("/cafe/page")
+def save_page_draft(data: PageIn, user: User = Depends(admin_only), db: Session = Depends(get_db)) -> dict:
+    if data.theme not in THEMES:
+        raise HTTPException(422, "Pick one of the listed styles.")
+    if data.layout not in LAYOUTS:
+        raise HTTPException(422, "Pick one of the listed layouts.")
+    if not data.sections or any(s not in SECTIONS for s in data.sections) or len(set(data.sections)) != len(data.sections):
+        raise HTTPException(422, "Show at least one section, and each one once.")
+    cafe = db.get(Cafe, user.cafe_id)
+    new = data.model_dump()
+    live = {k: getattr(cafe, k) for k in PAGE_FIELDS}
+    cafe.draft = None if new == live else new
+    db.commit()
+    return admin_cafe(cafe)
+
+
+@router.post("/cafe/publish")
+def publish_page(user: User = Depends(admin_only), db: Session = Depends(get_db)) -> dict:
+    cafe = db.get(Cafe, user.cafe_id)
+    for key, value in (cafe.draft or {}).items():
+        if key in PAGE_FIELDS:
+            setattr(cafe, key, value)
+    cafe.draft = None
+    db.commit()
+    return admin_cafe(cafe)
+
+
+@router.post("/cafe/discard")
+def discard_draft(user: User = Depends(admin_only), db: Session = Depends(get_db)) -> dict:
+    cafe = db.get(Cafe, user.cafe_id)
+    cafe.draft = None
+    db.commit()
+    return admin_cafe(cafe)
+
+
+@router.get("/cafe/preview")
+def preview_page(user: User = Depends(admin_only), db: Session = Depends(get_db)) -> dict:
+    """The customer page as it will look once the draft is published."""
+    return page_payload(db, db.get(Cafe, user.cafe_id), draft=True)
+
+
+@router.post("/setup/done")
+def finish_setup(user: User = Depends(admin_only), db: Session = Depends(get_db)) -> dict:
+    cafe = db.get(Cafe, user.cafe_id)
+    cafe.setup_done = True
+    db.commit()
+    return admin_cafe(cafe)
 
 
 @router.post("/uploads")
@@ -101,6 +165,8 @@ class ItemIn(BaseModel):
     photo: str = ""
     available: bool = True
     batch_baked: bool = False
+    diet: str = Field(default="", pattern="^(veg|egg|non-veg|)$")
+    allergens: list[str] = Field(default_factory=list, max_length=len(ALLERGENS))
     sort: int = 0
     recipe: list[RecipeIn] = Field(default_factory=list)
 
@@ -112,8 +178,11 @@ def _items(db: Session, cafe_id: int):
 
 
 def _apply_item(db: Session, item: MenuItem, data: ItemIn, cafe_id: int) -> None:
-    for key in ("name", "description", "category", "price", "photo", "available", "batch_baked", "sort"):
+    if any(a not in ALLERGENS for a in data.allergens):
+        raise HTTPException(422, "Pick allergens from the listed ones.")
+    for key in ("name", "description", "category", "price", "photo", "available", "batch_baked", "diet", "sort"):
         setattr(item, key, getattr(data, key))
+    item.allergens = [a for a in ALLERGENS if a in data.allergens]
     item.recipe.clear()
     db.flush()
     for r in data.recipe:
@@ -150,6 +219,32 @@ def delete_item(item_id: int, user: User = Depends(admin_only), db: Session = De
     db.delete(own(db, MenuItem, item_id, user))
     db.commit()
     return {"ok": True}
+
+
+@router.get("/menu/templates")
+def menu_templates(user: User = Depends(admin_only)) -> list[dict]:
+    return [{"id": key, "name": name, "items": [i[0] for i in items]} for key, (name, items) in TEMPLATES.items()]
+
+
+class TemplateIn(BaseModel):
+    template: str
+
+
+@router.post("/menu/templates")
+def add_template(data: TemplateIn, user: User = Depends(admin_only), db: Session = Depends(get_db)) -> list[dict]:
+    """Adds a starter menu the cafe then edits. Items already on the menu by name are skipped."""
+    if data.template not in TEMPLATES:
+        raise HTTPException(422, "Pick one of the listed starter menus.")
+    have = {i.name.lower() for i in _items(db, user.cafe_id)}
+    sort = len(have)
+    for name, cat, price, desc, diet, allergens, pid in TEMPLATES[data.template][1]:
+        if name.lower() in have:
+            continue
+        db.add(MenuItem(cafe_id=user.cafe_id, name=name, category=cat, price=price, description=desc, diet=diet,
+                        allergens=list(allergens), photo=photo(pid), sort=sort))
+        sort += 1
+    db.commit()
+    return [item_admin(i) for i in _items(db, user.cafe_id)]
 
 
 # ---------- Stock ----------
@@ -231,6 +326,22 @@ def create_table(data: TableIn, user: User = Depends(admin_only), db: Session = 
     db.add(t)
     db.commit()
     return table_out(t)
+
+
+class TablesIn(BaseModel):
+    count: int = Field(ge=1, le=60)
+    seats: int = Field(ge=1, le=40)
+
+
+@router.post("/tables/bulk")
+def create_tables(data: TablesIn, user: User = Depends(admin_only), db: Session = Depends(get_db)) -> list[dict]:
+    """Adds `count` tables, numbered on from the highest table number the cafe has."""
+    top = max(db.scalars(select(CafeTable.number).where(CafeTable.cafe_id == user.cafe_id)).all(), default=0)
+    for n in range(top + 1, top + 1 + data.count):
+        db.add(CafeTable(cafe_id=user.cafe_id, number=n, seats=data.seats, token=secrets.token_urlsafe(12)))
+    db.commit()
+    rows = db.scalars(select(CafeTable).where(CafeTable.cafe_id == user.cafe_id).order_by(CafeTable.number))
+    return [table_out(t) for t in rows]
 
 
 @router.put("/tables/{table_id}")

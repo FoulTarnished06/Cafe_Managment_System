@@ -8,6 +8,11 @@ from .db import Base
 
 # Opening hours: one entry per weekday, Monday first.
 DEFAULT_HOURS = [{"open": "", "close": "", "closed": True} for _ in range(7)]
+# Sections of a cafe's page below the top, in the order they show.
+DEFAULT_SECTIONS = ["order", "menu", "story", "visit"]
+# What the customer page shows; edits to these wait in Cafe.draft until the admin publishes them.
+PAGE_FIELDS = ("tagline", "about", "story_title", "story_text", "hero_photos", "story_photos", "photo_credits",
+               "theme", "layout", "sections")
 
 
 class Cafe(Base):
@@ -27,9 +32,14 @@ class Cafe(Base):
     theme: Mapped[str] = mapped_column(String(40), default="editorial-motion")
     hero_photos: Mapped[list] = mapped_column(JSON, default=list)
     story_photos: Mapped[list] = mapped_column(JSON, default=list)
-    photo_credits: Mapped[str] = mapped_column(Text, default="")
+    photo_credits: Mapped[str] = mapped_column(Text, default="")  # credits for the cafe's own uploads
+    layout: Mapped[str] = mapped_column(String(30), default="photo-first")
+    sections: Mapped[list] = mapped_column(JSON, default=lambda: list(DEFAULT_SECTIONS))  # shown, in order
+    # Page changes the admin has saved but not published yet: the same keys as PAGE_FIELDS.
+    draft: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    setup_done: Mapped[bool] = mapped_column(Boolean, default=False)
     booking_minutes: Mapped[int] = mapped_column(Integer, default=90)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
 
 
 class User(Base):
@@ -66,6 +76,8 @@ class MenuItem(Base):
     photo: Mapped[str] = mapped_column(String(300), default="")
     available: Mapped[bool] = mapped_column(Boolean, default=True)
     batch_baked: Mapped[bool] = mapped_column(Boolean, default=False)  # made ahead in batches, so prep can be planned
+    diet: Mapped[str] = mapped_column(String(10), default="")  # veg, egg, non-veg, or not said
+    allergens: Mapped[list] = mapped_column(JSON, default=list)
     sort: Mapped[int] = mapped_column(Integer, default=0)
     recipe: Mapped[list["RecipeLine"]] = relationship(cascade="all, delete-orphan", back_populates="item")
 
@@ -113,7 +125,7 @@ class Reservation(Base):
     guests: Mapped[int] = mapped_column(Integer)
     starts_at: Mapped[datetime] = mapped_column(DateTime, index=True)
     status: Mapped[str] = mapped_column(String(20), default="booked")  # booked, seated, cancelled
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
     table: Mapped[CafeTable | None] = relationship()
 
 

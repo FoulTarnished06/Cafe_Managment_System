@@ -16,8 +16,9 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import delete, insert, select, text
 
 from .db import Base, SessionLocal, engine
-from .models import (Cafe, CafeTable, Ingredient, MenuItem, Order, OrderLine, RecipeLine, Reservation, Shift, User,
-                     WasteLog)
+from .library import photo as library_photo
+from .models import (DEFAULT_SECTIONS, Cafe, CafeTable, Ingredient, MenuItem, Order, OrderLine, RecipeLine,
+                     Reservation, Shift, User, WasteLog)
 from .security import hash_password
 
 HISTORY_DAYS = 120
@@ -50,6 +51,17 @@ MENU = [
     ("Butter croissant", "Bakes", 170, "Baked every morning", {"Flour": 70, "Butter": 40}, "", True),
 ]
 
+# Diet mark and allergens for each item, and library photos for items that have none of their own.
+DIET = {
+    "Masala chai": ("veg", ["milk"]), "Irani chai": ("veg", ["milk"]), "Lemon tea": ("veg", []),
+    "Espresso": ("veg", []), "Cappuccino": ("veg", ["milk"]), "Cold brew": ("veg", ["milk"]), "Pour-over": ("veg", []),
+    "Bun maska": ("veg", ["gluten", "milk"]), "Paneer toastie": ("veg", ["gluten", "milk"]),
+    "Egg bhurji pav": ("egg", ["egg", "gluten", "milk"]), "Cinnamon bun": ("veg", ["gluten", "milk"]),
+    "Walnut brownie": ("egg", ["gluten", "milk", "egg", "nuts"]), "Butter croissant": ("veg", ["gluten", "milk"]),
+}
+ITEM_PHOTOS = {"Irani chai": "tea-01", "Lemon tea": "tea-06", "Paneer toastie": "plates-16",
+               "Egg bhurji pav": "plates-12", "Walnut brownie": "bakes-04", "Butter croissant": "bakes-01"}
+
 # What people tend to order together, and how likely the second item is.
 PAIRS = {
     "Masala chai": [("Bun maska", .55), ("Egg bhurji pav", .15)], "Irani chai": [("Bun maska", .6)],
@@ -73,7 +85,7 @@ DEMO_CAFES = [
     {"slug": "kettle-theory", "name": "Kettle Theory", "theme": "editorial-motion", "base": 150, "seed": 11,
      "tagline": "A late-night coffee and chai bar. Order from your phone at the table.",
      "address": "Lane 5, Koregaon Park, Pune", "close": "23:00",
-     "story_title": "Baked to last week's sales",
+     "story_title": "Baked to last week's sales", "layout": "photo-first",
      "story_text": "We bake as much as sold on the same day last week, twice a day. Fresh at night, and very little left at closing.",
      "hero": ["/demo/espresso-shots.jpg", "/demo/bun-maska.jpg", "/demo/pour-over.jpg"],
      "story": ["/demo/beans-sorting.jpg", "/demo/roaster-trier.webp", "/demo/beans-cooling.jpg", "/demo/glazed-bun.jpg",
@@ -82,22 +94,22 @@ DEMO_CAFES = [
     {"slug": "marble-table", "name": "The Marble Table", "theme": "irani", "base": 120, "seed": 23,
      "tagline": "Chai, bun maska and coffee at marble tables, from seven in the morning.",
      "address": "Colaba Causeway, Mumbai", "close": "22:30",
-     "story_title": "Buns from our own oven",
+     "story_title": "Buns from our own oven", "layout": "menu-first",
      "story_text": "Buns come out at 8 am and 4 pm, as many as sold on the same day last week.",
-     "hero": ["/demo/bun-maska.jpg"], "story": ["/demo/buns-chai.jpg", "/demo/glazed-bun.jpg", "/demo/chai-biscuits.jpg"],
+     "hero": ["/demo/bun-maska.jpg", "tea-03", "outside-01"],
+     "story": ["/demo/buns-chai.jpg", "rooms-05", "/demo/glazed-bun.jpg", "tea-05", "/demo/chai-biscuits.jpg"],
      "owner": ("Farhad Irani", "owner@marbletable.example")},
     {"slug": "night-shift", "name": "Night Shift Coffee", "theme": "terminal", "base": 95, "seed": 37,
      "tagline": "Coffee and small plates until 1 am, for people who work late.",
      "address": "Indiranagar, Bengaluru", "close": "01:00",
-     "story_title": "Roasted in small batches",
-     "story_text": "We roast twice a week, to what sold the week before.",
-     "hero": ["/demo/espresso-shots.jpg"], "story": ["/demo/beans-cooling.jpg", "/demo/roaster-trier.webp", "/demo/espresso-portafilter.webp"],
+     "story_title": "Roasted in small batches", "layout": "magazine",
+     "story_text": ("We roast twice a week, to what sold the week before. Nothing sits on the shelf for a month.\n\n"
+                    "The espresso is a blend of two Karnataka estates, pulled a little short so it holds up to milk.\n\n"
+                    "After ten the kitchen keeps three plates going: a toastie, bhurji pav and the brownie, warm."),
+     "hero": ["/demo/espresso-shots.jpg", "counter-03", "coffee-11"],
+     "story": ["/demo/beans-cooling.jpg", "/demo/espresso-portafilter.webp", "counter-04", "/demo/roaster-trier.webp"],
      "owner": ("Kabir Rao", "owner@nightshift.example")},
 ]
-
-CREDITS = ("Photographs: Gold Coast Media Lab, Thomas Martinsen, Takeaway (CC BY-SA 3.0), Alex Jones, Joshua Newton, "
-           "Taylor Franz, Nathan Dumlao, Shixart1985 (CC BY 2.0), Jameswasswa, Sanket Oswal, Gaurav Dhwaj Khadka, "
-           "Ankitaojha222, Mokshjuneja (CC BY-SA 4.0), Miansari66, via Wikimedia Commons.")
 
 STAFF = [("Priya", "floor", "Barista", 140), ("Arjun", "kitchen", "Cook", 150), ("Sana", "kitchen", "Baker", 145),
          ("Rohan", "floor", "Server", 120), ("Nisha", "floor", "Server", 120)]
@@ -119,10 +131,12 @@ def _pick(rng: random.Random, weights: dict[str, float]) -> str:
 def build_cafe(db, spec: dict) -> None:
     rng = random.Random(spec["seed"])
     today = date.today()
+    resolve = lambda refs: [r if r.startswith("/") else library_photo(r) for r in refs]  # noqa: E731
     cafe = Cafe(slug=spec["slug"], name=spec["name"], theme=spec["theme"], tagline=spec["tagline"],
                 address=spec["address"], email=f"hello@{spec['slug'].replace('-', '')}.example",
                 hours=_hours(spec["close"]), story_title=spec["story_title"], story_text=spec["story_text"],
-                hero_photos=spec["hero"], story_photos=spec["story"], photo_credits=CREDITS,
+                hero_photos=resolve(spec["hero"]), story_photos=resolve(spec["story"]), layout=spec["layout"],
+                sections=list(DEFAULT_SECTIONS), setup_done=True,
                 about="Every table has a code. Scan it, order from your phone, and the kitchen sees it straight away.")
     db.add(cafe)
     db.flush()
@@ -146,8 +160,10 @@ def build_cafe(db, spec: dict) -> None:
 
     items = {}
     for n, (name, cat, price, desc, recipe, photo, baked) in enumerate(MENU):
-        item = MenuItem(cafe_id=cafe.id, name=name, category=cat, price=price, description=desc, photo=photo,
-                        batch_baked=baked, sort=n)
+        diet, allergens = DIET[name]
+        item = MenuItem(cafe_id=cafe.id, name=name, category=cat, price=price, description=desc,
+                        photo=photo or library_photo(ITEM_PHOTOS.get(name, "")), batch_baked=baked, sort=n,
+                        diet=diet, allergens=allergens)
         for ing, qty in recipe.items():
             item.recipe.append(RecipeLine(ingredient=ingredients[ing], quantity=qty))
         db.add(item)

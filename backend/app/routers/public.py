@@ -35,10 +35,14 @@ def menu_for(db: Session, cafe_id: int) -> list[dict]:
     return [item_public(i) for i in rows]
 
 
+def page_payload(db: Session, cafe: Cafe, draft: bool = False) -> dict:
+    menu = menu_for(db, cafe.id)
+    return {"cafe": cafe_public(cafe, draft, [m["photo"] for m in menu if m["photo"]]), "menu": menu}
+
+
 @router.get("/cafes/{slug}")
 def cafe_page(slug: str, db: Session = Depends(get_db)) -> dict:
-    cafe = cafe_by_slug(db, slug)
-    return {"cafe": cafe_public(cafe), "menu": menu_for(db, cafe.id)}
+    return page_payload(db, cafe_by_slug(db, slug))
 
 
 class BookingIn(BaseModel):

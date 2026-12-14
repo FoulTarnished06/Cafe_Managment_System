@@ -6,7 +6,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..db import get_db
-from ..models import Cafe, User
+from ..library import starter_photos
+from ..models import DEFAULT_SECTIONS, Cafe, User
 from ..security import current_user, hash_password, make_token, verify_password
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -59,7 +60,9 @@ def signup(data: SignupIn, db: Session = Depends(get_db)) -> dict:
         raise HTTPException(422, "Use only lowercase letters, numbers and dashes in the web address.")
     if data.slug and db.scalar(select(Cafe.id).where(Cafe.slug == data.slug.strip().lower())):
         raise HTTPException(409, "That web address is taken. Try another.")
-    cafe = Cafe(name=data.cafe_name.strip(), slug=unique_slug(db, data.slug or data.cafe_name))
+    hero, story = starter_photos()
+    cafe = Cafe(name=data.cafe_name.strip(), slug=unique_slug(db, data.slug or data.cafe_name),
+                hero_photos=hero, story_photos=story, sections=list(DEFAULT_SECTIONS))
     db.add(cafe)
     db.flush()
     user = User(
