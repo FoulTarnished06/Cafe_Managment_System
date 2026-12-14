@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import { homeFor, useAuth } from '../auth'
 import type { Session } from '../types'
@@ -98,6 +98,43 @@ export function Signup() {
         {error && <p className="a-error" role="alert">{error}</p>}
         <button className="btn-main" disabled={busy}>{busy ? 'Setting up…' : 'Set up your cafe'}</button>
       </form>
+    </Shell>
+  )
+}
+
+/** A new person opens the link the admin shared, and sets their own password. */
+export function Invite() {
+  const { token } = useParams()
+  const { signIn } = useAuth()
+  const nav = useNavigate()
+  const [info, setInfo] = useState<{ name: string; email: string; cafe: string } | null>(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { api<{ name: string; email: string; cafe: string }>(`/api/auth/invite/${token}`).then(setInfo).catch((e: ApiError) => setError(e.message)) }, [token])
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget)
+    if (f.get('password') !== f.get('again')) { setError("The two passwords don't match."); return }
+    setBusy(true); setError('')
+    try {
+      const s = await api<Session>(`/api/auth/invite/${token}`, { body: { password: f.get('password') } })
+      nav(homeFor(s.user.role))
+      signIn(s)
+    } catch (err) { setError((err as ApiError).message) } finally { setBusy(false) }
+  }
+
+  return (
+    <Shell title={info ? `Welcome, ${info.name}` : 'Join your team'} aside={info ? <p>You'll log in to {info.cafe} as <b>{info.email}</b>. After this, log in with that email and the password you choose here.</p> : <p>Ask your manager for a new link if this one doesn't work.</p>}>
+      {info && (
+        <form className="a-form" onSubmit={submit}>
+          <Field id="password" label="Choose a password" type="password" minLength={8} required autoComplete="new-password" hint="At least 8 characters." />
+          <Field id="again" label="Type it again" type="password" minLength={8} required autoComplete="new-password" />
+          {error && <p className="a-error" role="alert">{error}</p>}
+          <button className="btn-main" disabled={busy}>{busy ? 'Saving…' : 'Set my password'}</button>
+        </form>
+      )}
+      {!info && error && <p className="a-error" role="alert">{error}</p>}
     </Shell>
   )
 }

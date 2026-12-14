@@ -5,6 +5,7 @@ import { useAuth } from '../../auth'
 import AppShell, { Notice, Panel } from '../../components/AppShell'
 import { fmtDay, fmtTime, minutesSince, useApi, useLive, useTick } from '../../hooks'
 import type { Order, OrderStatus } from '../../types'
+import { ClockBar, MyAccount, MyPay, TimeOff } from './People'
 
 const NEXT: Record<OrderStatus, OrderStatus | null> = { new: 'preparing', preparing: 'ready', ready: 'served', served: null }
 const ACTION: Record<OrderStatus, string> = { new: 'Start preparing', preparing: 'Mark ready', ready: 'Mark served', served: '' }
@@ -16,6 +17,9 @@ export const STAFF_NAV = [
   { to: '/staff/tables', label: 'Tables and bills' },
   { to: '/staff/bookings', label: 'Bookings' },
   { to: '/staff/shifts', label: 'My shifts' },
+  { to: '/staff/pay', label: 'My pay' },
+  { to: '/staff/time-off', label: 'Time off and swaps' },
+  { to: '/staff/account', label: 'My account' },
 ]
 
 export function Kitchen() {
@@ -180,7 +184,10 @@ export default function StaffPortal() {
       <Route index element={<AppShell nav={nav} title="Kitchen"><Kitchen /></AppShell>} />
       <Route path="tables" element={<AppShell nav={nav} title="Tables and bills"><Floor /></AppShell>} />
       <Route path="bookings" element={<AppShell nav={nav} title="Bookings"><Bookings /></AppShell>} />
-      <Route path="shifts" element={<AppShell nav={nav} title="My shifts"><MyShifts /></AppShell>} />
+      <Route path="shifts" element={<AppShell nav={nav} title="My shifts"><ClockBar /><MyShifts /></AppShell>} />
+      <Route path="pay" element={<AppShell nav={nav} title="My pay"><MyPay /></AppShell>} />
+      <Route path="time-off" element={<AppShell nav={nav} title="Time off and swaps"><TimeOff /></AppShell>} />
+      <Route path="account" element={<AppShell nav={nav} title="My account"><MyAccount /></AppShell>} />
     </Routes>
   )
 }

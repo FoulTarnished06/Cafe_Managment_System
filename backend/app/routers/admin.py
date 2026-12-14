@@ -379,16 +379,16 @@ def list_staff(user: User = Depends(admin_only), db: Session = Depends(get_db)) 
 
 @router.post("/staff")
 def create_staff(data: StaffIn, user: User = Depends(admin_only), db: Session = Depends(get_db)) -> dict:
-    if not data.password:
-        raise HTTPException(422, "Set a password of at least 8 characters for the new account.")
     if db.scalar(select(User.id).where(User.email == data.email.lower())):
         raise HTTPException(409, "Someone already uses this email.")
+    # Without a password, the person gets an invite link and sets their own.
     u = User(cafe_id=user.cafe_id, name=data.name, email=data.email.lower(), role=data.role,
              job_title=data.job_title, hourly_wage=data.hourly_wage, active=data.active,
-             password_hash=hash_password(data.password))
+             password_hash=hash_password(data.password or secrets.token_urlsafe(32)),
+             invite_token=None if data.password else secrets.token_urlsafe(24))
     db.add(u)
     db.commit()
-    return user_out(u)
+    return {**user_out(u), "invite_path": f"/invite/{u.invite_token}" if u.invite_token else None}
 
 
 @router.put("/staff/{user_id}")

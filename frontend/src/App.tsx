@@ -2,7 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { homeFor, useAuth } from './auth'
 import type { ReactNode } from 'react'
 import Landing from './pages/Landing'
-import { Login, Signup } from './pages/Auth'
+import { Invite, Login, Signup } from './pages/Auth'
 import Site from './pages/customer/Site'
 import TableOrder from './pages/customer/TableOrder'
 import StaffPortal from './pages/staff/Staff'
@@ -32,6 +32,7 @@ export default function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
+      <Route path="/invite/:token" element={<Invite />} />
       <Route path="/c/:slug" element={<Site />} />
       <Route path="/t/:token" element={<TableOrder />} />
       <Route path="/admin/*" element={<RequireRole roles={['admin']}><AdminPortal /></RequireRole>} />

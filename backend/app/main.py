@@ -4,13 +4,14 @@ from fastapi.staticfiles import StaticFiles
 
 from . import models  # noqa: F401  (registers the tables)
 from .config import FRONTEND_DIST, UPLOAD_DIR
-from .db import Base, database_kind, engine
-from .routers import admin, auth, insights, public, staff
+from .db import database_kind
+from .migrate import upgrade
+from .routers import admin, auth, insights, people, public, staff
 
-Base.metadata.create_all(engine)
+upgrade()  # creates the tables, and adds any columns an older database lacks
 
-app = FastAPI(title="Dopamine", version="1.0.0")
-for r in (auth, admin, public, staff, insights):
+app = FastAPI(title="Dopamine", version="2.0.0")
+for r in (auth, admin, public, staff, insights, people):
     app.include_router(r.router)
 
 

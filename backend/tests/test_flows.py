@@ -1,7 +1,7 @@
 """End-to-end checks of the main flows, on a throwaway SQLite database."""
 import os
 import tempfile
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 os.environ["DATABASE_URL"] = f"sqlite:///{tempfile.mkdtemp()}/test.db"
 
@@ -101,3 +101,53 @@ def test_starter_menu_tables_and_diet_marks():
 def test_forecast_waits_for_enough_history():
     h = signup("New Cafe", "owner@new.example")
     assert client.get("/api/admin/forecast", headers=h).json()["ready"] is False
+
+
+def test_staff_invite_clock_pay_leave_and_swap():
+    h = signup("People Cafe", "owner@people.example")
+    made = client.post("/api/admin/staff", headers=h, json={"name": "Asha", "email": "asha@people.example", "role": "floor",
+                                                            "hourly_wage": 150}).json()
+    assert made["invite_path"]
+    token = made["invite_path"].rsplit("/", 1)[1]
+    assert client.get(f"/api/auth/invite/{token}").json()["cafe"] == "People Cafe"
+    a = {"Authorization": f"Bearer {client.post(f'/api/auth/invite/{token}', json={'password': 'password9'}).json()['token']}"}
+    assert client.get(f"/api/auth/invite/{token}").status_code == 404  # used once
+
+    assert client.post("/api/staff/clock", headers=a, json={"action": "in"}).json()["clocked_in_at"]
+    assert client.post("/api/staff/clock", headers=a, json={"action": "in"}).status_code == 409
+    client.post("/api/staff/clock", headers=a, json={"action": "out"})
+    pay = client.get("/api/staff/pay", headers=a).json()
+    assert len(pay["entries"]) == 1 and pay["approved_hours"] == 0
+    waiting = client.get("/api/admin/approvals", headers=h).json()["time"]
+    assert len(waiting) == 1
+    client.post("/api/admin/time/approve-all", headers=h)
+    assert client.get("/api/admin/approvals", headers=h).json()["time"] == []
+
+    # Fix the entry to 8 hours and check the pay.
+    e = waiting[0]
+    start = datetime.now().replace(hour=8, minute=0, second=0, microsecond=0)
+    client.post(f"/api/admin/time/{e['id']}", headers=h, json={"approved": True, "clock_in": start.isoformat(),
+                                                                "clock_out": (start + timedelta(hours=8)).isoformat()})
+    rows = client.get("/api/admin/payroll", headers=h).json()["people"]
+    assert next(r for r in rows if r["name"] == "Asha")["pay"] == 1200
+
+    # Time off takes the shift off the rota once approved.
+    me = client.get("/api/staff/me", headers=a).json()
+    day = date.today() + timedelta(days=5)
+    shift = client.post("/api/admin/shifts", headers=h, json={"user_id": me["id"], "starts_at": f"{day}T09:00", "ends_at": f"{day}T17:00"}).json()
+    leave = client.post("/api/staff/leave", headers=a, json={"start": day.isoformat(), "end": day.isoformat()}).json()
+    client.post(f"/api/admin/leave/{leave['id']}", headers=h, json={"approve": True})
+    assert client.get("/api/staff/shifts", headers=a).json()["mine"] == []
+
+    # A shift offered, taken by a colleague, then approved, moves to them.
+    b_user = client.post("/api/admin/staff", headers=h, json={"name": "Ravi", "email": "ravi@people.example", "role": "kitchen",
+                                                              "hourly_wage": 140, "password": "password8"}).json()
+    b = {"Authorization": f"Bearer {client.post('/api/auth/login', json={'email': 'ravi@people.example', 'password': 'password8'}).json()['token']}"}
+    later = date.today() + timedelta(days=6)
+    shift = client.post("/api/admin/shifts", headers=h, json={"user_id": me["id"], "starts_at": f"{later}T09:00", "ends_at": f"{later}T17:00"}).json()
+    offer = client.post(f"/api/staff/shifts/{shift['id']}/offer", headers=a, json={}).json()
+    assert [s["id"] for s in client.get("/api/staff/swaps", headers=b).json()["offered"]] == [offer["id"]]
+    client.post(f"/api/staff/swaps/{offer['id']}/take", headers=b)
+    client.post(f"/api/admin/swaps/{offer['id']}", headers=h, json={"approve": True})
+    assert [s["id"] for s in client.get("/api/staff/shifts", headers=b).json()["mine"]] == [shift["id"]]
+    assert b_user["invite_path"] is None

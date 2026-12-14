@@ -17,8 +17,9 @@ from sqlalchemy import delete, insert, select, text
 
 from .db import Base, SessionLocal, engine
 from .library import photo as library_photo
-from .models import (DEFAULT_SECTIONS, Cafe, CafeTable, Ingredient, MenuItem, Order, OrderLine, RecipeLine,
-                     Reservation, Shift, User, WasteLog)
+from .migrate import upgrade
+from .models import (DEFAULT_SECTIONS, Cafe, CafeTable, Ingredient, LeaveRequest, MenuItem, Order, OrderLine, RecipeLine,
+                     Reservation, Shift, SwapRequest, TimeEntry, User, WasteLog)
 from .security import hash_password
 
 HISTORY_DAYS = 120
@@ -265,15 +266,33 @@ def build_cafe(db, spec: dict) -> None:
     ingredients["Buns"].batch_expires = today + timedelta(days=2)
     ingredients["Buns"].stock = round(use["Buns"] / 7 * 2.6, 1)
 
-    # Shifts for last week and the next two weeks.
-    for back in range(-7, 15):
+    # Shifts for the last four weeks and the next two, and the clocked hours for the ones already worked:
+    # people clock in a few minutes either side of the shift. All but the last three days are approved.
+    shifts = []
+    for back in range(-28, 15):
         day = today + timedelta(days=back)
         for i, u in enumerate(staff):
             if (day.toordinal() + i) % 6 == 0:
                 continue
             start = 7 if i % 2 == 0 else 14
-            db.add(Shift(cafe_id=cafe.id, user=u, starts_at=datetime.combine(day, time(start)),
-                         ends_at=datetime.combine(day, time(start + 8))))
+            sh = Shift(cafe_id=cafe.id, user=u, starts_at=datetime.combine(day, time(start)),
+                       ends_at=datetime.combine(day, time(start + 8)))
+            db.add(sh)
+            shifts.append(sh)
+            if back < 0:
+                db.add(TimeEntry(cafe_id=cafe.id, user=u, approved=day < today - timedelta(days=3),
+                                 clock_in=sh.starts_at + timedelta(minutes=rng.randint(-8, 6)),
+                                 clock_out=sh.ends_at + timedelta(minutes=rng.randint(-4, 18))))
+    for i, u in enumerate(staff):
+        early = i % 2 == 0
+        u.availability = [{"off": d == (i + 2) % 7, "from": "07:00" if early else "13:00", "to": "16:00" if early else "23:00"}
+                          for d in range(7)]
+    db.flush()
+    db.add(LeaveRequest(cafe_id=cafe.id, user=staff[3], start=today + timedelta(days=9), end=today + timedelta(days=11),
+                        reason="Family wedding"))
+    offer = next(sh for sh in shifts if sh.user is staff[1] and sh.starts_at > datetime.now() + timedelta(days=2))
+    db.flush()
+    db.add(SwapRequest(cafe_id=cafe.id, shift_id=offer.id, from_user_id=staff[1].id))
 
     # A few bookings for the coming days.
     for d, h, name, guests in ((0, 19, "Ananya", 4), (0, 20, "Vikram", 2), (1, 18, "Zoya", 6), (2, 10, "Kiran", 2),
@@ -294,7 +313,7 @@ def _fix_sequences(db) -> None:
 
 
 def run(reset: bool = False) -> None:
-    Base.metadata.create_all(engine)
+    upgrade()
     with SessionLocal() as db:
         for spec in DEMO_CAFES:
             existing = db.scalar(select(Cafe).where(Cafe.slug == spec["slug"]))
@@ -303,7 +322,8 @@ def run(reset: bool = False) -> None:
             if existing:
                 for model in (OrderLine,):
                     db.execute(delete(model).where(model.order_id.in_(select(Order.id).where(Order.cafe_id == existing.id))))
-                for model in (Order, WasteLog, Reservation, Shift, User, CafeTable, MenuItem, Ingredient):
+                for model in (SwapRequest, LeaveRequest, TimeEntry, Order, WasteLog, Reservation, Shift, User, CafeTable,
+                              MenuItem, Ingredient):
                     db.execute(delete(model).where(model.cafe_id == existing.id))
                 db.delete(existing)
                 db.commit()

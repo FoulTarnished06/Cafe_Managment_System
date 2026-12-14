@@ -7,6 +7,7 @@ import { MenuPage, StockPage } from './Editors'
 import { CafePage, StylePage, TablesPage, TeamPage } from './Setup'
 import SetupWizard from './Wizard'
 import TableCards from './TableCards'
+import { ApprovalsPage, PayrollPage } from './Payroll'
 import { Bookings } from '../staff/Staff'
 import './admin.css'
 
@@ -19,6 +20,8 @@ export const ADMIN_NAV = [
   { to: '/admin/stock', label: 'Stock' },
   { to: '/admin/tables', label: 'Tables and codes' },
   { to: '/admin/team', label: 'Staff and shifts' },
+  { to: '/admin/approvals', label: 'Approvals' },
+  { to: '/admin/payroll', label: 'Payroll' },
   { to: '/admin/bookings', label: 'Bookings' },
   { to: '/admin/cafe', label: 'Your cafe page' },
   { to: '/admin/style', label: 'Style and layout' },
@@ -40,6 +43,8 @@ export default function AdminPortal() {
       <Route path="tables" element={page('Tables and codes', <TablesPage />)} />
       <Route path="tables/print" element={<TableCards />} />
       <Route path="team" element={page('Staff and shifts', <TeamPage />)} />
+      <Route path="approvals" element={page('Approvals', <ApprovalsPage />)} />
+      <Route path="payroll" element={page('Payroll', <PayrollPage />)} />
       <Route path="bookings" element={page('Bookings', <Bookings />)} />
       <Route path="cafe" element={page('Your cafe page', <CafePage />)} />
       <Route path="style" element={page('Style and layout', <StylePage />)} />

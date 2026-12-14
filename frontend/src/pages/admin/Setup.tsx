@@ -79,19 +79,33 @@ export function TablesPage() {
 
 // ---------- Staff and shifts ----------
 
-interface StaffRow { id: number; name: string; email: string; role: 'admin' | 'kitchen' | 'floor'; job_title: string; hourly_wage: number; active: boolean }
+interface StaffRow { id: number; name: string; email: string; role: 'admin' | 'kitchen' | 'floor'; job_title: string; hourly_wage: number; active: boolean
+  phone: string; invited: boolean; availability: { off: boolean; from: string; to: string }[] | null }
+const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const availText = (a: StaffRow['availability']) => !a ? 'Not set' : a.map((d, i) => d.off ? null : `${DAY_SHORT[i]} ${d.from}–${d.to}`).filter(Boolean).join(', ') || 'No days'
+
+/** A one-time link the person opens to set their own password. */
+function InviteLink({ s, path }: { s: StaffRow; path?: string | null }) {
+  const [link, setLink] = useState(path ? location.origin + path : '')
+  const [copied, setCopied] = useState(false)
+  async function make() { const r = await api<{ path: string }>(`/api/admin/staff/${s.id}/invite`, { body: {} }); setLink(location.origin + r.path); setCopied(false) }
+  return link
+    ? <span className="row"><input className="btn" readOnly value={link} aria-label={`Invite link for ${s.name}`} style={{ minWidth: 280 }} onFocus={e => e.target.select()} />
+        <button type="button" className="btn quiet" onClick={() => { navigator.clipboard?.writeText(link); setCopied(true) }}>{copied ? 'Copied' : 'Copy'}</button></span>
+    : <button type="button" className="btn quiet" onClick={make}>{s.invited ? 'Make a new invite link' : 'Make an invite link'}</button>
+}
 interface ShiftRow { id: number; user_id: number; name: string; starts_at: string; ends_at: string }
 const ROLES = { admin: 'Admin: everything', kitchen: 'Kitchen: orders and stock use', floor: 'Floor: tables, bills, bookings' }
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-function StaffForm({ s, onDone }: { s?: StaffRow; onDone: () => void }) {
+function StaffForm({ s, onDone }: { s?: StaffRow; onDone: (invitePath?: string | null) => void }) {
   const [error, setError] = useState('')
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     const body = { name: f.get('name'), email: f.get('email'), role: f.get('role'), job_title: f.get('title'), hourly_wage: +(f.get('wage') || 0),
       active: f.get('active') === 'on', password: f.get('password') || null }
-    try { await api(s ? `/api/admin/staff/${s.id}` : '/api/admin/staff', { method: s ? 'PUT' : 'POST', body }); onDone() }
+    try { const r = await api<{ invite_path?: string | null }>(s ? `/api/admin/staff/${s.id}` : '/api/admin/staff', { method: s ? 'PUT' : 'POST', body }); onDone(r.invite_path) }
     catch (err) { setError((err as ApiError).message) }
   }
   const p = s ? `s${s.id}-` : 'ns-'
@@ -102,7 +116,7 @@ function StaffForm({ s, onDone }: { s?: StaffRow; onDone: () => void }) {
       <div className="field"><label htmlFor={p + 'role'}>Can use</label><select id={p + 'role'} name="role" defaultValue={s?.role || 'floor'}>{Object.entries(ROLES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
       <div className="field"><label htmlFor={p + 'title'}>Job title</label><input id={p + 'title'} name="title" defaultValue={s?.job_title} placeholder="Barista" /></div>
       <div className="field"><label htmlFor={p + 'wage'}>Pay per hour</label><input id={p + 'wage'} name="wage" type="number" min={0} step="any" defaultValue={s?.hourly_wage ?? 0} /></div>
-      <div className="field"><label htmlFor={p + 'pw'}>{s ? 'New password (optional)' : 'Password'}</label><input id={p + 'pw'} name="password" type="password" minLength={8} required={!s} autoComplete="new-password" /></div>
+      <div className="field"><label htmlFor={p + 'pw'}>{s ? 'New password (optional)' : 'Password (optional)'}</label><input id={p + 'pw'} name="password" type="password" minLength={8} autoComplete="new-password" />{!s && <span className="hint">Leave it empty to send them an invite link, so they choose their own.</span>}</div>
       <label className="check"><input type="checkbox" name="active" defaultChecked={s?.active ?? true} /> Can log in</label>
       <div className="row"><button className="btn primary">{s ? 'Save' : 'Add person'}</button></div>
       {error && <Notice kind="error">{error}</Notice>}
@@ -116,6 +130,7 @@ export function TeamPage() {
   const shifts = useApi<ShiftRow[]>(`/api/admin/shifts?start=${week}`, [week])
   const [open, setOpen] = useState<number | 'new' | null>(null)
   const [error, setError] = useState('')
+  const [invite, setInvite] = useState<{ id: number; path: string } | null>(null)
   const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(`${week}T00:00`); d.setDate(d.getDate() + i); return d })
   const t = (s: string) => new Date(s).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
   const move = (n: number) => { const d = new Date(`${week}T00:00`); d.setDate(d.getDate() + n * 7); setWeek(iso(d)) }
@@ -137,16 +152,17 @@ export function TeamPage() {
   return (
     <>
       <Panel title="Your team" actions={<button className="btn primary" onClick={() => setOpen(open === 'new' ? null : 'new')}>Add a person</button>}>
-        {open === 'new' && <StaffForm onDone={() => { setOpen(null); staff.reload() }} />}
+        {open === 'new' && <StaffForm onDone={path => { setOpen(null); staff.reload().then(() => undefined); if (path) { setInvite({ id: -1, path }) } }} />}
+        {invite && <Notice kind="ok">Send this link to the new person, by message or email. It lets them set their password once: {location.origin + invite.path}</Notice>}
         {staff.error && <Notice kind="error">{staff.error}</Notice>}
         <div className="table-wrap"><table>
-          <thead><tr><th>Name</th><th>Job</th><th>Can use</th><th className="num">Pay per hour</th><th /></tr></thead>
+          <thead><tr><th>Name</th><th>Job</th><th>Can use</th><th className="num">Pay per hour</th><th>Can work</th><th /></tr></thead>
           <tbody>{(staff.data || []).map(s => (
             <Fragment key={s.id}>
               <tr><td>{s.name}{!s.active && <span className="muted small"> · can't log in</span>}<br /><span className="muted small">{s.email}</span></td>
-                <td>{s.job_title}</td><td>{ROLES[s.role].split(':')[0]}</td><td className="num">{s.hourly_wage}</td>
+                <td>{s.job_title}</td><td>{ROLES[s.role].split(':')[0]}</td><td className="num">{s.hourly_wage}</td><td className="small">{availText(s.availability)}</td>
                 <td><button className="btn quiet" onClick={() => setOpen(open === s.id ? null : s.id)} aria-label={`Edit ${s.name}`}>{open === s.id ? 'Close' : 'Edit'}</button></td></tr>
-              {open === s.id && <tr><td colSpan={5}><StaffForm s={s} onDone={() => { setOpen(null); staff.reload() }} /></td></tr>}
+              {open === s.id && <tr><td colSpan={6}><StaffForm s={s} onDone={() => { setOpen(null); staff.reload() }} /><div className="row" style={{ marginTop: 12 }}><span className="muted small">Login link:</span><InviteLink s={s} /></div></td></tr>}
             </Fragment>
           ))}</tbody>
         </table></div>

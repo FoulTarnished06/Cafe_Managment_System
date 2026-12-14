@@ -64,7 +64,8 @@ def table_out(t: CafeTable) -> dict:
 
 def user_out(u: User) -> dict:
     return {"id": u.id, "name": u.name, "email": u.email, "role": u.role, "job_title": u.job_title,
-            "hourly_wage": u.hourly_wage, "active": u.active}
+            "hourly_wage": u.hourly_wage, "active": u.active, "phone": u.phone or "",
+            "availability": u.availability, "invited": bool(u.invite_token)}
 
 
 def shift_out(s: Shift) -> dict:

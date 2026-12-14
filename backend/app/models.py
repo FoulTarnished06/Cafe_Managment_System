@@ -53,6 +53,11 @@ class User(Base):
     job_title: Mapped[str] = mapped_column(String(60), default="")
     hourly_wage: Mapped[float] = mapped_column(Float, default=0)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
+    phone: Mapped[str] = mapped_column(String(40), default="")
+    # When each person can work: seven entries, Monday first, {"from": "HH:MM", "to": "HH:MM", "off": bool}.
+    availability: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    # A one-time code in the link the admin shares, so a new person sets their own password.
+    invite_token: Mapped[str | None] = mapped_column(String(60), nullable=True, index=True)
 
 
 class Shift(Base):
@@ -63,6 +68,48 @@ class Shift(Base):
     starts_at: Mapped[datetime] = mapped_column(DateTime)
     ends_at: Mapped[datetime] = mapped_column(DateTime)
     user: Mapped[User] = relationship()
+
+
+class TimeEntry(Base):
+    """One stretch of work: clocked in, then clocked out. Pay is worked out from these, once the admin approves them."""
+    __tablename__ = "time_entries"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    clock_in: Mapped[datetime] = mapped_column(DateTime, index=True)
+    clock_out: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    approved: Mapped[bool] = mapped_column(Boolean, default=False)
+    note: Mapped[str] = mapped_column(String(240), default="")
+    user: Mapped[User] = relationship()
+
+
+class LeaveRequest(Base):
+    __tablename__ = "leave_requests"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    start: Mapped[date] = mapped_column(Date)
+    end: Mapped[date] = mapped_column(Date)
+    reason: Mapped[str] = mapped_column(String(240), default="")
+    status: Mapped[str] = mapped_column(String(20), default="pending")  # pending, approved, declined
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+    user: Mapped[User] = relationship()
+
+
+class SwapRequest(Base):
+    """A shift offered to colleagues. Someone takes it, then the admin approves the change."""
+    __tablename__ = "swap_requests"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    shift_id: Mapped[int] = mapped_column(ForeignKey("shifts.id", ondelete="CASCADE"), index=True)
+    from_user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    to_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    taken_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    status: Mapped[str] = mapped_column(String(20), default="open")  # open, taken, approved, declined, cancelled
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+    shift: Mapped[Shift] = relationship()
+    from_user: Mapped[User] = relationship(foreign_keys=[from_user_id])
+    taken_by: Mapped[User | None] = relationship(foreign_keys=[taken_by_id])
 
 
 class MenuItem(Base):

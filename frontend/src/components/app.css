@@ -127,3 +127,8 @@
 [data-theme='flat'] .panel { border: 0 }
 [data-theme='bento'] .panel { border: 0; border-radius: 16px }
 [data-theme='bento'] .app-main { gap: 16px }
+
+/* Clocking in and out */
+.clock-bar { display: flex; gap: 16px 24px; align-items: center; flex-wrap: wrap; padding: 16px 20px; border: 1px solid var(--app-line); border-left: 4px solid var(--app-accent); border-radius: var(--app-radius); background: var(--app-surface) }
+.clock-bar p { flex: 1 1 320px }
+.btn[aria-pressed='true'] { background: var(--app-ink); color: var(--app-bg); border-color: var(--app-ink) }
