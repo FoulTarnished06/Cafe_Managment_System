@@ -2,12 +2,12 @@ from fastapi import FastAPI
 
 from .db import Base, database_kind, engine
 from . import models  # noqa: F401  (registers the tables)
-from .routers import admin, auth, public
+from .routers import admin, auth, public, staff
 
 Base.metadata.create_all(engine)
 
 app = FastAPI(title="Dopamine", version="1.0.0")
-for r in (auth, admin, public):
+for r in (auth, admin, public, staff):
     app.include_router(r.router)
 
 
