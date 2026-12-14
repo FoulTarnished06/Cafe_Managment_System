@@ -5,6 +5,7 @@ import Landing from './pages/Landing'
 import { Login, Signup } from './pages/Auth'
 import Site from './pages/customer/Site'
 import TableOrder from './pages/customer/TableOrder'
+import StaffPortal from './pages/staff/Staff'
 import './themes/themes'
 
 function NotFound() {
@@ -32,6 +33,7 @@ export default function App() {
       <Route path="/signup" element={<Signup />} />
       <Route path="/c/:slug" element={<Site />} />
       <Route path="/t/:token" element={<TableOrder />} />
+      <Route path="/staff/*" element={<RequireRole roles={['admin', 'kitchen', 'floor']}><StaffPortal /></RequireRole>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   )

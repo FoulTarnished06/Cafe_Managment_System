@@ -1,0 +1,113 @@
+/* Staff and admin portals: the cafe's style, quietened. Dense, calm, built to scan. */
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; background: var(--app-bg); color: var(--app-ink); font: 400 15px/1.5 var(--app-body); --focus: var(--app-accent) }
+.app ::selection { background: var(--app-accent); color: var(--app-accent-ink) }
+.app-side { background: var(--app-side); color: var(--app-side-ink); padding: 24px 16px; display: flex; flex-direction: column; gap: 32px; position: sticky; top: 0; height: 100vh; overflow-y: auto }
+.app-brand { display: grid; gap: 4px; padding-inline: 8px }
+.app-cafe { font: 400 26px/1.05 var(--app-display); text-transform: var(--upper) }
+.app-page-link { font-size: 13px; opacity: .8 }
+.app-side nav { display: grid; gap: 4px }
+.app-side nav a { text-decoration: none; padding: 8px; border-radius: var(--app-radius); opacity: .85 }
+.app-side nav a:hover { opacity: 1; background: color-mix(in srgb, var(--app-side-ink) 10%, transparent) }
+.app-side nav a.active { opacity: 1; background: var(--app-side-ink); color: var(--app-side) }
+.app-user { margin-top: auto; display: grid; gap: 8px; padding-inline: 8px; font-size: 14px }
+.app-user button { justify-self: start; background: none; border: 0; color: inherit; text-decoration: underline; text-underline-offset: 4px; padding: 0; min-height: 32px }
+.app-main { padding: 32px clamp(16px, 3vw, 40px) 64px; min-width: 0; display: grid; gap: 24px; align-content: start }
+.app-title { font: 400 clamp(32px, 3.4vw, 48px)/1 var(--app-display); text-transform: var(--upper) }
+.app h2 { font: 400 22px/1.15 var(--app-display); text-transform: var(--upper) }
+.app h3 { font-size: 16px; font-weight: 600 }
+.muted { color: var(--app-muted) }
+.small { font-size: 13px }
+
+.panel { background: var(--app-surface); border: 1px solid var(--app-line); border-radius: var(--app-radius); padding: 20px; display: grid; gap: 16px; align-content: start; min-width: 0 }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 16px; border-radius: var(--app-radius);
+  border: 1px solid var(--app-line); background: transparent; color: var(--app-ink); font-weight: 600; text-decoration: none; white-space: nowrap }
+.btn:hover { border-color: var(--app-ink) }
+.btn.primary { background: var(--app-accent); color: var(--app-accent-ink); border-color: var(--app-accent) }
+.btn.primary:hover { filter: brightness(1.08) }
+.btn.quiet { border-color: transparent; text-decoration: underline; text-underline-offset: 4px; padding-inline: 4px }
+.btn:disabled { opacity: .55; cursor: default }
+
+.app table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
+.app th, .app td { text-align: left; padding: 8px; border-bottom: 1px solid var(--app-line); vertical-align: middle }
+.app th { font-weight: 600; color: var(--app-muted); font-size: 13px }
+.app td.num, .app th.num { text-align: right }
+.table-wrap { overflow-x: auto }
+
+.field { display: grid; gap: 4px; min-width: 0 }
+.field label, .field .label { font-weight: 600; font-size: 13px }
+.field input, .field select, .field textarea { min-height: 40px; padding: 8px 12px; background: var(--app-bg); border: 1px solid var(--app-line); color: var(--app-ink); border-radius: var(--app-radius); width: 100% }
+.field textarea { min-height: 88px; resize: vertical }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--app-accent); outline-offset: 0; border-color: transparent }
+.field .hint { font-size: 12px; color: var(--app-muted) }
+.check { display: flex; gap: 8px; align-items: center; min-height: 32px }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px }
+
+.notice { padding: 12px 16px; border-radius: var(--app-radius); border: 1px solid var(--app-line) }
+.notice.error { border-color: #d0533e; color: inherit; background: color-mix(in srgb, #d0533e 12%, transparent) }
+.notice.ok { border-color: var(--app-accent) }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border: 1px solid currentColor; border-radius: var(--app-radius); white-space: nowrap }
+.tag.warn { color: #c2410c }
+[data-theme='terminal'] .tag.warn, [data-theme^='editorial'] .tag.warn, [data-theme$='green'] .tag.warn { color: #ffb38a }
+.empty { padding: 24px; text-align: center; color: var(--app-muted) }
+
+/* Kitchen */
+.kitchen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start }
+.k-col { display: grid; gap: 12px; align-content: start }
+.k-col > h2 { display: flex; justify-content: space-between }
+.ticket { background: var(--app-surface); border: 1px solid var(--app-line); border-radius: var(--app-radius); padding: 16px; display: grid; gap: 8px }
+.ticket.late { border: 2px solid #d0533e }
+.ticket header { display: flex; justify-content: space-between; align-items: baseline }
+.ticket header b { font: 400 26px/1 var(--app-display); text-transform: var(--upper) }
+.ticket ul { font-size: 16px; font-weight: 500 }
+.ticket .btn { width: 100% }
+
+/* Floor */
+.floor { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px }
+.tbl { background: var(--app-surface); border: 1px solid var(--app-line); border-radius: var(--app-radius); padding: 16px; display: grid; gap: 8px; align-content: start }
+.tbl.eating { border-color: var(--app-ink) }
+.tbl header { display: flex; justify-content: space-between; align-items: baseline }
+.tbl header b { font: 400 26px/1 var(--app-display); text-transform: var(--upper) }
+
+/* Charts */
+.chart { position: relative }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible }
+.chart .axis { fill: var(--app-muted); font-size: 11px }
+.chart .grid { stroke: var(--app-line); stroke-width: 1 }
+.chart .bar { fill: var(--chart) }
+.chart .bar:hover, .chart .bar.hot { opacity: .8 }
+.chart .ref { fill: none; stroke: var(--chart-2); stroke-width: 2 }
+.chart .ref-dot { fill: var(--chart-2) }
+.chart-legend { display: flex; gap: 16px; font-size: 13px; color: var(--app-muted); flex-wrap: wrap }
+.chart-legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; border-radius: 2px }
+.tip { position: absolute; pointer-events: none; background: var(--app-ink); color: var(--app-bg); padding: 6px 10px; font-size: 12px; border-radius: 4px; white-space: nowrap; transform: translate(-50%, -110%); z-index: 5 }
+.heat { display: grid; gap: 2px; font-size: 11px; align-items: center }
+.heat .cell { height: 28px; border-radius: 2px; background: color-mix(in srgb, var(--heat-hi) calc(var(--v) * 100%), var(--heat-lo)) }
+.heat .cell:hover { outline: 2px solid var(--app-ink) }
+
+/* Style picker */
+.styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px }
+.style-card { border: 2px solid var(--app-line); border-radius: var(--app-radius); padding: 8px; display: grid; gap: 8px; background: var(--app-surface); text-align: left; color: var(--app-ink) }
+.style-card[aria-pressed='true'] { border-color: var(--app-accent); outline: 2px solid var(--app-accent) }
+.style-card p { font-size: 13px; color: var(--app-muted); padding-inline: 4px }
+.style-card b { padding-inline: 4px }
+
+.qr { display: grid; gap: 8px; justify-items: center; text-align: center; padding: 16px; background: #fff; color: #000; border-radius: var(--app-radius) }
+.qr img { width: 160px; height: 160px; image-rendering: pixelated }
+
+@media (max-width: 1100px) { .grid-3 { grid-template-columns: 1fr 1fr } }
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr }
+  .app-side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 16px }
+  .app-side nav { display: flex; flex-wrap: wrap; gap: 4px }
+  .app-user { margin: 0 0 0 auto; grid-auto-flow: column; align-items: center }
+  .grid-2, .grid-3, .kitchen { grid-template-columns: 1fr }
+}
+@media print {
+  .app-side, .no-print { display: none !important }
+  .app { display: block; background: #fff; color: #000 }
+}
