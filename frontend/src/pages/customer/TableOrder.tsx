@@ -1,11 +1,26 @@
+import QRCode from 'qrcode'
 import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { api, ApiError, money } from '../../api'
 import type { Cafe, MenuItem, Order, OrderStatus } from '../../types'
+import { ItemText } from './common'
 import './site.css'
 import './order.css'
 
 type Suggestion = { item_id: number; name: string; price: number; reason: string } | null
+
+/** A UPI code for the bill. It points at a demo address, so scanning it can't move real money. */
+function UpiCode({ cafe, table, amount }: { cafe: Cafe; table: number; amount: number }) {
+  const [src, setSrc] = useState('')
+  const link = `upi://pay?pa=${cafe.slug}@dopamine-demo&pn=${encodeURIComponent(cafe.name)}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Table ${table}`)}`
+  useEffect(() => { QRCode.toDataURL(link, { margin: 1, width: 360 }).then(setSrc) }, [link])
+  return (
+    <div className="t-upi">
+      {src && <img src={src} alt={`UPI code for ${money(amount, cafe.currency)}`} />}
+      <p className="s-muted t-small">Scan with any UPI app to pay {cafe.name}, or tap the button once you have paid. In this demo the code goes nowhere.</p>
+    </div>
+  )
+}
 const STAGES: OrderStatus[] = ['new', 'preparing', 'ready', 'served']
 const STAGE_LABEL: Record<OrderStatus, string> = { new: 'Sent', preparing: 'Being made', ready: 'On its way', served: 'Served' }
 
@@ -97,7 +112,7 @@ export default function TableOrder() {
               {shown.map(m => (
                 <li key={m.id}>
                   {m.photo && <img src={m.photo} alt="" loading="lazy" />}
-                  <div className="s-item"><b>{m.name}</b>{m.description && <span>{m.description}</span>}</div>
+                  <ItemText m={m} />
                   <em>{money(m.price, c)}</em>
                   <button className="t-add" onClick={() => add(m.id)} aria-label={`Add ${m.name}`}>{cart[m.id] ? `Add (${cart[m.id]})` : 'Add'}</button>
                 </li>
@@ -159,7 +174,9 @@ export default function TableOrder() {
                         <label key={v}><input type="radio" name="method" value={v} checked={method === v} onChange={() => setMethod(v)} /> {l}</label>
                       ))}
                     </fieldset>
-                    <button className={ids.length ? 't-add t-wide' : 's-btn t-wide'} onClick={pay} disabled={busy}>Pay {money(bill.total, c)}</button>
+                    {method === 'upi' && <UpiCode cafe={cafe} table={table.number} amount={bill.total} />}
+                    <button className={ids.length ? 't-add t-wide' : 's-btn t-wide'} onClick={pay} disabled={busy}>
+                      {method === 'upi' ? `I have paid ${money(bill.total, c)}` : method === 'cash' ? `Pay ${money(bill.total, c)} in cash` : `Pay ${money(bill.total, c)} by card`}</button>
                     <p className="s-muted t-small">Payments here are a demo: no money moves.</p>
                   </>
                 )}

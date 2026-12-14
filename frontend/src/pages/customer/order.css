@@ -30,6 +30,8 @@
 .t-methods legend { font-weight: 600; margin-bottom: 4px }
 .t-methods label { display: flex; gap: 8px; align-items: center; min-height: 32px }
 .t-small { font-size: 13px }
+.t-upi { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 16px; align-items: center }
+.t-upi img { width: 136px; height: 136px; background: #fff; padding: 4px; image-rendering: pixelated; border-radius: 4px }
 [data-theme='irani'] .t-page .s-top-bar, [data-theme='irani'].t-page .s-top-bar { background: var(--teal); color: #fff }
 @media (max-width: 900px) {
   .t-grid { grid-template-columns: 1fr }

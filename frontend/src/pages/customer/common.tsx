@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { api, ApiError } from '../../api'
-import type { Cafe, DayHours } from '../../types'
+import type { Cafe, DayHours, MenuItem } from '../../types'
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
@@ -105,6 +105,26 @@ export function BookingForm({ cafe, title }: { cafe: Cafe; title?: string }) {
       {result && <p className="s-sent" role="status">{result}</p>}
     </form>
   )
+}
+
+const DIET_LABEL = { veg: 'Vegetarian', egg: 'Contains egg', 'non-veg': 'Non-vegetarian' }
+
+/** A dish's name with its diet mark, description and allergens. */
+export function ItemText({ m }: { m: MenuItem }) {
+  return (
+    <div className="s-item">
+      <b>{m.diet && <i className={`diet ${m.diet}`} role="img" aria-label={DIET_LABEL[m.diet]} />}{m.name}</b>
+      {m.description && <span>{m.description}</span>}
+      {m.allergens?.length > 0 && <span className="s-allergens">Contains {m.allergens.join(', ')}</span>}
+    </div>
+  )
+}
+
+/** Today's opening hours in one line, for the short page tops. */
+export function todayLine(cafe: Cafe): string {
+  const d = cafe.hours?.[(new Date().getDay() + 6) % 7]
+  if (!d) return ''
+  return d.closed || !d.open || !d.close ? 'Closed today' : `Open today ${clock(d.open)} to ${clock(d.close)}`
 }
 
 export function Photo({ src, alt, className }: { src?: string; alt: string; className?: string }) {
