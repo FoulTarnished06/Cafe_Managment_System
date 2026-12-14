@@ -33,6 +33,7 @@ export interface Cafe {
 }
 
 export type LayoutId = 'photo-first' | 'menu-first' | 'magazine' | 'split' | 'one-screen'
+  | 'gallery' | 'booking-first' | 'story-first' | 'broadsheet'
 export type SectionId = 'order' | 'menu' | 'story' | 'visit'
 
 /** The admin's view: the draft page laid over the live one. */

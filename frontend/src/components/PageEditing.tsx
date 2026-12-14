@@ -69,6 +69,10 @@ export function LayoutSample({ layout, photo }: { layout: LayoutId; photo?: stri
       {layout === 'magazine' && <><div className="ls-photo tall">{img}</div><i className="ls-h" /><div className="ls-two"><span>{img}</span><span><i /><i /><i className="short" /></span></div></>}
       {layout === 'split' && <div className="ls-two whole"><span>{img}</span><span><i className="ls-h" /><i /><i /><i className="short" /><i /><i className="short" /></span></div>}
       {layout === 'one-screen' && <div className="ls-two whole"><span>{img}</span><span><i className="ls-h" /><i className="short" /><i className="short" /><b /></span></div>}
+      {layout === 'gallery' && <><i className="ls-h" /><div className="ls-wall"><span>{img}</span><span>{img}</span><span>{img}</span><span>{img}</span><span>{img}</span></div></>}
+      {layout === 'booking-first' && <div className="ls-two whole"><span><i className="ls-h" /><div className="ls-photo">{img}</div><i className="short" /></span><span className="ls-form"><i /><i /><i /><b /></span></div>}
+      {layout === 'story-first' && <><i className="ls-h" /><i /><div className="ls-two"><span>{img}</span><span><i /><i /><i className="short" /></span></div><div className="ls-two"><span><i /><i className="short" /></span><span>{img}</span></div></>}
+      {layout === 'broadsheet' && <><i className="ls-h" style={{ width: '100%' }} /><div className="ls-cols"><span><i /><i /><i /><i className="short" /><i /></span><span>{img}<i /><i className="short" /></span><span><i /><i className="short" /><b /></span></div></>}
     </div>
   )
 }

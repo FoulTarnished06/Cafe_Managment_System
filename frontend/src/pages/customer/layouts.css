@@ -86,3 +86,49 @@
   .s-dishes { grid-template-columns: minmax(0, 1fr) }
   .s-sheet-in { padding: 20px }
 }
+
+/* ---------- v2 layouts ---------- */
+.s-short.no-strip { grid-template-columns: minmax(0, 1fr) }
+.s-short.no-strip .s-h1 { font-size: clamp(64px, 9vw, 152px) }
+
+/* Gallery wall: a mosaic of the cafe's photos */
+.hero-gallery { padding-block: 32px 64px }
+.s-gallery-head { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 48px; align-items: end; margin-bottom: 32px }
+.s-gallery-head .s-lede { margin-bottom: 24px }
+.s-wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(140px, 16vw, 240px); gap: 12px }
+.s-wall .s-photo, .s-wall .s-frame { height: 100% }
+.s-wall .s-photo:first-child { grid-column: span 2; grid-row: span 2 }
+.s-wall .s-photo:nth-child(4) { grid-row: span 2 }
+
+/* Booking first: the form at the top */
+.hero-booking { padding-block: 32px 72px }
+.s-booking-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 64px; align-items: start }
+.s-booking-side { display: grid; gap: 16px }
+.s-booking-side .s-frame { aspect-ratio: 4 / 3 }
+.s-booking-main { display: grid; gap: 24px }
+.s-booking-main .s-today { margin: 0 }
+[data-theme='irani'] .hero-booking .s-booking { color: var(--ink) }
+
+/* Broadsheet: a newspaper front page */
+.s-broadsheet { padding-block: 24px 72px }
+.s-masthead { border-top: 6px double var(--ink); border-bottom: 1px solid var(--ink); padding-block: 12px 24px; margin-bottom: 32px; background: none !important; color: inherit !important }
+.s-dateline { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 16px }
+.s-masthead .s-h1 { font-size: clamp(64px, 10vw, 168px); margin-bottom: 8px }
+.s-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 }
+.s-col { padding: 0 24px; border-left: 1px solid var(--line); display: grid; gap: 16px; align-content: start; min-width: 0 }
+.s-col:first-child { padding-left: 0; border-left: 0 }
+.s-col .s-frame { aspect-ratio: 4 / 3 }
+.s-col-text { font-size: 17px }
+.s-col .s-booking { padding: 0; border: 0; background: none }
+.s-col .s-form-row { grid-template-columns: minmax(0, 1fr) }
+
+@media (max-width: 900px) {
+  .s-gallery-head, .s-booking-top, .s-columns { grid-template-columns: minmax(0, 1fr); gap: 32px }
+  .s-wall { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .s-col { padding: 0; border-left: 0; border-top: 1px solid var(--line); padding-top: 24px }
+  .s-col:first-child { border-top: 0; padding-top: 0 }
+}
+/* Irani colours the top of the page teal: keep text inside light-coloured tops readable. */
+[data-theme='irani'] .hero-booking .s-today, [data-theme='irani'] .hero-booking .s-hours dd { color: #e6f2f1 }
+[data-theme='irani'] .hero-booking .s-hours dt { color: var(--gold) }
+.s-broadsheet .s-masthead .s-lede { color: var(--ink) }

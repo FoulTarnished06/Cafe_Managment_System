@@ -14,6 +14,13 @@ if (-not (Test-Path $venvPython) -or -not (Test-Path "$root\frontend\dist\index.
   exit 1
 }
 
+# A second copy can't use the same port; say so plainly instead of failing with an error.
+if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) {
+  Write-Host "Something is already using port $Port. If it's Dopamine, it's already running: use that window, or close it" -ForegroundColor Yellow
+  Write-Host "(press Ctrl+C in it) and start again. To run a second copy, start with -Port 8080." -ForegroundColor Yellow
+  exit 1
+}
+
 $usesPostgres = (Test-Path "$root\backend\.env") -and ((Get-Content "$root\backend\.env" -Raw) -match 'postgresql')
 $startedPostgres = $false
 if ($usesPostgres -and (Test-Path $pgCtl)) {

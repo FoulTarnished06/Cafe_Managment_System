@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.1
+
+- Four more page layouts: Gallery wall, Booking first, Story first and Broadsheet, for nine in all.
+- Choosing one of the new styles failed on a server still running v1. The style screen now shows such errors at the top, and `start.bat` says clearly when Dopamine is already running.
+- The landing page photos are large again and sit beside the title, and the black or green switch is a small two-option toggle that lines up with the menu.
+- A checklist of every function (CHECKLIST.md), backed by tests that reach every API route and a sweep that opens every screen and every layout in every style.
+
 ## v2.0
 
 **Look**

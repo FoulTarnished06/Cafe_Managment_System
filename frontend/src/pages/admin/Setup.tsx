@@ -332,6 +332,7 @@ export function LookEditor({ cafe, onChange }: { cafe: AdminCafe; onChange: (c: 
   return (
     <div className="look">
       <div className="look-pick">
+        {error && <Notice kind="error">{error}</Notice>}
         <Panel title="Style">
           <p className="muted small">Colour, type and photo frames. Your staff and admin screens use a quieter version once you publish.</p>
           <div className="styles">
@@ -359,7 +360,6 @@ export function LookEditor({ cafe, onChange }: { cafe: AdminCafe; onChange: (c: 
           <p className="muted small">{cafe.layout === 'one-screen' ? 'The one-screen layout shows these as buttons that open on top of the page.' : 'Tick the sections to show, and set their order.'}</p>
           <SectionPicker value={cafe.sections} onChange={sections => change({ sections })} />
         </Panel>
-        {error && <Notice kind="error">{error}</Notice>}
       </div>
       <div className="look-preview">
         <div className="row"><b>Preview</b>

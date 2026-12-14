@@ -54,7 +54,10 @@ export default function Landing() {
       <a className="skip" href="#main">Skip to content</a>
       <header className="l-top">
         <Link to="/" className="l-mark" aria-label="Dopamine, home">Dopamine</Link>
-        <nav aria-label="Main"><a href="#how">How it works</a><a href="#styles">Styles</a><button type="button" className="l-look" onClick={switchLook}>{look === 'green' ? 'See it in black' : 'See it in green'}</button><Link to="/login">Log in</Link></nav>
+        <nav aria-label="Main"><a href="#how">How it works</a><a href="#styles">Styles</a><span className="l-look" role="group" aria-label="Page colours">
+          <button type="button" aria-pressed={look !== 'green'} onClick={() => look === 'green' && switchLook()}>Black</button>
+          <button type="button" aria-pressed={look === 'green'} onClick={() => look !== 'green' && switchLook()}>Green</button>
+        </span><Link to="/login">Log in</Link></nav>
       </header>
       <main id="main">
         <div className="l-hero">

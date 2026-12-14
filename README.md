@@ -6,11 +6,11 @@ Dopamine is software that runs a cafe. Each cafe that signs up gets three things
 - **A staff portal**: a live kitchen queue with a new-order sound, tables and open bills (split, discount, move, void), pickup orders, bookings and the waitlist, waste logging and stock counts, closing the day, and each person's own shifts, clocked hours, pay, time off, shift swaps and account.
 - **An admin portal**: the day's sales, a sales report and profit and loss, a forecast of the coming week, waste warnings and reorders, purchase orders to suppliers, payroll and approvals, expenses, guest feedback and the loyalty card, a profit what-if tool, and editors for the menu, recipes, stock, tables, staff, shifts and the cafe's page.
 
-This is version 2. See [CHANGELOG.md](CHANGELOG.md) for what each version added.
+This is version 2. See [CHANGELOG.md](CHANGELOG.md) for what each version added, and [CHECKLIST.md](CHECKLIST.md) for every function and how it is checked.
 
 ### The customer page
 
-- **Sixteen styles and five layouts.** The style sets colour, type and photo frames; the layout sets the page's shape: photo first, menu first, magazine, split, or one screen. Any style works with any layout. The chosen style also dresses the staff and admin portals, in a calmer version. The styles: Editorial in motion, Editorial black, Editorial green, Green coffee house, Warm and homely, Irani cafe, Amber terminal, Minimalism, Brutalism & Neobrutalism, Constructivism, Swiss Style, Editorial Style, Hand-Drawn Style, Retro, Flat and Bento Style.
+- **Sixteen styles and nine layouts.** The style sets colour, type and photo frames; the layout sets the page's shape: photo first, menu first, magazine, split, one screen, gallery wall, booking first, story first, or broadsheet. Any style works with any layout. The chosen style also dresses the staff and admin portals, in a calmer version. The styles: Editorial in motion, Editorial black, Editorial green, Green coffee house, Warm and homely, Irani cafe, Amber terminal, Minimalism, Brutalism & Neobrutalism, Constructivism, Swiss Style, Editorial Style, Hand-Drawn Style, Retro, Flat and Bento Style.
 - **Sections.** The admin picks which sections show (ordering, menu, story, visit and booking) and in what order.
 - **A photo library** of 85 freely licensed photographs (coffee, tea and chai, bakes, plates, rooms, outside, the counter, roasting and baking). Admins pick from it or upload their own. The page credits the photographers of the library photos it shows.
 - **Draft and publish.** Changes to the page wait as a draft, with a live preview at computer and phone sizes, until the admin publishes them.

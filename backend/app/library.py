@@ -10,7 +10,8 @@ from .config import FRONTEND_DIST, ROOT_DIR
 
 ALLERGENS = ("milk", "gluten", "nuts", "peanuts", "egg", "soy", "sesame", "mustard")
 DIETS = ("veg", "egg", "non-veg")
-LAYOUTS = ("photo-first", "menu-first", "magazine", "split", "one-screen")
+LAYOUTS = ("photo-first", "menu-first", "magazine", "split", "one-screen",
+           "gallery", "booking-first", "story-first", "broadsheet")  # the last four added in v2
 SECTIONS = ("order", "menu", "story", "visit")
 
 

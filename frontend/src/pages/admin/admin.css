@@ -94,3 +94,9 @@
 .po { border: 1px solid var(--app-line); border-radius: var(--app-radius); padding: 16px; display: grid; gap: 12px; align-content: start }
 .pl td { padding: 6px 8px }
 .pl tr.sub td { border-top: 2px solid var(--app-ink); font-weight: 600 }
+.ls-wall { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 52px 52px; gap: 6px }
+.ls-wall > span:first-child { grid-row: span 2 }
+.ls-form { border: 1px solid var(--app-line); padding: 8px; border-radius: 4px }
+.ls-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid var(--app-muted); padding-top: 8px; height: 108px }
+.ls-cols > span { display: grid; gap: 6px; align-content: start; min-height: 0 }
+.ls-cols img, .ls-cols .ls-img { height: 40px }

@@ -123,17 +123,80 @@ function StyleHero({ cafe, theme, menu }: { cafe: Cafe; theme: Theme; menu: Menu
 }
 
 /** Menu first: a short top with today's hours and a strip of photos. */
-function ShortTop({ cafe }: { cafe: Cafe }) {
+function ShortTop({ cafe, plain = false }: { cafe: Cafe; plain?: boolean }) {
   return (
     <div className="s-hero hero-short">
-      <div className="wrap s-short">
+      <div className={`wrap s-short ${plain ? 'no-strip' : ''}`}>
         <div>
           <h1 className="s-h1">{cafe.name}</h1>
           <p className="s-lede">{cafe.tagline}</p>
           <p className="s-today">{[todayLine(cafe), cafe.address].filter(Boolean).join('. ')}</p>
           <Actions cafe={cafe} />
         </div>
-        <div className="s-strip">{cafe.hero_photos.slice(0, 3).map((p, i) => <Photo key={i} src={p} alt={`At ${cafe.name}, photo ${i + 1}`} />)}</div>
+        {!plain && <div className="s-strip">{cafe.hero_photos.slice(0, 3).map((p, i) => <Photo key={i} src={p} alt={`At ${cafe.name}, photo ${i + 1}`} />)}</div>}
+      </div>
+    </div>
+  )
+}
+
+/** Gallery wall: the name, then a mosaic of the cafe's own photos before anything else. */
+function GalleryTop({ cafe }: { cafe: Cafe }) {
+  const photos = [...cafe.hero_photos, ...cafe.story_photos].slice(0, 7)
+  return (
+    <div className="s-hero hero-gallery">
+      <div className="wrap">
+        <div className="s-gallery-head">
+          <h1 className="s-h1">{cafe.name}</h1>
+          <div><p className="s-lede">{cafe.tagline}</p><Actions cafe={cafe} /></div>
+        </div>
+        <div className="s-wall">{photos.map((p, i) => <Photo key={i} src={p} alt={`At ${cafe.name}, photo ${i + 1}`} />)}</div>
+      </div>
+    </div>
+  )
+}
+
+/** Booking first: today's hours, the address and the booking form at the top, beside a photo. */
+function BookingTop({ cafe }: { cafe: Cafe }) {
+  return (
+    <div className="s-hero hero-booking" id="visit">
+      <div className="wrap s-booking-top">
+        <div className="s-booking-side">
+          <h1 className="s-h1">{cafe.name}</h1>
+          <p className="s-lede">{cafe.tagline}</p>
+          {cafe.hero_photos[0] && <Photo src={cafe.hero_photos[0]} alt={`At ${cafe.name}`} />}
+        </div>
+        <div className="s-booking-main">
+          <p className="s-today">{[todayLine(cafe), cafe.address].filter(Boolean).join('. ')}</p>
+          <BookingForm cafe={cafe} />
+          <Hours hours={cafe.hours} className="s-hours" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** Broadsheet: a newspaper front page, with the menu, the story and the visit in columns. */
+function Broadsheet({ cafe, menu }: { cafe: Cafe; menu: MenuItem[] }) {
+  const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const shows = (s: SectionId) => cafe.sections.includes(s)
+  return (
+    <div className="s-broadsheet">
+      <div className="wrap">
+        <header className="s-masthead s-hero">
+          <p className="s-dateline"><span>{today}</span><span>{todayLine(cafe)}</span></p>
+          <h1 className="s-h1">{cafe.name}</h1>
+          <p className="s-lede">{cafe.tagline}</p>
+        </header>
+        <div className="s-columns">
+          {shows('menu') && <section id="menu" className="s-col"><h2 className="s-h3">Menu and prices</h2><MenuList cafe={cafe} menu={menu} /></section>}
+          <section id="story" className="s-col">
+            {cafe.hero_photos[0] && <Photo src={cafe.hero_photos[0]} alt={`At ${cafe.name}`} />}
+            {shows('story') && cafe.story_title && <><h2 className="s-h3">{cafe.story_title}</h2>{cafe.story_text.split(/\n\s*\n/).map((p, i) => <p key={i} className="s-col-text">{p}</p>)}</>}
+            {shows('order') && <div id="order"><h2 className="s-h3">Order from your table</h2>
+              <ol className="s-step-list">{STEPS.map(([t, p], i) => <li key={t}><b>{i + 1}</b><div><b>{t}</b><p className="s-muted">{p}</p></div></li>)}</ol></div>}
+          </section>
+          {shows('visit') && <section id="visit" className="s-col"><h2 className="s-h3">Visit</h2>{cafe.address && <p>{cafe.address}</p>}<Hours hours={cafe.hours} className="s-hours" /><BookingForm cafe={cafe} /></section>}
+        </div>
       </div>
     </div>
   )
@@ -439,13 +502,16 @@ export default function Site() {
   if (!data || !theme) return <main className="plain" aria-busy="true"><p>Loading…</p></main>
   const { cafe, menu } = data
   const motion = theme.motion
-  const order = layout === 'menu-first' ? ['menu', ...cafe.sections.filter(s => s !== 'menu')].filter(s => cafe.sections.includes(s as SectionId)) as SectionId[] : cafe.sections
+  // Some layouts move one section to the front, or take it into the top of the page.
+  const lead = (first: SectionId) => (cafe.sections.includes(first) ? [first, ...cafe.sections.filter(s => s !== first)] : cafe.sections)
+  const order = layout === 'menu-first' ? lead('menu') : layout === 'story-first' ? lead('story')
+    : layout === 'booking-first' ? cafe.sections.filter(s => s !== 'visit') : cafe.sections
   const credits = [cafe.library_credits, cafe.photo_credits].filter(Boolean).join(' ')
 
   const section = (s: SectionId) => {
     if (s === 'order') return <OrderSection key={s} cafe={cafe} menu={menu} motion={motion && layout !== 'magazine'} />
     if (s === 'menu') return <MenuSection key={s} cafe={cafe} menu={menu} cards={layout === 'menu-first'} />
-    if (s === 'story') return <StorySection key={s} cafe={cafe} motion={motion} chapters={layout === 'magazine'} />
+    if (s === 'story') return <StorySection key={s} cafe={cafe} motion={motion} chapters={layout === 'magazine' || layout === 'story-first'} />
     return <VisitSection key={s} cafe={cafe} />
   }
 
@@ -462,11 +528,15 @@ export default function Site() {
         <main id="main">
           {layout === 'one-screen' && <OneScreen cafe={cafe} menu={menu} />}
           {layout === 'split' && <SplitPage cafe={cafe} menu={menu} />}
-          {(layout === 'photo-first' || layout === 'menu-first' || layout === 'magazine') && (
+          {layout === 'broadsheet' && <Broadsheet cafe={cafe} menu={menu} />}
+          {(layout === 'photo-first' || layout === 'menu-first' || layout === 'magazine' || layout === 'gallery' || layout === 'booking-first' || layout === 'story-first') && (
             <>
               {layout === 'photo-first' && <StyleHero cafe={cafe} theme={theme} menu={menu} />}
               {layout === 'menu-first' && <ShortTop cafe={cafe} />}
               {layout === 'magazine' && <CoverTop cafe={cafe} />}
+              {layout === 'gallery' && <GalleryTop cafe={cafe} />}
+              {layout === 'booking-first' && <BookingTop cafe={cafe} />}
+              {layout === 'story-first' && <ShortTop cafe={cafe} plain />}
               <div className="s-tiles" aria-hidden="true" />
               {order.map(section)}
             </>
