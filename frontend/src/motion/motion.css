@@ -5,19 +5,24 @@
 .js-stack { perspective: 1200px }
 .js-stack-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform }
 
-.js-pin { position: relative; overflow-x: clip }
-.motion-on .js-pin { height: calc(100vh + var(--cards, 3) * 70vh) }
+/* Pinned cards: the frame clips them, so a card coming up from below is only seen inside it. */
+.js-pin { position: relative }
+.motion-on .js-pin { height: calc(100vh + (var(--cards, 3) - 1) * 80vh) }
 .motion-on .js-pin > .pin-in { position: sticky; top: 0; height: 100vh; display: grid; align-content: center }
-.motion-on .js-pin .cards { position: relative; height: min(64vh, 540px); perspective: 1400px }
-.motion-on .js-pin .js-card { position: absolute; inset: 0; transform-origin: left center; backface-visibility: hidden; will-change: transform, opacity }
+.motion-on .js-pin .cards { position: relative; height: min(72vh, 600px); overflow: hidden; display: block }
+.motion-on .js-pin .js-card { position: absolute; inset: 0; transform-origin: 50% 0; will-change: transform }
 .js-pin .cards { display: grid; gap: 16px }
 .progress { display: flex; gap: 8px; margin-top: 40px }
 .progress i { display: block; width: 48px; height: 2px; background: var(--line); overflow: hidden }
 .progress .js-bar { display: block; height: 100%; width: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0) }
 .js-pin:not(.motion-on .js-pin) .progress { display: none }
 
-.motion-on .js-gallery { height: 280vh; position: relative }
-.motion-on .js-gallery > .gallery-in { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 48px }
-.js-rail { display: flex; gap: 48px; perspective: 1600px; will-change: transform }
+/* A row of frames that slides sideways while the section is pinned. Its height is set from the row's length. */
+.motion-on .js-gallery { height: 240vh; position: relative }
+.motion-on .js-gallery > .gallery-in { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 40px }
+.js-rail { display: flex; gap: 32px; will-change: transform }
 .js-gallery:not(.motion-on .js-gallery) .js-rail { flex-wrap: wrap; gap: 24px }
-.js-frame { will-change: transform }
+
+/* A sticky picture that swaps to match the text in view. Without motion, the first picture shows. */
+.js-swap .js-shot { position: absolute; inset: 0; opacity: 0; transition: opacity .6s var(--ease) }
+.js-swap .js-shot.on, .js-swap:not(.motion-on .js-swap) .js-shot:first-child { opacity: 1 }

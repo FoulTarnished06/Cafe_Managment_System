@@ -5,9 +5,10 @@ import { useEffect, type RefObject } from 'react'
   Inside `root` it looks for:
     [data-reveal]                      headings that wipe in once
     .js-stack > .js-stack-in           a photo stack that turns towards the pointer and drifts on scroll
-    .js-pin  (.js-card, .js-bar)       a pinned section where cards swing in one by one
-    .js-gallery (.js-rail, .js-frame)  a pinned rail that slides sideways while each frame turns to face you
-  Everything eases out; nothing bounces. With reduced motion on, nothing runs and the page stays still.
+    .js-pin  (.js-card, .js-bar)       a pinned section where each card slides up and covers the one before
+    .js-gallery (.js-rail)             a pinned section whose row of frames slides sideways as you scroll
+    .js-swap [data-swap] + .js-shot    a sticky picture that changes to match the paragraph in view
+  Everything eases out; nothing bounces or turns past flat. With reduced motion on, nothing runs and the page stays still.
 */
 export function useScrollScenes(root: RefObject<HTMLElement>, enabled = true, deps: unknown[] = []) {
   useEffect(() => {
@@ -23,6 +24,17 @@ export function useScrollScenes(root: RefObject<HTMLElement>, enabled = true, de
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) }
     }), { threshold: 0.3 })
     $$('[data-reveal]').forEach(n => io.observe(n))
+
+    // A sticky picture beside a list: the item nearest the middle of the screen picks the picture.
+    const swaps = $$<HTMLElement>('.js-swap')
+    const swapIO = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return
+      const host = (e.target as HTMLElement).closest('.js-swap')
+      const key = (e.target as HTMLElement).dataset.swap
+      host?.querySelectorAll<HTMLElement>('.js-shot').forEach(s => s.classList.toggle('on', s.dataset.swap === key))
+      host?.querySelectorAll<HTMLElement>('[data-swap]:not(.js-shot)').forEach(s => s.classList.toggle('on', s.dataset.swap === key))
+    }), { rootMargin: '-45% 0px -45% 0px' })
+    swaps.forEach(s => s.querySelectorAll('[data-swap]:not(.js-shot)').forEach(n => swapIO.observe(n)))
 
     const stack = $<HTMLElement>('.js-stack-in')
     const stackCards = $$<HTMLElement>('.js-stack-in > *')
@@ -43,34 +55,35 @@ export function useScrollScenes(root: RefObject<HTMLElement>, enabled = true, de
       px += (tx - px) * 0.08; py += (ty - py) * 0.08
       if (stack) {
         const h = clamp(scrollY / vh)
-        stack.style.transform = `rotateY(${px * 10}deg) rotateX(${-py * 8}deg) translateY(${-h * 120}px)`
+        stack.style.transform = `rotateY(${px * 8}deg) rotateX(${-py * 6}deg) translateY(${-h * 120}px)`
         stackCards.forEach((c, i) => { c.style.translate = `0 ${-h * (i + 1) * 60}px` })
       }
       pins.forEach(pin => {
-        const p = progress(pin)
         const cards = [...pin.querySelectorAll<HTMLElement>('.js-card')]
         const bars = [...pin.querySelectorAll<HTMLElement>('.js-bar')]
-        const n = cards.length || 1
-        const step = (i: number) => ease(clamp(p * (n + 0.2) - i * 1.05))
+        const n = cards.length
+        if (!n) return
+        // Card 0 starts in place; each later card slides up from below the frame and covers the one before.
+        // Each card arrives over the first 60% of its stretch of scrolling and rests, fully readable, for the rest.
+        const stage = progress(pin) * (n - 1) * 1.08
+        const arrive = (i: number) => (i === 0 ? 1 : ease(clamp((stage - (i - 1)) / 0.6)))
         cards.forEach((c, i) => {
-          const t = step(i)
-          const after = cards.slice(i + 1).reduce((s, _, k) => s + step(i + 1 + k), 0)
-          c.style.transform = `translateX(${(1 - t) * 60}%) rotateY(${(1 - t) * -70}deg) translateZ(${-after * 80}px) translateY(${-after * 28}px)`
-          c.style.opacity = String(i === 0 ? 1 : clamp(t * 1.4))
-          c.style.filter = `brightness(${1 - after * 0.18})`
-          if (bars[i]) bars[i].style.transform = `scaleX(${clamp(p * (n + 0.2) - i * 1.05)})`
+          const t = arrive(i)
+          const covered = i + 1 < n ? arrive(i + 1) : 0
+          c.style.transform = `translateY(${(1 - t) * 104}%) scale(${1 - covered * 0.06})`
+          c.style.filter = covered ? `brightness(${1 - covered * 0.35})` : ''
+          c.style.zIndex = String(i + 1)
+          c.style.visibility = t <= 0.001 || (i + 2 < n && arrive(i + 2) >= 0.999) ? 'hidden' : 'visible'
+          if (bars[i]) bars[i].style.transform = `scaleX(${i === 0 ? 1 : clamp((stage - (i - 1)) / 0.6)})`
         })
       })
       galleries.forEach(g => {
         const rail = g.querySelector<HTMLElement>('.js-rail')
         if (!rail) return
         const travel = Math.max(0, rail.scrollWidth - vw + 48)
+        const tall = `${Math.round(travel + vh)}px`
+        if (g.style.height !== tall) g.style.height = tall
         rail.style.transform = `translateX(${-progress(g) * travel}px)`
-        rail.querySelectorAll<HTMLElement>('.js-frame').forEach(f => {
-          const r = f.getBoundingClientRect()
-          const d = clamp((r.left + r.width / 2 - vw / 2) / (vw / 2), -1.4, 1.4)
-          f.style.transform = `rotateY(${-d * 38}deg) translateZ(${-Math.abs(d) * 140}px) scale(${1 - Math.abs(d) * 0.06})`
-        })
       })
       raf = requestAnimationFrame(frame)
     }
@@ -80,6 +93,8 @@ export function useScrollScenes(root: RefObject<HTMLElement>, enabled = true, de
       cancelAnimationFrame(raf)
       removeEventListener('pointermove', onMove)
       io.disconnect()
+      swapIO.disconnect()
+      galleries.forEach(g => { g.style.height = '' })
       el.classList.remove('motion-on')
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
