@@ -1,0 +1,297 @@
+"""Demo cafes with made-up sales history, so forecasts and recommendations have something to learn from.
+
+Run with:  python -m app.seed          (adds the demo cafes if they aren't there yet)
+           python -m app.seed --reset  (deletes them and builds them again)
+
+The history follows simple, realistic patterns: busy mornings and evenings, busier weekends, a slow
+upward trend, items that are often ordered together, a price rise two months ago that lowered demand
+for those items a little, and some waste every day.
+"""
+import math
+import random
+import secrets
+import sys
+from datetime import date, datetime, time, timedelta
+
+from sqlalchemy import delete, insert, select, text
+
+from .db import Base, SessionLocal, engine
+from .models import (Cafe, CafeTable, Ingredient, MenuItem, Order, OrderLine, RecipeLine, Reservation, Shift, User,
+                     WasteLog)
+from .security import hash_password
+
+HISTORY_DAYS = 120
+DEMO_PASSWORD = "dopamine123"
+
+# name: (unit, cost per unit, shelf life in days)
+INGREDIENTS = {
+    "Coffee beans": ("g", 1.6, 60), "Milk": ("ml", 0.06, 5), "Tea leaves": ("g", 0.8, 180),
+    "Sugar": ("g", 0.05, 365), "Chai spices": ("g", 2.0, 120), "Buns": ("pcs", 12, 3), "Butter": ("g", 0.55, 30),
+    "Sourdough": ("pcs", 11, 4), "Paneer": ("g", 0.42, 4), "Eggs": ("pcs", 7, 14), "Flour": ("g", 0.05, 180),
+    "Dark chocolate": ("g", 1.2, 180), "Walnuts": ("g", 1.4, 90), "Cinnamon": ("g", 2.2, 365), "Lemons": ("pcs", 5, 10),
+    "Green chutney": ("g", 0.3, 3),
+}
+
+# name, category, price, description, recipe, photo, batch baked
+MENU = [
+    ("Masala chai", "Tea", 90, "Ginger and cardamom, brewed in the pot",
+     {"Tea leaves": 6, "Milk": 120, "Sugar": 10, "Chai spices": 2}, "/demo/chai-cup.jpg", False),
+    ("Irani chai", "Tea", 70, "Slow-brewed with condensed milk", {"Tea leaves": 7, "Milk": 140, "Sugar": 14}, "", False),
+    ("Lemon tea", "Tea", 80, "Black tea, fresh lemon, honey", {"Tea leaves": 5, "Lemons": 0.5, "Sugar": 8}, "", False),
+    ("Espresso", "Coffee", 140, "Double shot", {"Coffee beans": 18}, "/demo/espresso-pour.jpg", False),
+    ("Cappuccino", "Coffee", 180, "Double shot, steamed milk", {"Coffee beans": 18, "Milk": 150}, "/demo/latte-pour.jpg", False),
+    ("Cold brew", "Coffee", 210, "Steeped for 16 hours", {"Coffee beans": 24, "Milk": 40}, "/demo/espresso-portafilter.webp", False),
+    ("Pour-over", "Coffee", 240, "Single estate, made by hand", {"Coffee beans": 20}, "/demo/pour-over.jpg", False),
+    ("Bun maska", "Food", 80, "Soft bun, salted butter", {"Buns": 1, "Butter": 20}, "/demo/bun-maska.jpg", False),
+    ("Paneer toastie", "Food", 220, "Green chutney, sourdough", {"Sourdough": 2, "Paneer": 80, "Butter": 10, "Green chutney": 20}, "", False),
+    ("Egg bhurji pav", "Food", 160, "Spiced scrambled eggs, two buns", {"Eggs": 2, "Buns": 2, "Butter": 15}, "", False),
+    ("Cinnamon bun", "Bakes", 160, "Baked twice a day", {"Flour": 80, "Butter": 25, "Sugar": 20, "Cinnamon": 2}, "/demo/glazed-bun.jpg", True),
+    ("Walnut brownie", "Bakes", 150, "Served warm", {"Flour": 40, "Dark chocolate": 45, "Butter": 30, "Walnuts": 15, "Sugar": 25, "Eggs": 0.5}, "", True),
+    ("Butter croissant", "Bakes", 170, "Baked every morning", {"Flour": 70, "Butter": 40}, "", True),
+]
+
+# What people tend to order together, and how likely the second item is.
+PAIRS = {
+    "Masala chai": [("Bun maska", .55), ("Egg bhurji pav", .15)], "Irani chai": [("Bun maska", .6)],
+    "Cappuccino": [("Cinnamon bun", .35), ("Butter croissant", .3)], "Espresso": [("Walnut brownie", .2)],
+    "Cold brew": [("Walnut brownie", .4)], "Pour-over": [("Butter croissant", .3)],
+    "Paneer toastie": [("Cold brew", .3), ("Lemon tea", .25)], "Egg bhurji pav": [("Masala chai", .5)],
+}
+
+# Share of first picks by time of day.
+DAYPART = {
+    "morning": {"Cappuccino": 5, "Espresso": 2, "Masala chai": 4, "Irani chai": 2, "Butter croissant": 2, "Egg bhurji pav": 2, "Pour-over": 1.5},
+    "midday": {"Paneer toastie": 4, "Cold brew": 3, "Cappuccino": 3, "Lemon tea": 2, "Masala chai": 2, "Egg bhurji pav": 1.5},
+    "evening": {"Masala chai": 5, "Irani chai": 3, "Cold brew": 2.5, "Cappuccino": 2.5, "Walnut brownie": 2, "Cinnamon bun": 2, "Pour-over": 1},
+}
+HOURLY = {8: .45, 9: .85, 10: .8, 11: .6, 12: .7, 13: .85, 14: .6, 15: .5, 16: .7, 17: .85, 18: 1.0, 19: .95, 20: .75, 21: .55, 22: .35}
+WEEKDAY = [.82, .8, .86, .9, 1.05, 1.32, 1.22]
+RAISED = {"Cappuccino", "Cold brew", "Walnut brownie"}  # 10% dearer from 60 days ago
+ELASTICITY = -1.2
+
+DEMO_CAFES = [
+    {"slug": "kettle-theory", "name": "Kettle Theory", "theme": "editorial-motion", "base": 150, "seed": 11,
+     "tagline": "A late-night coffee and chai bar. Order from your phone at the table.",
+     "address": "Lane 5, Koregaon Park, Pune", "close": "23:00",
+     "story_title": "Baked to last week's sales",
+     "story_text": "We bake as much as sold on the same day last week, twice a day. Fresh at night, and very little left at closing.",
+     "hero": ["/demo/espresso-shots.jpg", "/demo/bun-maska.jpg", "/demo/pour-over.jpg"],
+     "story": ["/demo/beans-sorting.jpg", "/demo/roaster-trier.webp", "/demo/beans-cooling.jpg", "/demo/glazed-bun.jpg",
+               "/demo/tamping.webp", "/demo/tray.jpg"],
+     "owner": ("Meera Iyer", "owner@kettletheory.example")},
+    {"slug": "marble-table", "name": "The Marble Table", "theme": "irani", "base": 120, "seed": 23,
+     "tagline": "Chai, bun maska and coffee at marble tables, from seven in the morning.",
+     "address": "Colaba Causeway, Mumbai", "close": "22:30",
+     "story_title": "Buns from our own oven",
+     "story_text": "Buns come out at 8 am and 4 pm, as many as sold on the same day last week.",
+     "hero": ["/demo/bun-maska.jpg"], "story": ["/demo/buns-chai.jpg", "/demo/glazed-bun.jpg", "/demo/chai-biscuits.jpg"],
+     "owner": ("Farhad Irani", "owner@marbletable.example")},
+    {"slug": "night-shift", "name": "Night Shift Coffee", "theme": "terminal", "base": 95, "seed": 37,
+     "tagline": "Coffee and small plates until 1 am, for people who work late.",
+     "address": "Indiranagar, Bengaluru", "close": "01:00",
+     "story_title": "Roasted in small batches",
+     "story_text": "We roast twice a week, to what sold the week before.",
+     "hero": ["/demo/espresso-shots.jpg"], "story": ["/demo/beans-cooling.jpg", "/demo/roaster-trier.webp", "/demo/espresso-portafilter.webp"],
+     "owner": ("Kabir Rao", "owner@nightshift.example")},
+]
+
+CREDITS = ("Photographs: Gold Coast Media Lab, Thomas Martinsen, Takeaway (CC BY-SA 3.0), Alex Jones, Joshua Newton, "
+           "Taylor Franz, Nathan Dumlao, Shixart1985 (CC BY 2.0), Jameswasswa, Sanket Oswal, Gaurav Dhwaj Khadka, "
+           "Ankitaojha222, Mokshjuneja (CC BY-SA 4.0), Miansari66, via Wikimedia Commons.")
+
+STAFF = [("Priya", "floor", "Barista", 140), ("Arjun", "kitchen", "Cook", 150), ("Sana", "kitchen", "Baker", 145),
+         ("Rohan", "floor", "Server", 120), ("Nisha", "floor", "Server", 120)]
+
+
+def _hours(close: str) -> list[dict]:
+    return [{"open": "08:00" if d < 5 else "09:00", "close": close, "closed": False} for d in range(7)]
+
+
+def _daypart(hour: int) -> str:
+    return "morning" if hour < 12 else ("midday" if hour < 16 else "evening")
+
+
+def _pick(rng: random.Random, weights: dict[str, float]) -> str:
+    names = list(weights)
+    return rng.choices(names, [weights[n] for n in names])[0]
+
+
+def build_cafe(db, spec: dict) -> None:
+    rng = random.Random(spec["seed"])
+    today = date.today()
+    cafe = Cafe(slug=spec["slug"], name=spec["name"], theme=spec["theme"], tagline=spec["tagline"],
+                address=spec["address"], email=f"hello@{spec['slug'].replace('-', '')}.example",
+                hours=_hours(spec["close"]), story_title=spec["story_title"], story_text=spec["story_text"],
+                hero_photos=spec["hero"], story_photos=spec["story"], photo_credits=CREDITS,
+                about="Every table has a code. Scan it, order from your phone, and the kitchen sees it straight away.")
+    db.add(cafe)
+    db.flush()
+
+    owner = User(cafe_id=cafe.id, name=spec["owner"][0], email=spec["owner"][1], role="admin", job_title="Owner",
+                 hourly_wage=0, password_hash=hash_password(DEMO_PASSWORD))
+    db.add(owner)
+    staff = []
+    for name, role, title, wage in STAFF:
+        u = User(cafe_id=cafe.id, name=name, email=f"{name.lower()}@{spec['slug'].replace('-', '')}.example", role=role,
+                 job_title=title, hourly_wage=wage, password_hash=hash_password(DEMO_PASSWORD))
+        db.add(u)
+        staff.append(u)
+
+    ingredients = {}
+    for name, (unit, cost, life) in INGREDIENTS.items():
+        g = Ingredient(cafe_id=cafe.id, name=name, unit=unit, cost_per_unit=cost, shelf_life_days=life)
+        db.add(g)
+        ingredients[name] = g
+    db.flush()
+
+    items = {}
+    for n, (name, cat, price, desc, recipe, photo, baked) in enumerate(MENU):
+        item = MenuItem(cafe_id=cafe.id, name=name, category=cat, price=price, description=desc, photo=photo,
+                        batch_baked=baked, sort=n)
+        for ing, qty in recipe.items():
+            item.recipe.append(RecipeLine(ingredient=ingredients[ing], quantity=qty))
+        db.add(item)
+        items[name] = item
+    tables = [CafeTable(cafe_id=cafe.id, number=n, seats=s, token=secrets.token_urlsafe(12))
+              for n, s in enumerate([2, 2, 4, 4, 4, 6, 2, 4, 8, 2], start=1)]
+    db.add_all(tables)
+    db.flush()
+
+    unit_cost = {name: sum(qty * INGREDIENTS[ing][1] for ing, qty in MENU[i][4].items()) for i, name in
+                 enumerate(m[0] for m in MENU)}
+    use = {name: 0.0 for name in INGREDIENTS}  # ingredient use over the last 7 days, to size stock
+
+    order_id = (db.scalar(text("SELECT COALESCE(MAX(id), 0) FROM orders")) or 0) + 1
+    line_id = (db.scalar(text("SELECT COALESCE(MAX(id), 0) FROM order_lines")) or 0) + 1
+    orders, lines = [], []
+    now = datetime.now()
+    close_hour = int(spec["close"][:2]) or 24
+    for back in range(HISTORY_DAYS, -1, -1):
+        day = today - timedelta(days=back)
+        trend = 1 + (HISTORY_DAYS - back) * 0.0012
+        season = 1 + 0.05 * math.sin((day.timetuple().tm_yday / 365) * 2 * math.pi)
+        raised = back < 60
+        first_hour = 8 if day.weekday() < 5 else 9
+        for hour in range(first_hour, max(close_hour, 23)):
+            shape = HOURLY.get(hour, .3 if hour < 24 else .2)
+            mean = spec["base"] / 11 * shape * WEEKDAY[day.weekday()] * trend * season
+            count = sum(1 for _ in range(int(mean * 3)) if rng.random() < 1 / 3)
+            weights = dict(DAYPART[_daypart(hour)])
+            for name in list(weights):
+                if raised and name in RAISED:
+                    weights[name] *= 1.1 ** ELASTICITY
+            for _ in range(count):
+                at = datetime.combine(day, time(hour % 24, rng.randrange(60), rng.randrange(60)))
+                if hour >= 24:
+                    at += timedelta(days=1)
+                if at > now:
+                    continue
+                basket = {_pick(rng, weights): 1}
+                for second, p in PAIRS.get(next(iter(basket)), []):
+                    if rng.random() < p:
+                        basket[second] = basket.get(second, 0) + 1
+                if rng.random() < .25:
+                    extra = rng.choice(list(items))
+                    basket[extra] = basket.get(extra, 0) + 1
+                if rng.random() < .2:
+                    k = next(iter(basket))
+                    basket[k] += 1
+                age = (now - at).total_seconds() / 60
+                live = age < 45 and back == 0
+                status = ("new" if age < 6 else "preparing" if age < 16 else "ready" if age < 24 else "served") if live else "served"
+                paid = not live or rng.random() < .3
+                table = rng.choice(tables)
+                total = cost = 0.0
+                for name, qty in basket.items():
+                    price = MENU[[m[0] for m in MENU].index(name)][2] * (1.1 if raised and name in RAISED else 1)
+                    price = round(price / 5) * 5
+                    lines.append({"id": line_id, "order_id": order_id, "item_id": items[name].id, "name": name,
+                                  "quantity": qty, "unit_price": price, "unit_cost": round(unit_cost[name], 2)})
+                    line_id += 1
+                    total += price * qty
+                    cost += unit_cost[name] * qty
+                    if back < 7:
+                        for ing, q in MENU[[m[0] for m in MENU].index(name)][4].items():
+                            use[ing] += q * qty
+                orders.append({"id": order_id, "cafe_id": cafe.id, "table_id": table.id, "status": status,
+                               "total": round(total, 2), "cost": round(cost, 2), "paid": paid,
+                               "payment_method": rng.choice(["upi", "upi", "upi", "card", "cash"]) if paid else "",
+                               "note": "", "created_at": at, "updated_at": at + timedelta(minutes=12),
+                               "paid_at": at + timedelta(minutes=rng.randint(25, 70)) if paid else None})
+                order_id += 1
+
+        # Some waste every day: milk and buns past their date, a bake left at closing.
+        if back > 0:
+            for name, base_qty in (("Milk", 600), ("Buns", 3), ("Paneer", 120), ("Flour", 160)):
+                qty = max(0, rng.gauss(base_qty * (0.6 + back / HISTORY_DAYS * 0.5), base_qty * .3))
+                if qty > 0:
+                    unit, cost_u, _ = INGREDIENTS[name]
+                    db.add(WasteLog(cafe_id=cafe.id, ingredient_id=ingredients[name].id, name=name,
+                                    quantity=round(qty, 1), unit=unit, cost=round(qty * cost_u, 2),
+                                    reason="expired" if name != "Flour" else "unsold bake", day=day))
+
+    for chunk in range(0, len(orders), 5000):
+        db.execute(insert(Order), orders[chunk:chunk + 5000])
+    for chunk in range(0, len(lines), 5000):
+        db.execute(insert(OrderLine), lines[chunk:chunk + 5000])
+
+    # Stock on hand: about four days of use, with a few items running low and one close to its date.
+    for name, g in ingredients.items():
+        per_day = use[name] / 7
+        g.stock = round(per_day * rng.uniform(2.5, 5.5), 1)
+        g.reorder_level = round(per_day * 2, 1)
+        g.batch_expires = today + timedelta(days=min(g.shelf_life_days, rng.randint(2, g.shelf_life_days)))
+    ingredients["Milk"].stock = round(use["Milk"] / 7 * 1.4, 1)
+    ingredients["Paneer"].batch_expires = today + timedelta(days=1)
+    ingredients["Paneer"].stock = round(use["Paneer"] / 7 * 3, 1)
+    ingredients["Buns"].batch_expires = today + timedelta(days=1)
+
+    # Shifts for last week and the next two weeks.
+    for back in range(-7, 15):
+        day = today + timedelta(days=back)
+        for i, u in enumerate(staff):
+            if (day.toordinal() + i) % 6 == 0:
+                continue
+            start = 7 if i % 2 == 0 else 14
+            db.add(Shift(cafe_id=cafe.id, user=u, starts_at=datetime.combine(day, time(start)),
+                         ends_at=datetime.combine(day, time(start + 8))))
+
+    # A few bookings for the coming days.
+    for d, h, name, guests in ((0, 19, "Ananya", 4), (0, 20, "Vikram", 2), (1, 18, "Zoya", 6), (2, 10, "Kiran", 2),
+                               (3, 19, "Dev", 8)):
+        starts = datetime.combine(today + timedelta(days=d), time(h))
+        if starts > now:
+            table = next(t for t in tables if t.seats >= guests)
+            db.add(Reservation(cafe_id=cafe.id, table_id=table.id, name=name, guests=guests, starts_at=starts))
+    db.commit()
+    print(f"  {spec['name']}: {len(orders):,} orders over {HISTORY_DAYS} days")
+
+
+def _fix_sequences(db) -> None:
+    if engine.dialect.name == "postgresql":
+        for table in ("orders", "order_lines"):
+            db.execute(text(f"SELECT setval(pg_get_serial_sequence('{table}', 'id'), (SELECT COALESCE(MAX(id), 1) FROM {table}))"))
+        db.commit()
+
+
+def run(reset: bool = False) -> None:
+    Base.metadata.create_all(engine)
+    with SessionLocal() as db:
+        for spec in DEMO_CAFES:
+            existing = db.scalar(select(Cafe).where(Cafe.slug == spec["slug"]))
+            if existing and not reset:
+                continue
+            if existing:
+                for model in (OrderLine,):
+                    db.execute(delete(model).where(model.order_id.in_(select(Order.id).where(Order.cafe_id == existing.id))))
+                for model in (Order, WasteLog, Reservation, Shift, User, CafeTable, MenuItem, Ingredient):
+                    db.execute(delete(model).where(model.cafe_id == existing.id))
+                db.delete(existing)
+                db.commit()
+            print(f"Building demo cafe {spec['name']}...")
+            build_cafe(db, spec)
+        _fix_sequences(db)
+
+
+if __name__ == "__main__":
+    run(reset="--reset" in sys.argv)
