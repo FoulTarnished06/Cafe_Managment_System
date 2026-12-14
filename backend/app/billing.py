@@ -1,12 +1,12 @@
 """Bills: option prices, GST, discounts, payments (whole or split), voids, refunds, receipts and moving tables."""
 import secrets
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 
 from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from .models import Cafe, Ingredient, MenuItem, Order, OrderLine, Payment, RecipeLine
+from .models import Cafe, Ingredient, MenuItem, Order, OrderLine, Payment, RecipeLine, Reservation
 
 
 def choose(item: MenuItem, picked: list[str]) -> tuple[float, list[str]]:
@@ -113,6 +113,72 @@ def take_payment(db: Session, cafe: Cafe, orders: list[Order], method: str, amou
                 method=method, note=note[:160], receipt_no=_receipt_no(db, cafe.id), receipt_token=secrets.token_urlsafe(16))
     db.add(p)
     db.commit()
+    return p
+
+
+# ---------- Booking deposits: paid ahead by guests who book without an account ----------
+
+def take_deposit(db: Session, cafe: Cafe, r: Reservation, method: str) -> Payment | None:
+    """Record the deposit for a booking: the cafe's amount a head. Nothing is taken when the cafe sets it to 0."""
+    amount = round((cafe.booking_deposit or 0) * r.guests, 2)
+    if amount <= 0:
+        return None
+    p = Payment(cafe_id=cafe.id, table_id=r.table_id, order_ids=[], amount=amount, tax=0, method=method,
+                note=f"Booking deposit: {r.name}, {r.guests} guests, {r.starts_at:%d %b %H:%M}"[:160],
+                receipt_no=_receipt_no(db, cafe.id), receipt_token=secrets.token_urlsafe(16))
+    db.add(p)
+    db.flush()
+    r.deposit = r.deposit_left = amount
+    r.deposit_payment_id = p.id
+    return p
+
+
+def use_deposit(db: Session, cafe: Cafe, table_id: int | None) -> float:
+    """Take a seated guest's deposit off what their table owes. Orders it covers in full are closed.
+    Returns how much came off."""
+    if not table_id:
+        return 0.0
+    start = datetime.combine(date.today(), time.min)
+    r = db.scalar(select(Reservation).where(Reservation.cafe_id == cafe.id, Reservation.table_id == table_id,
+                                            Reservation.status == "seated", Reservation.deposit_left > 0,
+                                            Reservation.starts_at >= start, Reservation.starts_at < start + timedelta(days=1)))
+    if not r:
+        return 0.0
+    orders = open_orders(db, cafe.id, table_id)
+    left, used, tax, closed = r.deposit_left, 0.0, 0.0, []
+    for o in orders:
+        part = min(left, due(o))
+        if part <= 0:
+            continue
+        tax += (o.tax or 0) * part / o.total if o.total else 0
+        o.amount_paid = round((o.amount_paid or 0) + part, 2)
+        left, used = round(left - part, 2), round(used + part, 2)
+        if due(o) <= 0.009:
+            o.paid, o.payment_method, o.paid_at = True, "deposit", datetime.now()
+            closed.append(o)
+    if used <= 0:
+        return 0.0
+    deduct_stock(db, closed)
+    r.deposit_left = left
+    p = db.get(Payment, r.deposit_payment_id) if r.deposit_payment_id else None
+    if p:  # the deposit's receipt now shows what it paid for
+        p.order_ids = list(dict.fromkeys([*(p.order_ids or []), *[o.id for o in orders if o.amount_paid]]))
+        p.tax = round((p.tax or 0) + tax, 2)
+    db.commit()
+    return used
+
+
+def refund_deposit(db: Session, r: Reservation, note: str = "Deposit refund") -> Payment | None:
+    """Give back what's left of a booking's deposit."""
+    if not r.deposit_left or r.deposit_left <= 0:
+        return None
+    first = db.get(Payment, r.deposit_payment_id) if r.deposit_payment_id else None
+    p = Payment(cafe_id=r.cafe_id, table_id=r.table_id, order_ids=[], amount=-r.deposit_left, tax=0,
+                method=first.method if first else "upi", note=f"{note}: {r.name}"[:160],
+                receipt_no=_receipt_no(db, r.cafe_id), receipt_token=secrets.token_urlsafe(16))
+    db.add(p)
+    r.deposit_refunded = round((r.deposit_refunded or 0) + r.deposit_left, 2)
+    r.deposit_left = 0
     return p
 
 

@@ -6,12 +6,12 @@ from . import models  # noqa: F401  (registers the tables)
 from .config import FRONTEND_DIST, UPLOAD_DIR
 from .db import database_kind
 from .migrate import upgrade
-from .routers import admin, auth, guests, insights, kitchen, people, public, reports, staff
+from .routers import admin, auth, customers, guests, insights, kitchen, people, public, reports, staff
 
 upgrade()  # creates the tables, and adds any columns an older database lacks
 
-app = FastAPI(title="Dopamine", version="2.0.0")
-for r in (auth, admin, public, staff, insights, people, kitchen, guests, reports):
+app = FastAPI(title="Dopamine", version="2.3.0")
+for r in (auth, admin, public, customers, staff, insights, people, kitchen, guests, reports):
     app.include_router(r.router)
 
 

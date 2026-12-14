@@ -60,8 +60,8 @@ def test_bookings_do_not_double_book():
     cafe["hours"] = [{"open": "00:00", "close": "23:59", "closed": False}] * 7
     client.put("/api/admin/cafe", headers=h, json=cafe)
     when = (datetime.now() + timedelta(days=1)).replace(hour=12, minute=0, second=0, microsecond=0).isoformat()
-    first = client.post("/api/public/cafes/booking-cafe/reservations", json={"name": "A", "guests": 2, "starts_at": when})
-    second = client.post("/api/public/cafes/booking-cafe/reservations", json={"name": "B", "guests": 2, "starts_at": when})
+    first = client.post("/api/public/cafes/booking-cafe/reservations", json={"name": "A", "phone": "9876500010", "method": "upi", "guests": 2, "starts_at": when})
+    second = client.post("/api/public/cafes/booking-cafe/reservations", json={"name": "B", "phone": "9876500010", "method": "upi", "guests": 2, "starts_at": when})
     assert first.status_code == 200 and second.status_code == 409
 
 
@@ -192,10 +192,12 @@ def test_options_gst_discount_split_void_refund_move_and_takeaway():
     refund = client.post(f"/api/staff/lines/{line['id']}/void", headers=h, json={"reason": "Spilled", "method": "upi"}).json()
     assert refund["refunded"] > 0 and refund["receipt"]
 
-    # Takeaway from the cafe page.
+    # Takeaway from the cafe page, by a guest with an account: they pay when they like.
     when = (datetime.now() + timedelta(hours=1)).replace(second=0, microsecond=0).isoformat()
-    t = client.post("/api/public/cafes/bill-cafe/takeaway", json={"name": "Kim", "phone": "9876500000", "pickup_at": when,
-                                                                  "lines": [{"item_id": latte["id"], "quantity": 1, "options": ["Regular"]}]}).json()
+    kim = client.post("/api/public/cafes/bill-cafe/account/signup", json={"name": "Kim", "email": "kim@guest.example", "phone": "9876500000",
+                                                                         "password": "password1"}).json()
+    t = client.post("/api/public/cafes/bill-cafe/takeaway", headers={"Authorization": f"Bearer {kim['token']}"},
+                    json={"pickup_at": when, "lines": [{"item_id": latte["id"], "quantity": 1, "options": ["Regular"]}]}).json()
     assert t["kind"] == "takeaway" and t["token"]
     assert client.get("/api/staff/takeaway", headers=h).json()[0]["customer_name"] == "Kim"
     assert client.post(f"/api/public/takeaway/{t['token']}/pay", json={"method": "upi"}).json()["paid"] == 200
@@ -234,8 +236,8 @@ def test_booking_link_waitlist_loyalty_and_feedback():
     client.put("/api/admin/cafe", headers=h, json=cafe)
     when = (datetime.now() + timedelta(days=1)).replace(hour=12, minute=0, second=0, microsecond=0).isoformat()
 
-    first = client.post("/api/public/cafes/guest-cafe/reservations", json={"name": "A", "guests": 2, "starts_at": when}).json()
-    assert client.post("/api/public/cafes/guest-cafe/reservations", json={"name": "B", "guests": 2, "starts_at": when}).status_code == 409
+    first = client.post("/api/public/cafes/guest-cafe/reservations", json={"name": "A", "phone": "9876500010", "method": "upi", "guests": 2, "starts_at": when}).json()
+    assert client.post("/api/public/cafes/guest-cafe/reservations", json={"name": "B", "phone": "9876500010", "method": "upi", "guests": 2, "starts_at": when}).status_code == 409
     wait = client.post("/api/public/cafes/guest-cafe/waitlist", json={"name": "B", "phone": "9876500001", "guests": 2, "wanted_at": when}).json()
     assert client.get(f"/api/public/waitlist/{wait['token']}").json()["status"] == "waiting"
     assert client.post(f"/api/public/bookings/{first['token']}/confirm").json()["confirmed"] is True

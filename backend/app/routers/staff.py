@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from ..db import get_db
-from ..billing import apply_discount, bill, move_bill, open_orders, take_payment, void_line
+from ..billing import apply_discount, bill, move_bill, open_orders, take_payment, use_deposit, void_line
 from ..models import Cafe, CafeTable, Order, OrderLine, Reservation, Shift, User
 from ..realtime import hub
 from ..security import any_staff, decode_token
@@ -187,10 +187,12 @@ def booking_status(res_id: int, data: BookingStatusIn, user: User = Depends(any_
     if not r or r.cafe_id != user.cafe_id:
         raise HTTPException(404, "That booking isn't in your cafe.")
     if data.status == "cancelled":
-        cancel(db, r)  # a cancellation frees the table for the waitlist
+        cancel(db, r)  # a cancellation frees the table for the waitlist; the cafe cancelling refunds any deposit
     else:
         r.status = data.status
         db.commit()
+        if r.status == "seated":
+            use_deposit(db, db.get(Cafe, user.cafe_id), r.table_id)  # anything already ordered at the table
     return reservation_out(r)
 
 
@@ -211,6 +213,9 @@ async def live(ws: WebSocket, token: str) -> None:
     try:
         data = decode_token(token)
     except jwt.PyJWTError:
+        await ws.close(code=4401)
+        return
+    if data.get("typ") == "customer":  # the live feed is for staff only
         await ws.close(code=4401)
         return
     cafe_id = int(data["cafe"])

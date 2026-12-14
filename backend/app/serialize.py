@@ -29,6 +29,7 @@ def cafe_public(c: Cafe, draft: bool = False, menu_photos=()) -> dict:
         "photo_credits": p["photo_credits"], "library_credits": credit_line([*hero, *story, *menu_photos]),
         "booking_minutes": c.booking_minutes, "gst_rate": c.gst_rate if c.gst_rate is not None else 5.0,
         "gst_included": c.gst_included is not False, "gstin": c.gstin or "", "takeaway": c.takeaway is not False,
+        "booking_deposit": c.booking_deposit if c.booking_deposit is not None else 100,
         "loyalty_stamps": c.loyalty_stamps or 0, "loyalty_reward": c.loyalty_reward or "",
     }
 
@@ -78,7 +79,9 @@ def shift_out(s: Shift) -> dict:
 def reservation_out(r: Reservation) -> dict:
     return {"id": r.id, "name": r.name, "phone": r.phone, "guests": r.guests,
             "starts_at": r.starts_at.isoformat(), "status": r.status,
-            "table": r.table.number if r.table else None}
+            "table": r.table.number if r.table else None, "deposit": r.deposit or 0, "deposit_left": r.deposit_left or 0,
+            "deposit_refunded": r.deposit_refunded or 0,
+            "account": r.customer_id is not None}
 
 
 def order_out(o: Order) -> dict:

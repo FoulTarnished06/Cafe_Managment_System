@@ -12,6 +12,7 @@ from ..db import get_db
 from ..models import Cafe, CafeTable, Feedback, LoyaltyCard, Payment, Reservation, User, WaitlistEntry
 from ..realtime import hub
 from ..security import admin_only, any_staff
+from ..billing import refund_deposit
 from ..serialize import reservation_out
 from ..services import find_table, is_open_at
 
@@ -34,9 +35,14 @@ def booking_by_token(db: Session, token: str) -> Reservation:
     return r
 
 
+REFUND_HOURS = 2  # a guest who cancels at least this long before gets their deposit back
+
+
 def booking_page(db: Session, r: Reservation) -> dict:
     cafe = db.get(Cafe, r.cafe_id)
-    return {**reservation_out(r), "confirmed": r.confirmed, "cafe": {"name": cafe.name, "slug": cafe.slug, "theme": cafe.theme,
+    return {**reservation_out(r), "confirmed": r.confirmed, "refund_hours": REFUND_HOURS,
+            "refundable": r.deposit_left > 0 and r.starts_at - datetime.now() >= timedelta(hours=REFUND_HOURS),
+            "cafe": {"currency": cafe.currency, "name": cafe.name, "slug": cafe.slug, "theme": cafe.theme,
                                                                     "address": cafe.address, "phone": cafe.phone}}
 
 
@@ -79,10 +85,13 @@ def fill_from_waitlist(db: Session, cafe: Cafe, around: datetime) -> list[Waitli
     return booked
 
 
-def cancel(db: Session, r: Reservation) -> None:
+def cancel(db: Session, r: Reservation, refund: bool = True) -> None:
+    """Cancel a booking and give its table to the waitlist. A deposit is refunded unless `refund` is False."""
     if r.status == "cancelled":
         raise HTTPException(409, "This booking is already cancelled.")
     r.status = "cancelled"
+    if refund:
+        refund_deposit(db, r)
     db.commit()
     hub.publish(r.cafe_id, "reservation", reservation_out(r))
     fill_from_waitlist(db, db.get(Cafe, r.cafe_id), r.starts_at)
@@ -93,7 +102,8 @@ def cancel_booking(token: str, db: Session = Depends(get_db)) -> dict:
     r = booking_by_token(db, token)
     if r.starts_at < datetime.now():
         raise HTTPException(409, "This booking has already started.")
-    cancel(db, r)
+    # Late cancellations keep the deposit: the table was held and food may have been planned for it.
+    cancel(db, r, refund=r.starts_at - datetime.now() >= timedelta(hours=REFUND_HOURS))
     return booking_page(db, r)
 
 

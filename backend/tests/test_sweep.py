@@ -88,8 +88,10 @@ def test_pickup_paid_at_the_counter():
     cafe["hours"] = [{"open": "00:00", "close": "23:59", "closed": False}] * 7
     client.put("/api/admin/cafe", headers=h, json=cafe)
     when = (datetime.now() + timedelta(minutes=40)).replace(second=0, microsecond=0).isoformat()
-    t = client.post(f"/api/public/cafes/{slug}/takeaway", json={"name": "Dev", "phone": "9876500002", "pickup_at": when,
-                                                               "lines": [{"item_id": menu[7]["id"], "quantity": 2}]}).json()
+    dev = client.post(f"/api/public/cafes/{slug}/account/signup", json={"name": "Dev", "email": "dev@guest.example", "phone": "9876500002",
+                                                                       "password": "password1"}).json()
+    t = client.post(f"/api/public/cafes/{slug}/takeaway", headers={"Authorization": f"Bearer {dev['token']}"},
+                    json={"pickup_at": when, "lines": [{"item_id": menu[7]["id"], "quantity": 2}]}).json()
     assert client.post(f"/api/staff/takeaway/{t['id']}/pay", headers=k, json={"method": "cash"}).json()["paid"] == t["total"]
 
 
@@ -168,12 +170,12 @@ def test_bookings_waitlist_and_staff_tools():
     h, k, slug = demo()
     cafe = client.get("/api/admin/cafe", headers=h).json()
     when = (datetime.now() + timedelta(days=3)).replace(hour=11, minute=0, second=0, microsecond=0)
-    b = client.post(f"/api/public/cafes/{slug}/reservations", json={"name": "Sweep", "guests": 8, "starts_at": when.isoformat()}).json()
+    b = client.post(f"/api/public/cafes/{slug}/reservations", json={"name": "Sweep", "phone": "9876500010", "method": "upi", "guests": 8, "starts_at": when.isoformat()}).json()
     assert client.get(f"/api/public/bookings/{b['token']}").json()["name"] == "Sweep"
     assert any(r["id"] == b["id"] for r in client.get(f"/api/admin/reservations?day={when.date()}", headers=h).json())
     staff_view = client.get(f"/api/staff/reservations?day={when.date()}", headers=k).json()
     assert any(r["id"] == b["id"] for r in staff_view)
-    full = client.post(f"/api/public/cafes/{slug}/reservations", json={"name": "Late", "guests": 8, "starts_at": when.isoformat()})
+    full = client.post(f"/api/public/cafes/{slug}/reservations", json={"name": "Late", "phone": "9876500010", "method": "upi", "guests": 8, "starts_at": when.isoformat()})
     assert full.status_code == 409  # one table seats eight
     w = client.post(f"/api/public/cafes/{slug}/waitlist", json={"name": "Late", "phone": "9876500003", "guests": 8, "wanted_at": when.isoformat()}).json()
     assert any(x["id"] == w["id"] for x in client.get("/api/staff/waitlist", headers=k).json())

@@ -18,7 +18,7 @@ from sqlalchemy import delete, insert, select, text
 from .db import Base, SessionLocal, engine
 from .library import photo as library_photo
 from .migrate import upgrade
-from .models import (DEFAULT_SECTIONS, Cafe, CafeTable, Ingredient, LeaveRequest, MenuItem, Order, OrderLine, PurchaseOrder,
+from .models import (DEFAULT_SECTIONS, Cafe, CafeTable, Customer, Ingredient, LeaveRequest, MenuItem, Order, OrderLine, PurchaseOrder,
                      Payment, RecipeLine, Reservation, Shift, StockCount, Supplier, SwapRequest, TimeEntry, User, WasteLog, Expense, CloseOut)
 from .security import hash_password
 
@@ -457,6 +457,25 @@ def build_cafe(db, spec: dict) -> None:
     print(f"  {spec['name']}: {len(orders):,} orders over {HISTORY_DAYS} days")
 
 
+DEMO_GUEST = ("Rhea Shetty", "rhea@guest.example", "98450 12345")
+
+
+def add_demo_guest(db, cafe: Cafe) -> None:
+    """A guest account at the cafe with a booking for tomorrow evening, so the guest login has something to show."""
+    name, email, phone = DEMO_GUEST
+    if db.scalar(select(Customer.id).where(Customer.cafe_id == cafe.id, Customer.email == email)):
+        return
+    guest = Customer(cafe_id=cafe.id, name=name, email=email, phone=phone, password_hash=hash_password(DEMO_PASSWORD))
+    db.add(guest)
+    db.flush()
+    starts = datetime.combine(date.today() + timedelta(days=1), time(19))
+    table = db.scalar(select(CafeTable).where(CafeTable.cafe_id == cafe.id, CafeTable.seats >= 4).order_by(CafeTable.number))
+    if table:
+        db.add(Reservation(cafe_id=cafe.id, table_id=table.id, name=name, phone=phone, guests=4, starts_at=starts,
+                           customer_id=guest.id, token=secrets.token_urlsafe(12)))
+    db.commit()
+
+
 def _fix_sequences(db) -> None:
     if engine.dialect.name == "postgresql":
         for table in ("orders", "order_lines"):
@@ -470,17 +489,19 @@ def run(reset: bool = False) -> None:
         for spec in DEMO_CAFES:
             existing = db.scalar(select(Cafe).where(Cafe.slug == spec["slug"]))
             if existing and not reset:
+                add_demo_guest(db, existing)  # added in v2.3, so older demo data gets it too
                 continue
             if existing:
                 for model in (OrderLine,):
                     db.execute(delete(model).where(model.order_id.in_(select(Order.id).where(Order.cafe_id == existing.id))))
                 for model in (Expense, CloseOut, SwapRequest, LeaveRequest, TimeEntry, Payment, Order, WasteLog, StockCount, PurchaseOrder, Reservation,
-                              Shift, User, CafeTable, MenuItem, Ingredient, Supplier):
+                              Customer, Shift, User, CafeTable, MenuItem, Ingredient, Supplier):
                     db.execute(delete(model).where(model.cafe_id == existing.id))
                 db.delete(existing)
                 db.commit()
             print(f"Building demo cafe {spec['name']}...")
             build_cafe(db, spec)
+            add_demo_guest(db, db.scalar(select(Cafe).where(Cafe.slug == spec["slug"])))
         _fix_sequences(db)
 
 

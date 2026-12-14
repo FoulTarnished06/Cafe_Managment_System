@@ -46,6 +46,8 @@ class Cafe(Base):
     loyalty_stamps: Mapped[int] = mapped_column(Integer, default=0)  # stamps for a reward; 0 means no loyalty card
     loyalty_reward: Mapped[str] = mapped_column(String(120), default="")
     booking_minutes: Mapped[int] = mapped_column(Integer, default=90)
+    # Guests booking without an account pay this much a head when they book; it comes off their bill. 0 turns it off.
+    booking_deposit: Mapped[float] = mapped_column(Float, default=100)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
 
 
@@ -185,7 +187,25 @@ class Reservation(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
     token: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)  # the guest's link to confirm or cancel
     confirmed: Mapped[bool] = mapped_column(Boolean, default=False)
+    customer_id: Mapped[int | None] = mapped_column(ForeignKey("customers.id", ondelete="SET NULL"), nullable=True, index=True)
+    deposit: Mapped[float] = mapped_column(Float, default=0)  # paid ahead by a guest without an account
+    deposit_left: Mapped[float] = mapped_column(Float, default=0)  # what hasn't yet come off their bill
+    deposit_refunded: Mapped[float] = mapped_column(Float, default=0)
+    deposit_payment_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     table: Mapped[CafeTable | None] = relationship()
+
+
+class Customer(Base):
+    """A guest's own account at one cafe: they book and order without paying ahead, and see their bookings and orders."""
+    __tablename__ = "customers"
+    __table_args__ = (UniqueConstraint("cafe_id", "email"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cafe_id: Mapped[int] = mapped_column(ForeignKey("cafes.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(160), index=True)
+    phone: Mapped[str] = mapped_column(String(40), default="")
+    password_hash: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
 
 
 class WaitlistEntry(Base):
@@ -242,6 +262,7 @@ class Order(Base):
     customer_name: Mapped[str] = mapped_column(String(120), default="")
     customer_phone: Mapped[str] = mapped_column(String(40), default="")
     pickup_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    customer_id: Mapped[int | None] = mapped_column(ForeignKey("customers.id", ondelete="SET NULL"), nullable=True, index=True)
     token: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)  # a takeaway guest's tracking link
     discount: Mapped[float] = mapped_column(Float, default=0)
     discount_note: Mapped[str] = mapped_column(String(120), default="")

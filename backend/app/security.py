@@ -45,6 +45,13 @@ def decode_token(token: str) -> dict:
     return jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
 
 
+def make_customer_token(customer) -> str:
+    """A guest's login. Marked as a customer token, so it never opens a staff or admin page."""
+    payload = {"sub": str(customer.id), "cafe": customer.cafe_id, "typ": "customer",
+               "exp": datetime.now(timezone.utc) + timedelta(days=30)}
+    return jwt.encode(payload, SECRET_KEY, algorithm="HS256")
+
+
 def current_user(
     creds: HTTPAuthorizationCredentials | None = Depends(bearer), db: Session = Depends(get_db)
 ) -> User:
@@ -54,6 +61,8 @@ def current_user(
         data = decode_token(creds.credentials)
     except jwt.PyJWTError:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Your session has ended. Log in again.")
+    if data.get("typ") == "customer":
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Log in with a staff account to open this page.")
     user = db.get(User, int(data["sub"]))
     if not user or not user.active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "This account is no longer active.")
